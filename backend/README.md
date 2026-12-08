@@ -15,7 +15,7 @@ Esquema y seguridad aplicados:
 - RLS habilitado; tablas inaccesibles a `anon` y `authenticated`, permisos de servicio solo para `service_role`.
 - RPC de claim, heartbeat, complete y fail restringidas a `service_role`. Se probó el ciclo RPC dentro de una transacción con rollback.
 - Bucket privado `lizh4ck-renders`, límite de 500 MiB por objeto.
-- La RPC complete ahora guarda una clave de objeto privada (`motion3d/<hash>/final.mp4`), no una URL pública permanente. La API crea URLs firmadas de 15 minutos cuando consulta un trabajo completado.
+- La RPC complete ahora guarda una clave de objeto privada (`motion3d/<hash>/gh-<run-id>-<attempt>.mp4`), no una URL pública permanente. La API crea URLs firmadas de 15 minutos cuando consulta un trabajo completado.
 
 La clave `SUPABASE_SERVICE_ROLE_KEY` no se almacena en Git ni en Android. Debe configurarse como secreto tanto en el backend como en GitHub Actions.
 
