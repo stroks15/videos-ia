@@ -103,6 +103,7 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
     Text("2. Describe tu video",color=Color.White,fontWeight=FontWeight.Bold,fontSize=16.sp)
     Text(style.description,color=Color(0xFF83F0BD),fontSize=12.sp)
     OutlinedTextField(value=prompt,onValueChange={prompt=it.take(1200)},modifier=Modifier.fillMaxWidth(),minLines=3,label={Text("¿Qué quieres mostrar en 3D?")},placeholder={Text("Ej. Un reloj futurista que se desmonta y muestra sus engranajes...")},supportingText={Text("${prompt.length}/1200 caracteres")})
+    Text("Audio del kit Stickman: narración eSpeak NG, marimba original, efectos CC0 y mezcla objetivo de -16 LUFS.",color=Color(0xFF83F0BD),fontSize=12.sp)
     Text("Duración",color=Color.White,fontWeight=FontWeight.SemiBold)
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf(8,12,16).forEach { seconds -> FilterChip(selected=duration==seconds,onClick={duration=seconds},label={Text("${seconds}s")}) } }
     Text("Formato",color=Color.White,fontWeight=FontWeight.SemiBold)
@@ -230,7 +231,7 @@ private fun buildMotion3DManifest(style:Motion3DStyle,prompt:String,duration:Int
  put("duration_seconds",duration); put("aspect_ratio",aspect); put("fps",30)
  put("resolution",if(aspect=="9:16") "1080x1920" else if(aspect=="1:1") "1080x1080" else "1920x1080")
  put("render_mode","draft_then_final"); put("scene_code_policy","generated_code_must_run_in_isolated_worker")
- put("audio",JSONObject().put("voiceover","optional").put("music","optional"))
+ put("audio",JSONObject().put("voiceover","espeak_ng").put("music","stickman_marimba").put("sound_effects",true).put("loudness_target_lufs",-16))
  put("created_at",SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX",Locale.US).format(Date()))
 }
 
