@@ -34,14 +34,14 @@ Configuración prevista exclusivamente en el servidor:
 - `MOTION3D_GITHUB_WORKFLOW=motion3d-render.yml`
 - `MOTION3D_GITHUB_REF`: rama de worker permitida.
 
-El despachador está aislado y probado con mocks, pero **todavía no está conectado a la API ni debe activarse**: el workflow de render aún no existe en la rama por defecto y el worker no está construido. No uses un token personal amplio ni guardes el token en Android.
+El despachador está aislado y cuenta con pruebas unitarias basadas en mocks (aún pendientes de ejecución), pero **todavía no está conectado a la API ni debe activarse**: el workflow de render aún no existe en la rama por defecto y el worker no está construido. No uses un token personal amplio ni guardes el token en Android.
 
 ## Migración pendiente — no activar aún
 
 La API actual todavía usa Redis/BullMQ para Motion3D. GitHub Actions no puede actuar como consumidor permanente de esa cola. Antes de cambiar el flujo:
 1. Inspeccionar esquema, políticas y migraciones reales de Supabase.
 2. Revisar y probar la propuesta `supabase/migrations/20261208_motion3d_worker_leases.sql` para reserva atómica, heartbeat, finalización y recuperación de leases; todavía no se ha aplicado.
-3. Implementar el despacho seguro de un workflow de GitHub Actions desde el backend.
+3. Conectar el despachador aislado a una ruta interna del backend, protegida y con idempotencia, cuando exista el workflow de render.
 4. Crear el workflow de render de humo y validar la subida a Storage.
 5. Conectar la descarga Android.
 6. Retirar BullMQ solo del flujo Motion3D después de pruebas; no tocar otros flujos que dependan de Redis.
