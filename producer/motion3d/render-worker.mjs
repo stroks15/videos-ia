@@ -45,9 +45,10 @@ async function rpc(name, args) {
   return data;
 }
 async function updateProgress(value) {
-  const { error } = await supabase.from("generation_jobs").update({ progress: value, updated_at: new Date().toISOString() })
-    .eq("queue_job_id", jobId).eq("job_type", "motion3d").eq("lease_owner", workerId).eq("status", "processing");
-  if (error) throw new Error("Could not update render progress.");
+  const { data, error } = await supabase.from("generation_jobs").update({ progress: value, updated_at: new Date().toISOString() })
+    .eq("queue_job_id", jobId).eq("job_type", "motion3d").eq("lease_owner", workerId)
+    .eq("status", "processing").gt("lease_expires_at", new Date().toISOString()).select("queue_job_id");
+  if (error || !data?.length) throw new Error("Worker lease expired while updating progress.");
 }
 
 function makePageHtml(job, port) {
