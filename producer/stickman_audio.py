@@ -107,7 +107,7 @@ def build_audio_filter(duration: float, voice_index: int, music_index: int, even
     parts = [
         f"[{voice_index}:a]aresample=48000,apad,atrim=0:{duration:.3f},volume=1.0[voice]",
         f"[{music_index}:a]aresample=48000,atrim=0:{duration:.3f},afade=t=in:st=0:d=1.2,"
-        f"afade=t=out:st={fade_out:.3f}:d=2,volume=0.16[music]",
+        f"afade=t=out:st={fade_out:.3f}:d=2,volume=0.160[music]",
         "[voice][music]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[base]",
     ]
     labels = ["[base]"]
