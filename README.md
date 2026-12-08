@@ -94,3 +94,21 @@ La pantalla **3D Studio** incorpora también **Generar en mi teléfono**. Este m
 **Límites importantes:** este render local es un motor ligero de clips gráficos/tipográficos animados; utiliza el prompt y el estilo seleccionado como contenido visual, pero no crea por sí solo personajes complejos, voz, música, subtítulos sincronizados ni escenas 3D. La codificación H.264 depende de que el dispositivo Android ofrezca un codificador compatible; si no lo ofrece, la app informa del error. La salida inicial es un borrador de baja resolución para priorizar compatibilidad y consumo moderado.
 
 La opción **Enviar trabajo a la nube** permanece separada y sigue dependiendo de la API y de un worker remoto. Los motores Three.js/Remotion/Stickman de escritorio no se ejecutan dentro del APK. El render local no requiere ni utiliza credenciales del servidor.
+
+## Audio y narración adaptados de Estudio Stickman
+
+El productor FrutiToons incorpora ahora el diseño sonoro útil de `kit-estudio-stickman.zip` sin convertir la voz de demostración en una voz universal:
+
+- **Música:** marimba original generada en cada ejecución con el patrón musical del kit; no depende de una canción descargada.
+- **Efectos:** tres grabaciones CC0 del banco original, convertidas a Opus mono ligero: whoosh para transiciones, pop para apariciones y logro para el remate.
+- **Mezcla:** música discreta (16%), efectos puntuales (16–18%) y normalización final a -16 LUFS / -1.5 dBTP.
+- **Voz predeterminada:** eSpeak NG en español con perfiles de tono y velocidad estables por personaje.
+- **Voz personalizada:** `python producer/frutitoons.py --duration 60 --voice-file /ruta/a/narracion.wav` acepta una narración completa WAV/MP3/M4A y la mezcla con música/efectos.
+
+### Por qué no se reutiliza `voz.wav` del ZIP
+
+El archivo del ZIP dura 43.28 segundos y corresponde a la narración de demostración «La fregona». No es una voz genérica ni encaja con los guiones variables de FrutiToons, así que no se copia como narrador fijo. Se mantiene el sistema eSpeak existente y se habilita la voz propia. La sincronía palabra por palabra de una narración arbitraria requerirá alinear ese archivo con Whisper; los subtítulos actuales siguen siendo por escena.
+
+### Alcance de la adaptación visual
+
+El ZIP es un proyecto Remotion + Three.js con una composición de ejemplo de 44 segundos y un conjunto de escenas/personajes específico. Sus fuentes incluyen coordenadas, sujetos y tiempos de «La fregona», por lo que no se deben ejecutar como si fueran un generador universal de historias. Se conserva el diseño de audio y se documenta el patrón de dirección (planos por frase, cámara automática, revisión de colisiones y control de luces). La composición 3D completa todavía necesita convertirse en un worker aislado y un storyboard declarativo antes de conectarla a la cola del backend. No se copia la voz de demostración ni se mezclan dependencias Remotion/Three.js dentro del APK.
