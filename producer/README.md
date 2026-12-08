@@ -8,10 +8,10 @@ Requisitos: Python 3.11+, FFmpeg, espeak-ng y Pillow.
 pip install -r producer/requirements.txt
 python producer/frutitoons.py --duration 60
 ```
-Salida: `output/*.mp4` y `output/episode.json`.
+Salida: `output/*.mp4`, `output/*.srt` y `output/episode.json`. El MP4 incorpora una pista de subtítulos en español (`mov_text`) sincronizada por escena; el archivo SRT también se conserva por separado.
 
 ## Automatización
-GitHub Actions ejecuta dos renders al día (09:00 y 17:00 hora del centro de México en horario UTC-6; revisar el horario estacional de la región). Los MP4 se guardan como artifacts temporales. El historial de temas se conserva en `data/topic-history.json` y evita repetir temas usados en los 14 días anteriores siempre que haya alternativas. El flujo ejecuta pruebas unitarias y valida con `ffprobe` que el MP4 exista, mida 1080×1920 y dure entre 58 y 92 segundos.
+GitHub Actions ejecuta dos renders al día (09:00 y 17:00 hora del centro de México en horario UTC-6; revisar el horario estacional de la región). Los MP4 se guardan como artifacts temporales. El historial de temas se conserva en `data/topic-history.json` y evita repetir temas usados en los 14 días anteriores siempre que haya alternativas. El flujo serializa las producciones para evitar escrituras simultáneas del historial, ejecuta pruebas unitarias y valida con `ffprobe` que el MP4 exista, mida 1080×1920, dure entre 58 y 92 segundos e incluya la pista de subtítulos.
 
 ## Límites honestos
 - El render es gratuito dentro de los límites de uso de GitHub Actions y almacenamiento de artifacts; GitHub puede aplicar cuotas y límites.
