@@ -5,6 +5,7 @@ const corsHeaders = {
   "access-control-allow-headers": "authorization, apikey, content-type",
   "access-control-allow-methods": "GET, POST, OPTIONS",
   "content-type": "application/json; charset=utf-8",
+  "cache-control": "public, max-age=30",
 };
 
 const TEMPLATE_IDS = [
@@ -123,11 +124,26 @@ async function signEpisodeObject(objectKey: string): Promise<string> {
   return signed.startsWith("https://") ? signed : `${baseUrl}/storage/v1${signed.startsWith("/") ? signed : `/${signed}`}`;
 }
 
-async function handleEpisodes() {
+const episodeRate = new Map<string, { count: number; resetAt: number }>();
+function allowEpisodeRequest(request: Request): boolean {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const now = Date.now();
+  const current = episodeRate.get(ip);
+  if (!current || current.resetAt <= now) {
+    episodeRate.set(ip, { count: 1, resetAt: now + 60_000 });
+    return true;
+  }
+  if (current.count >= 30) return false;
+  current.count += 1;
+  return true;
+}
+
+async function handleEpisodes(request: Request) {
+  if (!allowEpisodeRequest(request)) return json({ error: "rate_limit_exceeded", retryAfterSeconds: 60 }, 429);
   const response = await fetch(`${baseUrl}/storage/v1/object/list/lizh4ck-renders`, {
     method: "POST",
     headers: serviceHeaders({ "content-type": "application/json" }),
-    body: JSON.stringify({ prefix: "frutinovelas", limit: 100, offset: 0, sortBy: { column: "name", order: "desc" } }),
+    body: JSON.stringify({ prefix: "frutinovelas", limit: 30, offset: 0, sortBy: { column: "name", order: "desc" } }),
   });
   if (!response.ok) throw new Error("episode_list_failed");
   const objects = await response.json();
@@ -248,10 +264,14 @@ Deno.serve(async (request: Request) => {
   const url = new URL(request.url);
   if (url.pathname.endsWith("/health")) return json({ ok: true, service: "lizh4ck-motion3d-edge", configured: Boolean(baseUrl && serviceKey) });
   if (!baseUrl || !serviceKey) return json({ error: "supabase_service_not_configured" }, 503);
+  // Public read-only catalogue. Privileged Motion3D routes remain token-protected.
+  if (request.method === "GET" && url.pathname.endsWith("/api/episodes")) {
+    try { return await handleEpisodes(request); }
+    catch { return json({ error: "episode_catalogue_unavailable" }, 500); }
+  }
   if (!apiToken || request.headers.get("authorization") !== `Bearer ${apiToken}`) return json({ error: "unauthorized" }, 401);
 
   try {
-    if (request.method === "GET" && url.pathname.endsWith("/api/episodes")) return await handleEpisodes();
     if (request.method === "POST" && url.pathname.endsWith("/api/jobs/motion3d")) return await handlePost(request);
     const match = url.pathname.match(/\/api\/jobs\/motion3d\/(m3d-[a-f0-9]{32})$/);
     if (request.method === "GET" && match) return await handleGet(match[1]);

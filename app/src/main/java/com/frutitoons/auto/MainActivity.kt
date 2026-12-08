@@ -258,9 +258,7 @@ private data class CloudEpisode(val name: String, val topic: String, val videoUr
 
 @Composable
 private fun FrutinovelaCloudLibrary(activity: MainActivity, modifier: Modifier = Modifier) {
-    val prefs = remember { activity.getSharedPreferences("frutinovelas_cloud", android.content.Context.MODE_PRIVATE) }
-    var apiBase by remember { mutableStateOf(prefs.getString("api_base", "https://dpaktzjyztailwbbiste.supabase.co/functions/v1/motion3d-api") ?: "") }
-    var token by remember { mutableStateOf(prefs.getString("api_token", "") ?: "") }
+    val apiBase = "https://dpaktzjyztailwbbiste.supabase.co/functions/v1/motion3d-api"
     var episodes by remember { mutableStateOf<List<CloudEpisode>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("Conecta el acceso seguro para consultar los capítulos publicados.") }
@@ -272,7 +270,6 @@ private fun FrutinovelaCloudLibrary(activity: MainActivity, modifier: Modifier =
             requestMethod = "GET"
             connectTimeout = 20000
             readTimeout = 30000
-            setRequestProperty("Authorization", "Bearer $token")
             setRequestProperty("Accept", "application/json")
         }
         try {
@@ -313,11 +310,8 @@ private fun FrutinovelaCloudLibrary(activity: MainActivity, modifier: Modifier =
     }
 
     Block("Frutinovelas automáticas · nube") {
-        Text("Los capítulos que produce el motor diario se publican en tu biblioteca privada. Pulsa sincronizar para recibirlos; no necesitas abrir GitHub.", color = Muted, fontSize = 12.sp)
-        OutlinedTextField(apiBase, { apiBase = it.trim() }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("API de FrutiToons") })
-        OutlinedTextField(token, { token = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Token de acceso") }, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+        Text("Los capítulos publicados por el motor diario aparecen aquí. La consulta es de solo lectura y no requiere introducir claves ni iniciar sesión.", color = Muted, fontSize = 12.sp)
         Button(onClick = {
-            prefs.edit().putString("api_base", apiBase).putString("api_token", token).apply()
             scope.launch {
                 busy = true
                 message = "Consultando capítulos..."
@@ -329,7 +323,7 @@ private fun FrutinovelaCloudLibrary(activity: MainActivity, modifier: Modifier =
                     message = "No se pudo sincronizar: ${error.localizedMessage ?: "error"}"
                 } finally { busy = false }
             }
-        }, enabled = !busy && apiBase.startsWith("https://") && token.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+        }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
             if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Icon(Icons.Default.CloudSync, null)
             Spacer(Modifier.width(8.dp)); Text("Sincronizar frutinovelas")
         }
