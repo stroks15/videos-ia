@@ -139,9 +139,9 @@ def build_srt(script, scene_seconds):
         start = index * scene_seconds
         end = (index + 1) * scene_seconds
         entries.append(
-            f"{index + 1}\\n{srt_timestamp(start)} --> {srt_timestamp(end)}\\n{dialogue}\\n"
+            f"{index + 1}\n{srt_timestamp(start)} --> {srt_timestamp(end)}\n{dialogue}\n"
         )
-    return "\\n".join(entries) + "\\n"
+    return "\n".join(entries) + "\n"
 
 def render(duration=60):
     duration = max(60, min(90, int(duration)))
