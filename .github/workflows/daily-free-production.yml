@@ -14,6 +14,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,8 +28,17 @@ jobs:
           sudo apt-get install -y ffmpeg espeak-ng
       - name: Install Python dependencies
         run: pip install -r producer/requirements.txt
+      - name: Test topic rotation and history
+        run: python -m unittest discover -s tests -v
       - name: Produce episode offline
         run: python producer/frutitoons.py --duration "${{ inputs.duration || '60' }}"
+      - name: Validate MP4 output
+        run: |
+          video=$(find output -maxdepth 1 -name 'frutitoons-*.mp4' -print -quit)
+          test -n "$video"
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$video" | grep -qx '1080x1920'
+          duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$video")
+          python -c 'import sys; d=float(sys.argv[1]); assert 58 <= d <= 92, f"Unexpected duration: {d}"' "$duration"
       - name: Persist 14-day topic history
         run: |
           git config user.name "github-actions[bot]"
