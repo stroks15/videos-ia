@@ -62,10 +62,28 @@ if (missing.length) {
     const jobId = makeMotion3DJobId(manifest);
     try {
       const {data:existing,error:lookupError} = await supabase.from("generation_jobs")
-        .select("queue_job_id,status,progress,output_url,last_error,created_at,completed_at")
+        .select("queue_job_id,status,progress,output_url,last_error,attempts,created_at,completed_at")
         .eq("queue_job_id",jobId).eq("job_type","motion3d").maybeSingle();
       if (lookupError) return res.status(500).json({error:"job_lookup_failed"});
       if (existing) {
+        if (existing.status === "failed" && Number(existing.attempts ?? 0) < 3) {
+          const {data:retryJob,error:retryError} = await supabase.from("generation_jobs")
+            .update({status:"queued",last_error:null,updated_at:new Date().toISOString()})
+            .eq("queue_job_id",jobId).eq("job_type","motion3d").eq("status","failed").lt("attempts",3)
+            .select("queue_job_id").maybeSingle();
+          if (retryError) return res.status(500).json({error:"job_retry_persistence_failed"});
+          if (retryJob) {
+            try {
+              await dispatchMotion3D({jobId,profile:"render"});
+              return res.status(202).json({jobId,status:"queued",progress:Number(existing.progress ?? 0),engine:"motion3d",retry:true});
+            } catch {
+              await supabase.from("generation_jobs").update({
+                status:"failed",last_error:"No se pudo reiniciar el worker de GitHub Actions.",updated_at:new Date().toISOString()
+              }).eq("queue_job_id",jobId).eq("job_type","motion3d").eq("status","queued");
+              return res.status(503).json({jobId,status:"failed",error:"worker_dispatch_failed"});
+            }
+          }
+        }
         let videoUrl = null;
         if (existing.status === "completed" && existing.output_url) {
           const signed = await supabase.storage.from("lizh4ck-renders").createSignedUrl(existing.output_url,900);
