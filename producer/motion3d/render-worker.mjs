@@ -21,7 +21,7 @@ let browser;
 let heartbeatTimer;
 let leaseLost = false;
 
-function run(command, args) {
+function runCapture(command, args) {\n  return new Promise((resolve, reject) => {\n    const child = spawn(command, args, { stdio: ["ignore", "pipe", "inherit"] });\n    let stdout = "";\n    child.stdout.setEncoding("utf8");\n    child.stdout.on("data", chunk => { stdout += chunk; });\n    child.once("error", reject);\n    child.once("exit", code => code === 0 ? resolve(stdout) : reject(new Error(`${command} exited with code ${code}`)));\n  });\n}\n\nfunction run(command, args) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { stdio: "inherit" });
     child.once("error", reject);
@@ -136,7 +136,17 @@ async function main() {
   if(leaseLost) throw new Error("Worker lease was lost before encoding.");
   await updateProgress(92);
   const target = job.resolution;
-  await run("ffmpeg",["-y","-framerate","30","-i",path.join(workDir,"frame-%05d.png"),"-f","lavfi","-i","anullsrc=channel_layout=stereo:sample_rate=48000","-t",String(duration),"-vf",`scale=${target.replace("x",":")}:flags=lanczos,format=yuv420p`,"-r","30","-c:v","libx264","-preset","ultrafast","-crf","23","-c:a","aac","-b:a","128k","-shortest","-movflags","+faststart",path.join(workDir,"final.mp4")]);
+  const audioMetadata = JSON.parse(await runCapture("python3",["producer/motion3d/prepare_audio.py",String(duration),workDir]));
+  const voicePath = path.join(workDir,"voice.wav");
+  await run("espeak-ng",["-v","es","-s","148","-p","48","-w",voicePath,String(job.prompt).slice(0,220)]);
+  const ffmpegArgs = ["-y","-framerate","30","-i",path.join(workDir,"frame-%05d.png"),
+    "-i",voicePath,"-i",audioMetadata.music];
+  for (const event of audioMetadata.events) ffmpegArgs.push("-i",event.path);
+  ffmpegArgs.push("-filter_complex",audioMetadata.filter,"-map","0:v","-map","[a]",
+    "-t",String(duration),"-vf",`scale=${target.replace("x",":")}:flags=lanczos,format=yuv420p`,
+    "-r","30","-c:v","libx264","-preset","ultrafast","-crf","23","-c:a","aac","-b:a","128k",
+    "-shortest","-movflags","+faststart",path.join(workDir,"final.mp4"));
+  await run("ffmpeg",ffmpegArgs);
   await updateProgress(96);
   const file = await (await import("node:fs/promises")).readFile(path.join(workDir,"final.mp4"));
   const {error:uploadError}=await supabase.storage.from("lizh4ck-renders").upload(outputKey,file,{contentType:"video/mp4",upsert:true,cacheControl:"3600"});
