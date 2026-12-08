@@ -1,0 +1,44 @@
+name: FrutiToons 3D Visual Pilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: "Pilot duration in seconds (5–12)"
+        required: true
+        default: "8"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frutinovelas-3d-visual-pilot
+  cancel-in-progress: false
+
+jobs:
+  render-3d-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install pinned render dependencies
+        run: npm install --no-save --no-package-lock three@0.170.0 playwright@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Render animated fruit characters
+        run: node producer/3d/render.mjs "${{ github.event.inputs.duration || '8' }}"
+      - name: Validate MP4
+        run: |
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -of json output/frutitoons-3d-pilot.mp4
+          ffmpeg -v error -i output/frutitoons-3d-pilot.mp4 -f null -
+          test "$(stat -c%s output/frutitoons-3d-pilot.mp4)" -gt 100000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FrutiToons-3D-visual-pilot
+          path: output/frutitoons-3d-pilot.mp4
+          retention-days: 7

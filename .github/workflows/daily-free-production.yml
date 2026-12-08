@@ -28,8 +28,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   render:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,6 +56,26 @@ jobs:
           python -c 'import sys; d=float(sys.argv[1]); assert 58 <= d <= 92, f"Unexpected duration: {d}"' "$duration"
           ffprobe -v error -select_streams s:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 "$video" | grep -qx 'mov_text'
           ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 "$video" | grep -qx 'aac'
+      - uses: actions/setup-node@v4
+        if: github.event_name == 'pull_request'
+        with:
+          node-version: '20'
+      - name: Render and validate 3D fruit acting pilot
+        if: github.event_name == 'pull_request'
+        run: |
+          npm install --no-save --no-package-lock three@0.170.0 playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node producer/3d/render.mjs 8
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 output/frutitoons-3d-pilot.mp4
+          ffmpeg -v error -i output/frutitoons-3d-pilot.mp4 -f null -
+          test "$(stat -c%s output/frutitoons-3d-pilot.mp4)" -gt 100000
+      - name: Upload 3D visual pilot artifact
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: FrutiToons-3D-visual-pilot
+          path: output/frutitoons-3d-pilot.mp4
+          retention-days: 7
       - name: Generate episode thumbnail
         run: |
           video=$(find output -maxdepth 1 -name 'frutitoons-*.mp4' -print -quit)
@@ -88,7 +108,6 @@ jobs:
             -H "Content-Type: application/json" \
             -H "x-upsert: true" \
             --data-binary @output/episode.json
-
       - name: Persist 14-day topic history
         if: github.event_name != 'pull_request'
         run: |
