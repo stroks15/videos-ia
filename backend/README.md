@@ -8,7 +8,7 @@ The Android studio can submit a versioned JSON manifest to:
 
 Configure `MOTION3D_API_TOKEN` on the server with a long random value. Enter the HTTPS API URL and this token in the Android 3D Studio screen. The app keeps the token only in screen memory and never embeds it in the APK. Do not reuse `CRON_SECRET` as the mobile token.
 
-Apply `supabase/migrations/20261208_motion3d_jobs.sql` before enabling the endpoints. The server uses its service-role credential only on the server.
+Apply `supabase/migrations/20261208_motion3d_jobs.sql` before enabling the endpoints. The server uses its service-role credential only on the server. Motion3D manifests now carry the selected audio profile: eSpeak NG voice, the original Stickman marimba bed, CC0 sound effects, and a -16 LUFS target. These fields are validated as metadata; a remote renderer still needs to implement the actual audio stage.
 
 ## Important current limitation
 
