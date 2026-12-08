@@ -4,7 +4,7 @@
 
     <application
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
-        android:label="FrutiToons Auto">
+        android:label="Lizh4ck Videos">
         <activity
             android:name=".MainActivity"
             android:exported="true">
