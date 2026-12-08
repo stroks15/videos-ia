@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'producer'))
 import frutitoons
+import stickman_audio
 
 class ProducerTests(unittest.TestCase):
     def test_topic_rotation_avoids_recent_fourteen_days(self):
@@ -53,6 +54,27 @@ class ProducerTests(unittest.TestCase):
         self.assertIn("¡No puede ser!", subtitles)
         self.assertIn("\n00:00:00,000 --> 00:00:30,000\n", subtitles)
         self.assertTrue(subtitles.endswith("\n"))
+
+
+    def test_stickman_marimba_is_generated_as_valid_wav(self):
+        import wave
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "music.wav"
+            stickman_audio.generate_marimba(path, 1.25)
+            with wave.open(str(path), "rb") as audio:
+                self.assertEqual(audio.getframerate(), 44100)
+                self.assertEqual(audio.getnchannels(), 1)
+                self.assertEqual(audio.getsampwidth(), 2)
+                self.assertGreater(audio.getnframes(), 44100)
+
+    def test_stickman_effects_are_present_and_cc0_mixer_has_loudness_target(self):
+        events = stickman_audio.sound_events(60, 10)
+        self.assertGreaterEqual(len(events), 3)
+        self.assertTrue(all(path.is_file() for _at, path, _gain in events))
+        audio_filter = stickman_audio.build_audio_filter(60, 0, 1, events)
+        self.assertIn("volume=0.160[music]", audio_filter)
+        self.assertIn("loudnorm=I=-16:TP=-1.5:LRA=11", audio_filter)
+        self.assertIn("adelay=", audio_filter)
 
 if __name__ == '__main__':
     unittest.main()
