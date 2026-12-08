@@ -122,7 +122,7 @@ async function dispatch(jobId: string) {
       "x-github-api-version": "2022-11-28",
       "content-type": "application/json",
     },
-    body: JSON.stringify({ ref, inputs: { job_id: jobId, profile: "render" } }),
+    body: JSON.stringify({ ref, inputs: { job_id: jobId } }),
   });
   if (response.status !== 204) throw new Error(`github_dispatch_http_${response.status}`);
 }
