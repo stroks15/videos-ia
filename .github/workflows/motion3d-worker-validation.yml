@@ -1,0 +1,63 @@
+name: Motion3D worker validation
+
+on:
+  pull_request:
+    paths:
+      - "producer/motion3d/**"
+      - "producer/stickman_audio.py"
+      - "producer/assets/stickman/**"
+      - ".github/workflows/motion3d-render.yml"
+      - ".github/workflows/motion3d-worker-validation.yml"
+  push:
+    branches:
+      - main
+      - "audit/**"
+    paths:
+      - "producer/motion3d/**"
+      - "producer/stickman_audio.py"
+      - "producer/assets/stickman/**"
+      - ".github/workflows/motion3d-render.yml"
+      - ".github/workflows/motion3d-worker-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate worker JavaScript syntax
+        run: node --check producer/motion3d/render-worker.mjs
+
+      - name: Compile audio preparation helper
+        run: python -m py_compile producer/motion3d/prepare_audio.py producer/stickman_audio.py
+
+      - name: Generate a short offline audio fixture
+        run: |
+          mkdir -p /tmp/motion3d-audio-check
+          python producer/motion3d/prepare_audio.py 1 /tmp/motion3d-audio-check stickman_marimba true > /tmp/motion3d-audio-check.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("/tmp/motion3d-audio-check.json").read_text())
+          assert Path(result["music"]).is_file()
+          assert result["events"]
+          assert "loudnorm=I=-16" in result["filter"]
+          print("Motion3D offline audio fixture validated.")
+          PY
