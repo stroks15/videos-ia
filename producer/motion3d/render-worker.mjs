@@ -15,7 +15,7 @@ const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!supabaseUrl || !serviceKey) throw new Error("Supabase worker credentials are missing.");
 const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 const workerId = `gh-${process.env.GITHUB_RUN_ID ?? "local"}-${process.env.GITHUB_RUN_ATTEMPT ?? "1"}`;
-const outputKey = `motion3d/${jobId.slice(4)}/final.mp4`;
+const outputKey = `motion3d/${jobId.slice(4)}/${workerId}.mp4`;
 const workDir = path.resolve("artifacts/motion3d", jobId);
 let browser;
 let heartbeatTimer;
