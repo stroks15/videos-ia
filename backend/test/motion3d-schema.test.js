@@ -14,7 +14,7 @@ const validJob = {
   resolution: "1080x1920",
   render_mode: "draft_then_final",
   scene_code_policy: "generated_code_must_run_in_isolated_worker",
-  audio: {voiceover:"optional",music:"optional"},
+  audio: {voiceover:"espeak_ng",music:"stickman_marimba",sound_effects:true,loudness_target_lufs:-16},
   created_at: "2026-12-08T20:00:00Z"
 };
 
