@@ -54,6 +54,7 @@ object LocalVideoRenderer {
         var muxerStarted = false
         var frameIndex = 0
         var encoderDone = false
+        var eosQueued = false
         val info = MediaCodec.BufferInfo()
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         try {
@@ -76,10 +77,11 @@ object LocalVideoRenderer {
                         frameIndex++
                         if (frameIndex % fps == 0) onProgress((frameIndex * 90 / totalFrames).coerceIn(1, 90))
                     }
-                } else {
+                } else if (!eosQueued) {
                     val inputIndex = encoder.dequeueInputBuffer(10_000)
                     if (inputIndex >= 0) {
                         encoder.queueInputBuffer(inputIndex, 0, 0, totalFrames * 1_000_000L / fps, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                        eosQueued = true
                     }
                 }
 
