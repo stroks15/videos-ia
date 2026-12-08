@@ -27,8 +27,10 @@ export const motion3dJobSchema = z.object({
   render_mode: z.literal("draft_then_final"),
   scene_code_policy: z.literal("generated_code_must_run_in_isolated_worker"),
   audio: z.object({
-    voiceover: z.enum(["optional"]).default("optional"),
-    music: z.enum(["optional"]).default("optional")
+    voiceover: z.enum(["optional", "espeak_ng"]).default("espeak_ng"),
+    music: z.enum(["optional", "stickman_marimba", "off"]).default("stickman_marimba"),
+    sound_effects: z.boolean().default(true),
+    loudness_target_lufs: z.literal(-16).default(-16)
   }).strict(),
   created_at: z.string().datetime({ offset: true })
 }).strict().superRefine((job, ctx) => {
