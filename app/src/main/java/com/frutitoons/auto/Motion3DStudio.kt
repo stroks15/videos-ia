@@ -179,14 +179,23 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
         jobStatus=result.optString("status","unknown")
         val video=result.optString("videoUrl","")
         remoteVideoUrl=video.takeIf { it.isNotBlank() && it!="null" }
-        message=if(remoteVideoUrl!=null) "Video listo para descargar y guardar en la biblioteca." else "Estado actualizado: $jobStatus"
+        message="Estado actualizado: $jobStatus"
+        if(jobStatus=="completed" && remoteVideoUrl!=null) {
+         val saved=withContext(Dispatchers.IO) {
+          val folder=File(activity.filesDir,"videos").apply{mkdirs()}
+          downloadMotion3DVideo(remoteVideoUrl!!,folder,id)
+         }
+         localVideo=saved
+         remoteProgress=100
+         message="¡Video terminado! Se guardó automáticamente en Videos: ${saved.name}"
+        }
        } catch(error:Exception) { message="No se pudo consultar el trabajo: ${error.message ?: "error"}" }
        finally { busy=false }
       }
      },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
       Icon(Icons.Default.Refresh,null); Spacer(Modifier.width(8.dp)); Text("Actualizar estado")
      }
-     remoteVideoUrl?.let { signedUrl ->
+     remoteVideoUrl?.takeIf { localVideo==null }?.let { signedUrl ->
       Button(onClick={
        scope.launch {
         busy=true
