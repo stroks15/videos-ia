@@ -3,7 +3,7 @@
 ## Motion3D API — implementación actual
 
 El estudio Android envía un manifiesto versionado:
-- `POST /api/jobs/motion3d`: valida el esquema y las plantillas aprobadas y, en la implementación actual, encola en Redis/BullMQ (`motion3d`).
+- `POST /api/jobs/motion3d`: valida el esquema y las plantillas aprobadas y, en la implementación actual, encola en Redis/BullMQ (`motion3d`). El identificador `m3d-…` se calcula con el contenido semántico del manifiesto; `created_at` se excluye para que reintentar la misma solicitud no cree otro trabajo.
 - `GET /api/jobs/motion3d/:jobId`: consulta estado y campos persistidos.
 
 Configura `MOTION3D_API_TOKEN` en el servidor con un valor aleatorio largo. Introduce la URL HTTPS y el token en la pantalla Android 3D Studio. La app conserva el token solo en memoria de pantalla y nunca lo incrusta en el APK. No reutilices `CRON_SECRET` como token móvil.
