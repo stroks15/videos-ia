@@ -152,7 +152,7 @@ fun SupabaseAuthPanel(
     var password by remember { mutableStateOf("") }
     var createAccount by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf("Inicia sesión para consultar la biblioteca privada de frutinovelas.") }
+    var message by remember { mutableStateOf("Inicia sesión para consultar la biblioteca protegida de frutinovelas.") }
     val scope = rememberCoroutineScope()
 
     Block("Acceso seguro · Supabase") {
