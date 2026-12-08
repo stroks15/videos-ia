@@ -1,0 +1,52 @@
+name: Validate FrutiToons Producer
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'producer/**'
+      - 'tests/**'
+      - '.github/workflows/producer-validation.yml'
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: Episode duration in seconds (60–90)
+        required: false
+        default: '60'
+permissions:
+  contents: read
+concurrency:
+  group: frutitoons-producer-validation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg and eSpeak NG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+      - name: Install Python dependencies
+        run: pip install -r producer/requirements.txt
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Render validation episode
+        run: python producer/frutitoons.py --duration "${{ inputs.duration || '60' }}"
+      - name: Validate video, audio, and subtitles
+        run: |
+          video=$(find output -maxdepth 1 -name 'frutitoons-*.mp4' -print -quit)
+          test -n "$video"
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$video" | grep -qx '1080x1920'
+          duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$video")
+          python -c 'import sys; d=float(sys.argv[1]); assert 58 <= d <= 92, f"Unexpected duration: {d}"' "$duration"
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 "$video" | grep -qx 'aac'
+          ffprobe -v error -select_streams s:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 "$video" | grep -qx 'mov_text'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FrutiToons-validation-episode
+          path: output/frutitoons-*.mp4
+          retention-days: 3
