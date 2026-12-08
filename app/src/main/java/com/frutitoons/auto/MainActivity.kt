@@ -138,6 +138,7 @@ fun StudioApp(activity: MainActivity) {
                     1 -> {
                         item { Block("Biblioteca local") {
                             Text("Los MP4 importados se copian al almacenamiento privado de FrutiToons Auto. Permanecen en el teléfono y no dependen de que el artifact siga disponible en GitHub.", color = Muted)
+                            Text("Espacio utilizado: ${formatBytes(localVideos.sumOf { it.length() })} · ${localVideos.size} videos", color = Mint, fontSize = 12.sp)
                             Button(onClick = { importVideo.launch(arrayOf("video/mp4", "video/*")) }, modifier = Modifier.fillMaxWidth()) {
                                 Icon(Icons.Default.FileDownload, null)
                                 Spacer(Modifier.width(8.dp))
