@@ -27,7 +27,7 @@ Documentos:
 
 La API actual todavía usa Redis/BullMQ para Motion3D. GitHub Actions no puede actuar como consumidor permanente de esa cola. Antes de cambiar el flujo:
 1. Inspeccionar esquema, políticas y migraciones reales de Supabase.
-2. Añadir reserva idempotente/atómica de trabajos en Supabase y recuperación de leases.
+2. Revisar y probar la propuesta `supabase/migrations/20261208_motion3d_worker_leases.sql` para reserva atómica, heartbeat, finalización y recuperación de leases; todavía no se ha aplicado.
 3. Implementar el despacho seguro de un workflow de GitHub Actions desde el backend.
 4. Crear el workflow de render de humo y validar la subida a Storage.
 5. Conectar la descarga Android.
