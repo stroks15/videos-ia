@@ -1,0 +1,36 @@
+import * as THREE from "/node_modules/three/build/three.module.js";
+const W=540,H=960,renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color("#111a32");scene.fog=new THREE.Fog("#111a32",11,24);
+const camera=new THREE.PerspectiveCamera(34,W/H,.1,80);camera.position.set(0,3.4,13.6);camera.lookAt(0,1.45,0);
+scene.add(new THREE.HemisphereLight("#d9edff","#392744",2));
+const key=new THREE.DirectionalLight("#fff0d2",3.2);key.position.set(-4,8,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+const rim=new THREE.PointLight("#56dfff",34,18);rim.position.set(4,4,-3);scene.add(rim);const warm=new THREE.PointLight("#ff8b53",24,14);warm.position.set(-5,2,2);scene.add(warm);
+const mat=(c,r=.48,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),mat("#202943",.78));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
+const back=new THREE.Mesh(new THREE.PlaneGeometry(20,12),new THREE.MeshBasicMaterial({color:"#18294a"}));back.position.set(0,4,-5);scene.add(back);
+const frameMat=mat("#46647d",.34,.65),glassMat=new THREE.MeshPhysicalMaterial({color:"#6fc5df",roughness:.18,metalness:.12,transparent:true,opacity:.16});
+for(let x=-4;x<=4;x+=2){const p=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,7,12),frameMat);p.position.set(x,3.45,-3.8);p.castShadow=true;scene.add(p);}
+for(const y of [1.2,3.3,5.4]){const r=new THREE.Mesh(new THREE.BoxGeometry(9,.055,.06),frameMat);r.position.set(0,y,-3.8);scene.add(r);}
+for(let x=-3;x<=3;x+=2){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.95),glassMat);p.position.set(x,2.25,-3.75);scene.add(p);}
+for(let x=-3;x<=3;x+=2){const b=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),new THREE.MeshBasicMaterial({color:"#ffcf86"}));b.position.set(x,5.05,-3.3);scene.add(b);const l=new THREE.PointLight("#ffbd72",4,4);l.position.copy(b.position);scene.add(l);}
+function sphere(parent,r,material,pos,scale){const m=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),material);m.position.set(...pos);if(scale)m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function capsule(parent,a,b,r,material){const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),d=vb.clone().sub(va);const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),12),material);mesh.position.copy(va.clone().add(vb).multiplyScalar(.5));mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());mesh.castShadow=true;parent.add(mesh);sphere(parent,r,material,a);sphere(parent,r,material,b);return mesh;}
+function leaf(parent,x,y,z,rot,color){const m=new THREE.Mesh(new THREE.SphereGeometry(.36,20,14),mat(color,.38));m.scale.set(1.35,.22,.55);m.position.set(x,y,z);m.rotation.z=rot;m.castShadow=true;parent.add(m);return m;}
+function makeFruit(kind,x,color,leafColor){
+ const root=new THREE.Group();root.position.set(x,0,0);scene.add(root);const body=new THREE.Group();root.add(body);const bm=mat(color,.29);
+ if(kind==="strawberry"){const pos=[],idx=[],rings=28,seg=48;for(let j=0;j<=rings;j++){const v=j/rings,y=-.82+1.72*v,rad=(.16+.72*Math.sin(Math.PI*Math.pow(v,.78)))*(1-.22*v);for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2;pos.push(Math.cos(a)*rad,y,Math.sin(a)*rad*.72);}}for(let j=0;j<rings;j++)for(let i=0;i<seg;i++){const a=j*(seg+1)+i,b=a+seg+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const mesh=new THREE.Mesh(g,bm);mesh.castShadow=true;mesh.receiveShadow=true;body.add(mesh);for(let i=0;i<28;i++){const v=.15+(i%7)*.105,a=i*2.399,rad=.16+.72*Math.sin(Math.PI*Math.pow(v,.78));const seed=sphere(body,.025,mat("#ffd978",.35),[Math.cos(a)*rad*.98,-.82+1.72*v,Math.sin(a)*rad*.7*.98]);seed.scale.set(.65,1.3,.65);}for(let i=0;i<5;i++){const a=i*Math.PI*2/5;leaf(body,Math.cos(a)*.2,.89,Math.sin(a)*.14,a,leafColor);}}
+ else{sphere(body,1,bm,[0,.12,0],[.84,1.08,.72]);leaf(body,-.12,1.15,0,-.35,leafColor);leaf(body,.25,1.12,0,.38,leafColor);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,.35,10),mat("#795333"));stem.position.set(0,1.28,0);stem.rotation.z=-.2;body.add(stem);}
+ const eye=mat("#172033",.22),white=mat("#fff8e9",.2);
+ for(const ex of [-.29,.29]){sphere(body,.125,white,[ex,.26,.62],[.78,1,.45]);sphere(body,.065,eye,[ex+.025,.25,.69]);}
+ const mouth=new THREE.Mesh(new THREE.TorusGeometry(.16,.035,8,24,Math.PI),mat("#542b35"));mouth.position.set(0,-.04,.68);mouth.rotation.z=Math.PI;body.add(mouth);
+ const arms=new THREE.Group();body.add(arms);const armL=new THREE.Group();armL.position.set(-.72,-.18,0);arms.add(armL);capsule(armL,[0,0,0],[-.24,-.25,.08],.085,bm);sphere(armL,.13,bm,[-.24,-.25,.08]);const armR=new THREE.Group();armR.position.set(.72,-.18,0);arms.add(armR);capsule(armR,[0,0,0],[.24,-.25,.08],.085,bm);sphere(armR,.13,bm,[.24,-.25,.08]);
+ const legs=new THREE.Group();root.add(legs);for(const side of [-1,1]){const hip=new THREE.Group();hip.position.set(side*.28,.05,.02);legs.add(hip);capsule(hip,[0,0,0],[side*.02,-.48,.05],.11,mat("#33415f"));sphere(hip,.13,mat("#e9d5bd"),[side*.02,-.5,.12],[1,.55,1.2]);hip.userData.phase=side===-1?0:Math.PI;}
+ return {root,body,armL,armR,legs,mouth};
+}
+const lemon=makeFruit("lemon",-1.35,"#d6dc39","#5da94b"),berry=makeFruit("strawberry",1.35,"#ed5573","#45a96a");
+function plant(x,z,s){const p=new THREE.Mesh(new THREE.CylinderGeometry(.25*s,.32*s,.48*s,20),mat("#bd7656"));p.position.set(x,.24*s,z);p.castShadow=true;scene.add(p);for(let i=0;i<4;i++){const l=leaf(scene,x+(i-1.5)*.12*s,.65*s,z+(i%2)*.08*s,(i-1)*.25,"#3c9d72");l.scale.multiplyScalar(s);}}
+for(let x=-4;x<=4;x+=1.4)plant(x,-1.7,.65+(Math.abs(x)%2)*.12);
+const dust=[];for(let i=0;i<46;i++){const p=sphere(scene,.018,new THREE.MeshBasicMaterial({color:i%2?"#ffd78b":"#9ceaff"}),[Math.sin(i*8.2)*4,1+(i%9)*.55,-1.5-(i%5)*.5]);dust.push({p,phase:i*.7});}
+window.renderFrame=(t)=>{for(const [i,c] of [lemon,berry].entries()){c.root.position.y=.08+Math.abs(Math.sin(t*3.2+i*.8))*.11;c.root.rotation.z=Math.sin(t*1.3+i)*.055;c.body.rotation.y=Math.sin(t*1.1+i)*.12;c.body.scale.y=1+.018*Math.sin(t*5+i);c.armL.rotation.z=.25+Math.sin(t*4.1+i)*.48;c.armR.rotation.z=-.35+Math.sin(t*3.4+i+1)*.5;c.legs.children.forEach(leg=>leg.rotation.x=Math.sin(t*5+leg.userData.phase)*.35);c.mouth.scale.y=(i===0?Math.max(.55,Math.abs(Math.sin(t*13.5))):Math.max(.45,Math.abs(Math.sin(t*11+1))))*(t>1.2&&t<6.9?1:.2);}camera.position.x=Math.sin(t*.28)*.22;camera.position.y=3.35+Math.sin(t*.42)*.12;camera.lookAt(0,1.45,0);dust.forEach(({p,phase})=>{p.position.y=1.1+((t*.22+phase)%5);p.position.x=Math.sin(phase+t*.3)*3.8;});renderer.render(scene,camera);};
+window.renderFrame(0);window.__READY__=true;
