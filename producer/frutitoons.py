@@ -125,6 +125,24 @@ def make_scene(story, index, dialogue, mood):
            font=font(20, True), fill=(190, 205, 210))
     return img
 
+
+def srt_timestamp(seconds):
+    milliseconds = round(seconds * 1000)
+    hours, milliseconds = divmod(milliseconds, 3_600_000)
+    minutes, milliseconds = divmod(milliseconds, 60_000)
+    whole_seconds, milliseconds = divmod(milliseconds, 1000)
+    return f"{hours:02d}:{minutes:02d}:{whole_seconds:02d},{milliseconds:03d}"
+
+def build_srt(script, scene_seconds):
+    entries = []
+    for index, dialogue in enumerate(script):
+        start = index * scene_seconds
+        end = (index + 1) * scene_seconds
+        entries.append(
+            f"{index + 1}\\n{srt_timestamp(start)} --> {srt_timestamp(end)}\\n{dialogue}\\n"
+        )
+    return "\\n".join(entries) + "\\n"
+
 def render(duration=60):
     duration = max(60, min(90, int(duration)))
     DATA.mkdir(exist_ok=True)
@@ -165,14 +183,23 @@ def render(duration=60):
     concat = OUT / "concat.txt"
     concat.write_text("".join(f"file '{p.name}'\n" for p in clips), encoding="utf-8")
     stamp = now.strftime("%Y%m%d-%H%M%S")
+    intermediate = OUT / f"frutitoons-{stamp}-nosubs.mp4"
     final = OUT / f"frutitoons-{stamp}.mp4"
+    subtitles = OUT / f"frutitoons-{stamp}.srt"
+    subtitles.write_text(build_srt(script, scene_seconds), encoding="utf-8")
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat),
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "25",
-         "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(final)])
+         "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(intermediate)])
+    run(["ffmpeg", "-y", "-i", str(intermediate), "-i", str(subtitles),
+         "-map", "0", "-map", "1:0", "-c", "copy", "-c:s", "mov_text",
+         "-metadata:s:s:0", "language=spa", "-movflags", "+faststart", str(final)])
+    intermediate.unlink(missing_ok=True)
     metadata = {"topic": story["topic"], "duration_seconds_target": duration,
                 "format": "1080x1920", "fps": 24, "script": script,
-                "video": str(final.relative_to(ROOT)), "generated_at": now.isoformat(),
-                "cost_usd": 0, "status": "rendered_not_published"}
+                "video": str(final.relative_to(ROOT)),
+                "subtitles": str(subtitles.relative_to(ROOT)), "subtitle_format": "mov_text",
+                "generated_at": now.isoformat(), "cost_usd": 0,
+                "status": "rendered_not_published"}
     (OUT / "episode.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(metadata, ensure_ascii=False))
     return final
