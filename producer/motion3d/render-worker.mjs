@@ -136,9 +136,9 @@ async function main() {
   if(leaseLost) throw new Error("Worker lease was lost before encoding.");
   await updateProgress(92);
   const target = job.resolution;
-  const audioMetadata = JSON.parse(await runCapture("python3",["producer/motion3d/prepare_audio.py",String(duration),workDir]));
+  const audioMetadata = JSON.parse(await runCapture("python3",["producer/motion3d/prepare_audio.py",String(duration),workDir,job.audio?.music ?? "stickman_marimba",String(job.audio?.sound_effects !== false)]));
   const voicePath = path.join(workDir,"voice.wav");
-  await run("espeak-ng",["-v","es","-s","148","-p","48","-w",voicePath,String(job.prompt).slice(0,220)]);
+  if (job.audio?.voiceover === "espeak_ng") {\n    await run("espeak-ng",["-v","es","-s","148","-p","48","-w",voicePath,String(job.prompt).slice(0,220)]);\n  } else {\n    await run("ffmpeg",["-y","-f","lavfi","-i","anullsrc=channel_layout=mono:sample_rate=44100","-t",String(duration),"-c:a","pcm_s16le",voicePath]);\n  }
   const ffmpegArgs = ["-y","-framerate","30","-i",path.join(workDir,"frame-%05d.png"),
     "-i",voicePath,"-i",audioMetadata.music];
   for (const event of audioMetadata.events) ffmpegArgs.push("-i",event.path);
