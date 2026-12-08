@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.PlayArrow
@@ -60,6 +61,7 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
  var apiBase by remember { mutableStateOf("") }
  var apiToken by remember { mutableStateOf("") }
  var activeJobId by remember { mutableStateOf<String?>(null) }
+ var remoteVideoUrl by remember { mutableStateOf<String?>(null) }
  var jobStatus by remember { mutableStateOf<String?>(null) }
  var busy by remember { mutableStateOf(false) }
  var localBusy by remember { mutableStateOf(false) }
@@ -143,6 +145,7 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
        }
        activeJobId=result.getString("jobId")
        jobStatus=result.optString("status","queued")
+       remoteVideoUrl=result.optString("videoUrl").takeIf { it.isNotBlank() && it!="null" }
        message="Trabajo aceptado por la API. El render todavía depende de que el worker esté conectado."
       } catch(error:Exception) {
        message="No se pudo enviar el trabajo: ${error.message ?: "error de conexión"}"
@@ -162,12 +165,33 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
         val result=withContext(Dispatchers.IO){getMotion3DJobStatus(apiBase,apiToken,id)}
         jobStatus=result.optString("status","unknown")
         val video=result.optString("videoUrl","")
-        message=if(video.isNotBlank() && video!="null") "Video listo: $video" else "Estado actualizado: $jobStatus"
+        remoteVideoUrl=video.takeIf { it.isNotBlank() && it!="null" }
+        message=if(remoteVideoUrl!=null) "Video listo para descargar y guardar en la biblioteca." else "Estado actualizado: $jobStatus"
        } catch(error:Exception) { message="No se pudo consultar el trabajo: ${error.message ?: "error"}" }
        finally { busy=false }
       }
      },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
       Icon(Icons.Default.Refresh,null); Spacer(Modifier.width(8.dp)); Text("Actualizar estado")
+     }
+     remoteVideoUrl?.let { signedUrl ->
+      Button(onClick={
+       scope.launch {
+        busy=true
+        try {
+         val saved=withContext(Dispatchers.IO) {
+          val folder=File(activity.filesDir,"videos").apply{mkdirs()}
+          downloadMotion3DVideo(signedUrl,folder,id)
+         }
+         localVideo=saved
+         message="MP4 descargado y guardado en Videos: ${saved.name}"
+        } catch(error:Exception) {
+         message="No se pudo descargar el MP4: ${error.localizedMessage ?: "error"}"
+        } finally { busy=false }
+       }
+      },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
+       Icon(Icons.Default.FileDownload,null); Spacer(Modifier.width(8.dp))
+       Text(if(busy) "Descargando MP4..." else "Descargar MP4 a mi teléfono")
+      }
      }
     }
    }
@@ -221,7 +245,7 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
 
   Text("Qué se adaptó del ZIP",color=Color.White,fontWeight=FontWeight.Bold,fontSize=16.sp)
   Text("Se incorporan sus 10 conceptos de escena, dirección artística, selección de duración y formatos. Three.js, Playwright, Python y FFmpeg no se ejecutan dentro del APK; se necesita un worker aislado para convertir cada solicitud en MP4.",color=Color(0xFF9AA5B8),fontSize=12.sp)
-  Text("La API ya admite manifiestos y consulta de estado. Falta desplegar el worker que ejecuta el motor Three.js/Playwright/FFmpeg y devuelve el MP4.",color=Color(0xFF9FE8FF),fontSize=12.sp,fontWeight=FontWeight.Medium)
+  Text("El worker remoto ya está preparado en la rama de integración: Three.js + Playwright + FFmpeg, audio offline y almacenamiento privado en Supabase. Para activarlo aún hay que desplegar la API y configurar los secretos del servidor y GitHub Actions.",color=Color(0xFF9FE8FF),fontSize=12.sp,fontWeight=FontWeight.Medium)
  }
 }
 
@@ -264,4 +288,49 @@ private fun getMotion3DJobStatus(base:String,token:String,jobId:String):JSONObje
   if(code !in 200..299) throw IllegalStateException(JSONObject(body.ifBlank { "{}" }).optString("error","HTTP $code"))
   JSONObject(body)
  } finally { connection.disconnect() }
+}
+
+private fun downloadMotion3DVideo(signedUrl:String,folder:File,jobId:String):File {
+ require(signedUrl.startsWith("https://")) { "El enlace de descarga debe usar HTTPS." }
+ val parsed=java.net.URL(signedUrl)
+ require(parsed.host=="dpaktzjyztailwbbiste.supabase.co" &&
+  parsed.path.startsWith("/storage/v1/object/sign/lizh4ck-renders/")) {
+  "El servidor devolvió un enlace de descarga no confiable."
+ }
+ val connection=parsed.openConnection() as HttpURLConnection
+ val temporary=File(folder,".motion3d-$jobId.part")
+ val destination=File(folder,"motion3d-${System.currentTimeMillis()}-$jobId.mp4")
+ return try {
+  connection.connectTimeout=20000
+  connection.readTimeout=60000
+  connection.instanceFollowRedirects=false
+  val code=connection.responseCode
+  if(code !in 200..299) throw IllegalStateException("Supabase respondió HTTP $code.")
+  val length=connection.contentLengthLong
+  require(length<0 || length<=524288000L) { "El video supera el límite de 500 MiB." }
+  var total=0L
+  connection.inputStream.use { input ->
+   temporary.outputStream().buffered().use { output ->
+    val buffer=ByteArray(64*1024)
+    while(true) {
+     val count=input.read(buffer)
+     if(count<0) break
+     total+=count
+     require(total<=524288000L) { "El video supera el límite de 500 MiB." }
+     output.write(buffer,0,count)
+    }
+   }
+  }
+  require(total>=12L) { "El archivo descargado está vacío o incompleto." }
+  val valid=temporary.inputStream().use { input ->
+   val header=ByteArray(12)
+   input.read(header)==header.size && String(header,4,4,Charsets.US_ASCII)=="ftyp"
+  }
+  require(valid) { "El archivo descargado no es un MP4 válido." }
+  check(temporary.renameTo(destination)) { "No se pudo guardar el video en la biblioteca." }
+  destination
+ } finally {
+  connection.disconnect()
+  if(temporary.exists()) temporary.delete()
+ }
 }
