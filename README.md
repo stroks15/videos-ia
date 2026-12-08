@@ -53,3 +53,66 @@ La pestaña **Videos** permite importar MP4 desde el selector de archivos de And
 5. La app guarda una copia privada local. El archivo importado permanece aunque el artifact de GitHub caduque; al desinstalar la app, Android elimina su almacenamiento privado.
 
 La descarga del artifact desde GitHub puede requerir iniciar sesión con la cuenta que tiene acceso al repositorio. El APK no contiene un token de GitHub ni credenciales privadas.
+
+
+## Lizh4ck Videos · motor 3D integrado en Android (0.3.0)
+
+La aplicación incorpora la pestaña **3D Studio**, adaptada del paquete `taller-3d.zip`:
+- Catálogo de sus diez estilos: estudio en corte, plano a food truck, boceto a objeto, vista explotada, datos en rascacielos, producto y su mundo, maqueta nocturna, circuito nocturno, viaje en miniatura y producto con etiqueta.
+- Formulario Android para describir la escena, seleccionar plantilla, duración (8/12/16 s) y formato (9:16, 16:9 o 1:1).
+- Exportación y uso compartido de una solicitud JSON versionada con el prompt, plantilla, resolución, FPS y política de ejecución aislada.
+- El manifiesto de solicitud se genera localmente; no incluye credenciales.
+
+### Qué puede y qué no puede hacer todavía el APK
+El ZIP crea escenas con Three.js y las renderiza mediante Python + Playwright en Chrome/Edge headless; FFmpeg convierte los fotogramas en MP4. Ese motor de escritorio no se puede copiar directamente al APK ni se ejecuta dentro de esta pestaña. Android prepara y comparte el trabajo, pero **el render MP4 requiere un worker 3D conectado**. La pestaña lo informa explícitamente para no simular una generación que aún no existe.
+
+### Integración segura pendiente
+1. API autenticada recibe el manifiesto y valida esquema, longitud, duración y relación de aspecto.
+2. Cola durable asigna el trabajo a un worker aislado.
+3. El worker convierte el encargo a una escena declarativa permitida; no debe ejecutar JavaScript arbitrario generado por un modelo dentro del proceso API.
+4. Playwright/Three.js renderiza una previa; FFmpeg codifica H.264 y valida el MP4.
+5. El backend entrega el video y Android lo descarga a la biblioteca local.
+
+El motor original y sus escenas JavaScript no se han copiado al APK: el APK no debe incluir un intérprete de escenas generadas ni dependencias de navegador de escritorio. El catálogo móvil conserva las diez fichas de uso y el formato de trabajo para conectar ese worker posteriormente.
+
+
+### Conexión API para trabajos 3D (0.3.0)
+La pestaña 3D Studio ya permite enviar el manifiesto a `POST /api/jobs/motion3d` y consultar su estado con `GET /api/jobs/motion3d/:jobId`. La API valida los diez IDs permitidos, duración, FPS, relación de aspecto, resolución y tamaño del prompt; guarda metadatos en Supabase y encola el trabajo en Redis. La migración requerida es `supabase/migrations/20261208_motion3d_jobs.sql`.
+
+Configura `MOTION3D_API_TOKEN` como secreto del backend y escribe la URL HTTPS y el token en 3D Studio. El token no está embebido en la APK y no se guarda de forma persistente en el teléfono.
+
+**Estado honesto:** el intake y la consulta de trabajos están implementados; el consumidor de Redis y el worker que ejecuta el motor del ZIP todavía no están desplegados. Hasta conectar ese worker, las solicitudes quedan en cola y no producen un MP4. Consulta `backend/README.md` para los requisitos y límites.
+
+## Render local en Android · Lizh4ck Videos 0.5.0
+
+La pantalla **3D Studio** incorpora **Generar en mi teléfono** y envía el perfil de audio Stickman en los manifiestos remotos. Este modo no necesita URL de backend, Redis, Internet ni token:
+- Dibuja fotogramas 2D con Android Canvas y genera un MP4 H.264 mediante MediaCodec/MediaMuxer en el propio dispositivo.
+- Guarda el resultado directamente en el almacenamiento privado `files/videos`, visible en la biblioteca **Videos**.
+- Resolución inicial 480 × 854, 15 FPS y duración seleccionable de 8, 12 o 16 segundos.
+- Muestra progreso y permite reproducir el MP4 al terminar.
+
+**Límites importantes:** este render local es un motor ligero de clips gráficos/tipográficos animados; utiliza el prompt y el estilo seleccionado como contenido visual, pero no crea por sí solo personajes complejos, voz, música, subtítulos sincronizados ni escenas 3D. La codificación H.264 depende de que el dispositivo Android ofrezca un codificador compatible; si no lo ofrece, la app informa del error. La salida inicial es un borrador de baja resolución para priorizar compatibilidad y consumo moderado.
+
+La opción **Enviar trabajo a la nube** permanece separada y sigue dependiendo de la API y de un worker remoto. Los motores Three.js/Remotion/Stickman de escritorio no se ejecutan dentro del APK. El render local no requiere ni utiliza credenciales del servidor.
+
+## Audio y narración adaptados de Estudio Stickman
+
+El productor FrutiToons incorpora ahora el diseño sonoro útil de `kit-estudio-stickman.zip` sin convertir la voz de demostración en una voz universal:
+
+- **Música:** marimba original generada en cada ejecución con el patrón musical del kit; no depende de una canción descargada.
+- **Efectos:** tres grabaciones CC0 del banco original, convertidas a Opus mono ligero: whoosh para transiciones, pop para apariciones y logro para el remate.
+- **Mezcla:** música discreta (16%), efectos puntuales (16–18%) y normalización final a -16 LUFS / -1.5 dBTP.
+- **Voz predeterminada:** eSpeak NG en español con perfiles de tono y velocidad estables por personaje.
+- **Voz personalizada:** `python producer/frutitoons.py --duration 60 --voice-file /ruta/a/narracion.wav` acepta una narración completa WAV/MP3/M4A y la mezcla con música/efectos.
+
+### Por qué no se reutiliza `voz.wav` del ZIP
+
+El archivo del ZIP dura 43.28 segundos y corresponde a la narración de demostración «La fregona». No es una voz genérica ni encaja con los guiones variables de FrutiToons, así que no se copia como narrador fijo. Se mantiene el sistema eSpeak existente y se habilita la voz propia. La sincronía palabra por palabra de una narración arbitraria requerirá alinear ese archivo con Whisper; los subtítulos actuales siguen siendo por escena.
+
+### Alcance de la adaptación visual
+
+El ZIP es un proyecto Remotion + Three.js con una composición de ejemplo de 44 segundos y un conjunto de escenas/personajes específico. Sus fuentes incluyen coordenadas, sujetos y tiempos de «La fregona», por lo que no se deben ejecutar como si fueran un generador universal de historias. Se conserva el diseño de audio y se documenta el patrón de dirección (planos por frase, cámara automática, revisión de colisiones y control de luces). La composición 3D completa todavía necesita convertirse en un worker aislado y un storyboard declarativo antes de conectarla a la cola del backend. No se copia la voz de demostración ni se mezclan dependencias Remotion/Three.js dentro del APK.
+
+
+### Revisión visual de episodios
+La producción diaria también genera una miniatura JPG del episodio y la publica como artifact separado para revisar el encuadre antes de descargar o compartir el MP4.

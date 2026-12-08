@@ -1,6 +1,8 @@
 name: Build FrutiToons Auto APK
 on:
  push:
+  branches: [main, "audit/**"]
+ pull_request:
   branches: [main]
  workflow_dispatch:
 permissions:
@@ -10,6 +12,12 @@ jobs:
   runs-on: ubuntu-latest
   steps:
    - uses: actions/checkout@v4
+   - uses: actions/setup-node@v4
+     with:
+      node-version: 22
+   - name: Test Motion3D API schema
+     working-directory: backend
+     run: npm install --no-package-lock --ignore-scripts --no-audit --no-fund && npm test
    - uses: actions/setup-java@v4
      with:
       distribution: temurin

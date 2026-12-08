@@ -10,6 +10,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from stickman_audio import build_audio_filter, generate_marimba, sound_events
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
 DATA = ROOT / "data"
@@ -17,6 +19,29 @@ HISTORY = DATA / "topic-history.json"
 W, H = 720, 1280
 PALETTE = {"night": (19, 25, 43), "cream": (255, 242, 211), "red": (238, 82, 94),
            "green": (90, 190, 126), "yellow": (255, 199, 82), "purple": (157, 119, 206)}
+
+# Stable visual and vocal identity: the same character keeps its look and voice
+# whenever it returns in a story. Pitch/speed are eSpeak performance settings,
+# not separate neural voices.
+CHARACTER_PROFILES = {
+    "Fresa": {"color": (238, 82, 112), "pitch": 68, "speed": 154},
+    "Aguacate": {"color": (90, 160, 104), "pitch": 43, "speed": 132},
+    "Mango": {"color": (255, 184, 66), "pitch": 73, "speed": 160},
+    "Zanahoria": {"color": (237, 119, 65), "pitch": 56, "speed": 146},
+    "Naranja": {"color": (247, 145, 49), "pitch": 62, "speed": 150},
+    "Pepino": {"color": (102, 178, 112), "pitch": 39, "speed": 128},
+    "Pitaya": {"color": (190, 105, 190), "pitch": 76, "speed": 158},
+    "Tomate": {"color": (218, 75, 72), "pitch": 48, "speed": 138},
+    "Manzana": {"color": (220, 75, 86), "pitch": 64, "speed": 150},
+    "Elote": {"color": (245, 197, 75), "pitch": 42, "speed": 130},
+    "Limón": {"color": (190, 204, 73), "pitch": 70, "speed": 156},
+    "Calabaza": {"color": (225, 137, 62), "pitch": 46, "speed": 136},
+    "Narrador": {"color": (220, 230, 240), "pitch": 52, "speed": 148},
+}
+
+def character_profile(name):
+    """Return a stable character profile, including a safe fallback."""
+    return CHARACTER_PROFILES.get(name, {"color": (130, 170, 150), "pitch": 52, "speed": 145})
 STORIES = [
     {"topic": "El secreto del invernadero", "fruit": "Fresa", "other": "Aguacate",
      "conflict": "una carta escondida revela una traición",
@@ -113,9 +138,8 @@ def make_scene(story, index, dialogue, mood):
     d.rectangle((25, 35, W-25, H-35), outline=(100, 160, 140), width=5)
     d.text((W//2, 90), "FRUTITOONS  •  FRUTINOVELA", anchor="mm",
            font=font(24, True), fill=PALETTE["yellow"])
-    first = PALETTE["red"] if story["fruit"] != "Mango" else PALETTE["yellow"]
-    draw_character(d, 220, 465, story["fruit"], first, mood)
-    draw_character(d, 510, 465, story["other"], PALETTE["green"], "angry" if mood == "sad" else "sad")
+    draw_character(d, 220, 465, story["fruit"], character_profile(story["fruit"])["color"], mood)
+    draw_character(d, 510, 465, story["other"], character_profile(story["other"])["color"], "angry" if mood == "sad" else "sad")
     d.rounded_rectangle((42, 760, W-42, 1125), radius=28, fill=(247, 241, 224), outline="white", width=4)
     y = 825
     for line in textwrap.wrap(dialogue, width=30)[:5]:
@@ -125,8 +149,48 @@ def make_scene(story, index, dialogue, mood):
            font=font(20, True), fill=(190, 205, 210))
     return img
 
-def render(duration=60):
+
+def srt_timestamp(seconds):
+    milliseconds = round(seconds * 1000)
+    hours, milliseconds = divmod(milliseconds, 3_600_000)
+    minutes, milliseconds = divmod(milliseconds, 60_000)
+    whole_seconds, milliseconds = divmod(milliseconds, 1000)
+    return f"{hours:02d}:{minutes:02d}:{whole_seconds:02d},{milliseconds:03d}"
+
+def build_music_filter(duration):
+    """Mix an original, generated ambient synth bed quietly under narration."""
+    fade_start = max(0.0, duration - 3.0)
+    return (
+        f"[1:a]afade=t=in:st=0:d=2,"
+        f"afade=t=out:st={fade_start:.3f}:d=3,volume=0.65[music];"
+        "[0:a][music]amix=inputs=2:duration=first:dropout_transition=2:"
+        "weights='1 0.20'[a]"
+    )
+
+def build_subtitle_filter(subtitle_path):
+    """Devuelve un filtro libass con subtítulos legibles incrustados en el video."""
+    path = str(Path(subtitle_path).resolve())
+    escaped = path.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'").replace(",", "\\,")
+    style = "FontName=DejaVu Sans,FontSize=24,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=3,Shadow=1,Alignment=2,MarginV=170,WrapStyle=2"
+    return f"subtitles=filename='{escaped}':force_style='{style}'"
+
+
+def build_srt(script, scene_seconds):
+    entries = []
+    for index, dialogue in enumerate(script):
+        start = index * scene_seconds
+        end = (index + 1) * scene_seconds
+        entries.append(
+            f"{index + 1}\n{srt_timestamp(start)} --> {srt_timestamp(end)}\n{dialogue}\n"
+        )
+    return "\n".join(entries) + "\n"
+
+def render(duration=60, voice_file=None):
     duration = max(60, min(90, int(duration)))
+    if voice_file is not None:
+        voice_file = Path(voice_file).expanduser().resolve()
+        if not voice_file.is_file():
+            raise FileNotFoundError(f"No existe el archivo de voz: {voice_file}")
     DATA.mkdir(exist_ok=True)
     OUT.mkdir(exist_ok=True)
     now = datetime.now(timezone.utc)
@@ -149,30 +213,71 @@ def render(duration=60):
         wav = OUT / f"voice_{i:02d}.wav"
         clip = OUT / f"clip_{i:02d}.mp4"
         make_scene(story, i, dialogue, moods[i]).save(png)
-        # eSpeak NG Spanish voice is offline; use the portable generic Spanish voice.
-        voice = "es-mx" if subprocess.run(["espeak-ng", "--voices=es-mx"], stdout=subprocess.PIPE,
-                                          stderr=subprocess.DEVNULL).returncode == 0 else "es"
-        run(["espeak-ng", "-v", voice, "-s", "148", "-w", str(wav), dialogue])
+        # Voz predeterminada: eSpeak NG con perfiles estables por personaje.
+        # Si el usuario aporta una narración propia, el clip se renderiza sin voz
+        # y esa pista se sincroniza en la mezcla final (no se reutiliza la voz demo del ZIP).
+        if voice_file is None:
+            speaker = story["fruit"] if i in (1, 4) else story["other"] if i == 2 else "Narrador"
+            profile = character_profile(speaker)
+            run(["espeak-ng", "-v", "es", "-p", str(profile["pitch"]),
+                 "-s", str(profile["speed"]), "-w", str(wav), dialogue])
         frames = round(scene_seconds * 24)
         vf = (f"scale=1080:1920:force_original_aspect_ratio=increase,"
               f"crop=1080:1920,zoompan=z='min(zoom+0.0005,1.07)':d=1:"
               f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=24,format=yuv420p")
-        run(["ffmpeg", "-y", "-loop", "1", "-framerate", "24", "-i", str(png), "-i", str(wav),
-             "-vf", vf, "-af", "apad", "-frames:v", str(frames), "-t", f"{scene_seconds:.4f}",
-             "-r", "24", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
-             "-c:a", "aac", "-b:a", "96k", "-shortest", str(clip)])
+        command = ["ffmpeg", "-y", "-loop", "1", "-framerate", "24", "-i", str(png)]
+        if voice_file is None:
+            command += ["-i", str(wav)]
+        command += ["-vf", vf, "-frames:v", str(frames), "-t", f"{scene_seconds:.4f}",
+                    "-r", "24", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27"]
+        if voice_file is None:
+            command += ["-af", "apad", "-c:a", "aac", "-b:a", "96k", "-shortest"]
+        else:
+            command += ["-an"]
+        command += [str(clip)]
+        run(command)
         clips.append(clip)
     concat = OUT / "concat.txt"
     concat.write_text("".join(f"file '{p.name}'\n" for p in clips), encoding="utf-8")
     stamp = now.strftime("%Y%m%d-%H%M%S")
+    intermediate = OUT / f"frutitoons-{stamp}-nosubs.mp4"
     final = OUT / f"frutitoons-{stamp}.mp4"
-    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat),
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", "25",
-         "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(final)])
+    subtitles = OUT / f"frutitoons-{stamp}.srt"
+    subtitles.write_text(build_srt(script, scene_seconds), encoding="utf-8")
+    music = OUT / "stickman-marimba.wav"
+    generate_marimba(music, duration)
+    events = sound_events(duration, scene_seconds)
+    mix_command = ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat)]
+    if voice_file is not None:
+        mix_command += ["-i", str(voice_file)]
+        voice_index, music_index = 1, 2
+    else:
+        voice_index, music_index = 0, 1
+    mix_command += ["-i", str(music)]
+    for _at, effect_path, _gain in events:
+        mix_command += ["-i", str(effect_path)]
+    mix_command += [
+        "-filter_complex", build_audio_filter(duration, voice_index, music_index, events),
+        "-map", "0:v:0", "-map", "[a]",
+        "-vf", build_subtitle_filter(subtitles),
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "25",
+        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+        "-t", f"{duration:.3f}", str(intermediate)
+    ]
+    run(mix_command)
+    run(["ffmpeg", "-y", "-i", str(intermediate), "-i", str(subtitles),
+         "-map", "0", "-map", "1:0", "-c", "copy", "-c:s", "mov_text",
+         "-metadata:s:s:0", "language=spa", "-movflags", "+faststart", str(final)])
+    intermediate.unlink(missing_ok=True)
     metadata = {"topic": story["topic"], "duration_seconds_target": duration,
                 "format": "1080x1920", "fps": 24, "script": script,
-                "video": str(final.relative_to(ROOT)), "generated_at": now.isoformat(),
-                "cost_usd": 0, "status": "rendered_not_published"}
+                "video": str(final.relative_to(ROOT)),
+                "subtitles": str(subtitles.relative_to(ROOT)), "subtitle_format": "mov_text",
+                "subtitles_burned_in": True, "subtitle_style": "high_contrast_social",
+                "generated_at": now.isoformat(), "cost_usd": 0,
+                "soundtrack": "stickman_original_marimba_with_cc0_sfx",
+                "voice_source": "custom_file" if voice_file is not None else "espeak_ng_character_profiles",
+                "audio_loudness_target_lufs": -16, "status": "rendered_not_published"}
     (OUT / "episode.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(metadata, ensure_ascii=False))
     return final
@@ -180,5 +285,7 @@ def render(duration=60):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--duration", type=int, default=60)
+    parser.add_argument("--voice-file", type=Path, default=None,
+                        help="Narración completa en WAV/MP3/M4A; si se omite, se usa eSpeak NG por personaje.")
     args = parser.parse_args()
-    render(args.duration)
+    render(args.duration, args.voice_file)

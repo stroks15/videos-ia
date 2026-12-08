@@ -1,0 +1,63 @@
+name: Motion3D render worker
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Durable Supabase job ID"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: motion3d-render-${{ inputs.job_id }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout trusted worker code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate job ID
+        env:
+          MOTION3D_JOB_ID: ${{ inputs.job_id }}
+        run: |
+          if [[ ! "$MOTION3D_JOB_ID" =~ ^m3d-[a-f0-9]{32}$ ]]; then
+            echo "Invalid job ID"
+            exit 2
+          fi
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pinned render dependencies
+        run: |
+          npm install --no-save --no-audit --no-fund three@0.170.0 playwright@1.49.1 @supabase/supabase-js@2.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Claim, render and upload private MP4
+        env:
+          MOTION3D_JOB_ID: ${{ inputs.job_id }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: node producer/motion3d/render-worker.mjs
+
+      - name: Retain render diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion3d-worker-diagnostics-${{ inputs.job_id }}
+          path: artifacts/motion3d/
+          if-no-files-found: ignore
+          retention-days: 3
