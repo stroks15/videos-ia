@@ -182,7 +182,7 @@ def render(duration=60, voice_file=None):
     if voice_file is not None:
         voice_file = Path(voice_file).expanduser().resolve()
         if not voice_file.is_file():
-            raise FileNotFoundError(f\"No existe el archivo de voz: {voice_file}\")
+            raise FileNotFoundError(f"No existe el archivo de voz: {voice_file}")
     DATA.mkdir(exist_ok=True)
     OUT.mkdir(exist_ok=True)
     now = datetime.now(timezone.utc)
