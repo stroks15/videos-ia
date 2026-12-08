@@ -1,0 +1,54 @@
+name: Motion3D worker smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Identificador de prueba (m3d- + 32 caracteres hexadecimales)"
+        required: true
+        type: string
+      profile:
+        description: "Perfil de comprobación; no genera vídeo"
+        required: true
+        type: choice
+        options:
+          - smoke
+        default: smoke
+
+permissions:
+  contents: read
+
+concurrency:
+  group: motion3d-smoke-${{ inputs.job_id }}
+  cancel-in-progress: false
+
+jobs:
+  validate-worker-contract:
+    name: Validate trusted worker contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout trusted workflow revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate job identifier and create smoke report
+        env:
+          MOTION3D_JOB_ID: ${{ inputs.job_id }}
+          MOTION3D_PROFILE: ${{ inputs.profile }}
+          GITHUB_SHA_VALUE: ${{ github.sha }}
+        run: node producer/motion3d/worker-smoke.mjs
+
+      - name: Upload smoke report
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion3d-smoke-${{ inputs.job_id }}
+          path: artifacts/motion3d-smoke/
+          if-no-files-found: error
+          retention-days: 7
