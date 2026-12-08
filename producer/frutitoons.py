@@ -167,6 +167,14 @@ def build_music_filter(duration):
         "weights='1 0.20'[a]"
     )
 
+def build_subtitle_filter(subtitle_path):
+    """Devuelve un filtro libass con subtítulos legibles incrustados en el video."""
+    path = str(Path(subtitle_path).resolve())
+    escaped = path.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'").replace(",", "\\,")
+    style = "FontName=DejaVu Sans,FontSize=24,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=3,Shadow=1,Alignment=2,MarginV=170,WrapStyle=2"
+    return f"subtitles=filename='{escaped}':force_style='{style}'"
+
+
 def build_srt(script, scene_seconds):
     entries = []
     for index, dialogue in enumerate(script):
@@ -251,6 +259,7 @@ def render(duration=60, voice_file=None):
     mix_command += [
         "-filter_complex", build_audio_filter(duration, voice_index, music_index, events),
         "-map", "0:v:0", "-map", "[a]",
+        "-vf", build_subtitle_filter(subtitles),
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "25",
         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
         "-t", f"{duration:.3f}", str(intermediate)
@@ -264,6 +273,7 @@ def render(duration=60, voice_file=None):
                 "format": "1080x1920", "fps": 24, "script": script,
                 "video": str(final.relative_to(ROOT)),
                 "subtitles": str(subtitles.relative_to(ROOT)), "subtitle_format": "mov_text",
+                "subtitles_burned_in": True, "subtitle_style": "high_contrast_social",
                 "generated_at": now.isoformat(), "cost_usd": 0,
                 "soundtrack": "stickman_original_marimba_with_cc0_sfx",
                 "voice_source": "custom_file" if voice_file is not None else "espeak_ng_character_profiles",
