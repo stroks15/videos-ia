@@ -3,8 +3,8 @@ import express from "express";
 import { createClient } from "@supabase/supabase-js";
 import { Queue } from "bullmq";
 import IORedis from "ioredis";
-import { createHash } from "node:crypto";
 import { motion3dJobSchema } from "./motion3d-schema.js";
+import { makeMotion3DJobId } from "./motion3d-job-id.js";
 
 const required = ["SUPABASE_URL","SUPABASE_SERVICE_ROLE_KEY","REDIS_URL","CRON_SECRET"];
 const missing = required.filter((key) => !process.env[key]);
@@ -48,8 +48,7 @@ if (missing.length) {
     const parsed = motion3dJobSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({error:"invalid_motion3d_manifest",issues:parsed.error.issues});
     const manifest = parsed.data;
-    const fingerprint = createHash("sha256").update(JSON.stringify(manifest)).digest("hex").slice(0,32);
-    const queueJobId = `m3d-${fingerprint}`;
+    const queueJobId = makeMotion3DJobId(manifest);
     try {
       const job = await motion3dQueue.add("render", manifest, {
         jobId: queueJobId,
