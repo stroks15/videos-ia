@@ -79,7 +79,7 @@ jobs:
       - name: Upload episode thumbnail
         uses: actions/upload-artifact@v4
         with:
-          name: FrutiToons-thumbnail-\${{ github.run_number }}
+          name: FrutiToons-thumbnail-${{ github.run_number }}
           path: output/episode-thumbnail.jpg
           retention-days: 7
       - name: Upload episode metadata
