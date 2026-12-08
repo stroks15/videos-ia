@@ -10,6 +10,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from stickman_audio import build_audio_filter, generate_marimba, sound_events
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
 DATA = ROOT / "data"
@@ -175,8 +177,12 @@ def build_srt(script, scene_seconds):
         )
     return "\n".join(entries) + "\n"
 
-def render(duration=60):
+def render(duration=60, voice_file=None):
     duration = max(60, min(90, int(duration)))
+    if voice_file is not None:
+        voice_file = Path(voice_file).expanduser().resolve()
+        if not voice_file.is_file():
+            raise FileNotFoundError(f\"No existe el archivo de voz: {voice_file}\")
     DATA.mkdir(exist_ok=True)
     OUT.mkdir(exist_ok=True)
     now = datetime.now(timezone.utc)
@@ -199,21 +205,29 @@ def render(duration=60):
         wav = OUT / f"voice_{i:02d}.wav"
         clip = OUT / f"clip_{i:02d}.mp4"
         make_scene(story, i, dialogue, moods[i]).save(png)
-        # Offline Spanish speech with repeatable character-specific pitch and pace.
-        # Narrator lines remain neutral; dialogue lines use the speaking character.
-        speaker = story["fruit"] if i in (1, 4) else story["other"] if i == 2 else "Narrador"
-        profile = character_profile(speaker)
-        voice = "es"
-        run(["espeak-ng", "-v", voice, "-p", str(profile["pitch"]),
-             "-s", str(profile["speed"]), "-w", str(wav), dialogue])
+        # Voz predeterminada: eSpeak NG con perfiles estables por personaje.
+        # Si el usuario aporta una narración propia, el clip se renderiza sin voz
+        # y esa pista se sincroniza en la mezcla final (no se reutiliza la voz demo del ZIP).
+        if voice_file is None:
+            speaker = story["fruit"] if i in (1, 4) else story["other"] if i == 2 else "Narrador"
+            profile = character_profile(speaker)
+            run(["espeak-ng", "-v", "es", "-p", str(profile["pitch"]),
+                 "-s", str(profile["speed"]), "-w", str(wav), dialogue])
         frames = round(scene_seconds * 24)
         vf = (f"scale=1080:1920:force_original_aspect_ratio=increase,"
               f"crop=1080:1920,zoompan=z='min(zoom+0.0005,1.07)':d=1:"
               f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=24,format=yuv420p")
-        run(["ffmpeg", "-y", "-loop", "1", "-framerate", "24", "-i", str(png), "-i", str(wav),
-             "-vf", vf, "-af", "apad", "-frames:v", str(frames), "-t", f"{scene_seconds:.4f}",
-             "-r", "24", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
-             "-c:a", "aac", "-b:a", "96k", "-shortest", str(clip)])
+        command = ["ffmpeg", "-y", "-loop", "1", "-framerate", "24", "-i", str(png)]
+        if voice_file is None:
+            command += ["-i", str(wav)]
+        command += ["-vf", vf, "-frames:v", str(frames), "-t", f"{scene_seconds:.4f}",
+                    "-r", "24", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27"]
+        if voice_file is None:
+            command += ["-af", "apad", "-c:a", "aac", "-b:a", "96k", "-shortest"]
+        else:
+            command += ["-an"]
+        command += [str(clip)]
+        run(command)
         clips.append(clip)
     concat = OUT / "concat.txt"
     concat.write_text("".join(f"file '{p.name}'\n" for p in clips), encoding="utf-8")
@@ -222,16 +236,26 @@ def render(duration=60):
     final = OUT / f"frutitoons-{stamp}.mp4"
     subtitles = OUT / f"frutitoons-{stamp}.srt"
     subtitles.write_text(build_srt(script, scene_seconds), encoding="utf-8")
-    music = (
-        "aevalsrc=0.018*sin(2*PI*110*t)+0.012*sin(2*PI*164.81*t)+"
-        f"0.008*sin(2*PI*220*t):s=48000:d={duration}"
-    )
-    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat),
-         "-f", "lavfi", "-i", music,
-         "-filter_complex", build_music_filter(duration),
-         "-map", "0:v:0", "-map", "[a]",
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", "25",
-         "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(intermediate)])
+    music = OUT / "stickman-marimba.wav"
+    generate_marimba(music, duration)
+    events = sound_events(duration, scene_seconds)
+    mix_command = ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat)]
+    if voice_file is not None:
+        mix_command += ["-i", str(voice_file)]
+        voice_index, music_index = 1, 2
+    else:
+        voice_index, music_index = 0, 1
+    mix_command += ["-i", str(music)]
+    for _at, effect_path, _gain in events:
+        mix_command += ["-i", str(effect_path)]
+    mix_command += [
+        "-filter_complex", build_audio_filter(duration, voice_index, music_index, events),
+        "-map", "0:v:0", "-map", "[a]",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "25",
+        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+        "-t", f"{duration:.3f}", str(intermediate)
+    ]
+    run(mix_command)
     run(["ffmpeg", "-y", "-i", str(intermediate), "-i", str(subtitles),
          "-map", "0", "-map", "1:0", "-c", "copy", "-c:s", "mov_text",
          "-metadata:s:s:0", "language=spa", "-movflags", "+faststart", str(final)])
@@ -241,7 +265,9 @@ def render(duration=60):
                 "video": str(final.relative_to(ROOT)),
                 "subtitles": str(subtitles.relative_to(ROOT)), "subtitle_format": "mov_text",
                 "generated_at": now.isoformat(), "cost_usd": 0,
-                "soundtrack": "original_synth_ambient", "status": "rendered_not_published"}
+                "soundtrack": "stickman_original_marimba_with_cc0_sfx",
+                "voice_source": "custom_file" if voice_file is not None else "espeak_ng_character_profiles",
+                "audio_loudness_target_lufs": -16, "status": "rendered_not_published"}
     (OUT / "episode.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(metadata, ensure_ascii=False))
     return final
@@ -249,5 +275,7 @@ def render(duration=60):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--duration", type=int, default=60)
+    parser.add_argument("--voice-file", type=Path, default=None,
+                        help="Narración completa en WAV/MP3/M4A; si se omite, se usa eSpeak NG por personaje.")
     args = parser.parse_args()
-    render(args.duration)
+    render(args.duration, args.voice_file)
