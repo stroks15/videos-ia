@@ -40,3 +40,16 @@ Prioriza arte estático con parallax, zoom, expresiones y mouth-flaps; reserva v
 2. Worker Remotion/FFmpeg y proveedores de guion, arte y voz.
 3. Postiz y OAuth real.
 4. Métricas por plataforma y controles remotos en Android.
+
+
+## Biblioteca local de videos (Android 0.2.0)
+La pestaña **Videos** permite importar MP4 desde el selector de archivos de Android. La app copia cada archivo a su almacenamiento privado (`files/videos`), muestra tamaño y fecha, permite reproducirlo con el reproductor del teléfono y eliminarlo. No se necesita permiso de almacenamiento amplio: el usuario elige explícitamente cada video.
+
+### Flujo nube → teléfono
+1. GitHub Actions produce el episodio y publica el MP4 como artifact temporal.
+2. Entra a [GitHub Actions](https://github.com/stroks15/videos-ia/actions), abre una ejecución correcta y descarga el artifact del episodio.
+3. Extrae el MP4 en el teléfono Android.
+4. Abre FrutiToons Auto → **Videos** → **Importar video desde el teléfono**.
+5. La app guarda una copia privada local. El archivo importado permanece aunque el artifact de GitHub caduque; al desinstalar la app, Android elimina su almacenamiento privado.
+
+La descarga del artifact desde GitHub puede requerir iniciar sesión con la cuenta que tiene acceso al repositorio. El APK no contiene un token de GitHub ni credenciales privadas.
