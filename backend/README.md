@@ -19,6 +19,27 @@ Esquema y seguridad aplicados:
 
 La clave `SUPABASE_SERVICE_ROLE_KEY` no se almacena en Git ni en Android. Debe configurarse como secreto tanto en el backend como en GitHub Actions.
 
+## API Motion3D desplegada en Supabase Edge Functions
+
+La función `motion3d-api` está desplegada y activa en el proyecto remoto:
+
+- Endpoint base: `https://dpaktzjyztailwbbiste.supabase.co/functions/v1/motion3d-api`
+- `POST /api/jobs/motion3d`: valida el manifiesto, persiste en Supabase y despacha GitHub Actions.
+- `GET /api/jobs/motion3d/:jobId`: consulta progreso y crea una URL firmada de 15 minutos para MP4 privados.
+- La verificación JWT de gateway está desactivada deliberadamente porque la función valida su propio `Authorization: Bearer` con `MOTION3D_API_TOKEN`. Sin ese secreto la función responde 401; no es un endpoint abierto.
+
+Configurar en Supabase Dashboard → Edge Functions → Secrets:
+- `MOTION3D_API_TOKEN`: token aleatorio largo para la app Android.
+- `MOTION3D_GITHUB_TOKEN`: fine-grained PAT con Actions: write en `stroks15/videos-ia`.
+- `MOTION3D_GITHUB_REF`: `main` después de integrar el workflow en la rama por defecto.
+- Opcional: `MOTION3D_GITHUB_REPOSITORY` y `MOTION3D_GITHUB_WORKFLOW`; sus valores predeterminados ya apuntan al repo y workflow de este proyecto.
+
+Configurar también GitHub Actions → Secrets:
+- `SUPABASE_URL=https://dpaktzjyztailwbbiste.supabase.co`
+- `SUPABASE_SERVICE_ROLE_KEY`: clave privada de servidor del proyecto Supabase.
+
+La función Edge y la API Express comparten el mismo contrato de manifiesto. La app Android ya trae prellenada la URL de la función Edge y puede descargar el MP4 firmado a su biblioteca local.
+
 ## Motion3D — flujo implementado en esta rama
 
 1. `POST /api/jobs/motion3d` valida el manifiesto con Zod y calcula un ID determinista.
@@ -54,7 +75,7 @@ Configurar en Settings → Secrets and variables → Actions:
 No usar el token de dispatch dentro del APK. El token de Supabase service role tampoco debe aparecer en logs, artifacts, variables públicas o código cliente.
 
 ### Orden de activación
-El endpoint devuelve `503 motion3d_worker_not_configured` mientras el dispatch no esté habilitado. Mantener `MOTION3D_GITHUB_DISPATCH_ENABLED=false` hasta que el workflow exista en la rama por defecto de GitHub y los secretos estén configurados. La API de GitHub requiere que el workflow_dispatch esté disponible en el repo predeterminado. El PR se mantiene en draft y no se fusiona automáticamente.
+La Edge Function está desplegada, pero no procesará trabajos hasta configurar `MOTION3D_API_TOKEN` y `MOTION3D_GITHUB_TOKEN`. GitHub requiere que `motion3d-render.yml` exista en la rama por defecto antes de aceptar `workflow_dispatch`. El PR se mantiene en draft y no se fusiona automáticamente.
 
 ## Episodios existentes
 
