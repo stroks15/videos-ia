@@ -53,3 +53,24 @@ La pestaña **Videos** permite importar MP4 desde el selector de archivos de And
 5. La app guarda una copia privada local. El archivo importado permanece aunque el artifact de GitHub caduque; al desinstalar la app, Android elimina su almacenamiento privado.
 
 La descarga del artifact desde GitHub puede requerir iniciar sesión con la cuenta que tiene acceso al repositorio. El APK no contiene un token de GitHub ni credenciales privadas.
+
+
+## Lizh4ck Videos · motor 3D integrado en Android (0.3.0)
+
+La aplicación incorpora la pestaña **3D Studio**, adaptada del paquete `taller-3d.zip`:
+- Catálogo de sus diez estilos: estudio en corte, plano a food truck, boceto a objeto, vista explotada, datos en rascacielos, producto y su mundo, maqueta nocturna, circuito nocturno, viaje en miniatura y producto con etiqueta.
+- Formulario Android para describir la escena, seleccionar plantilla, duración (8/12/16 s) y formato (9:16, 16:9 o 1:1).
+- Exportación y uso compartido de una solicitud JSON versionada con el prompt, plantilla, resolución, FPS y política de ejecución aislada.
+- El manifiesto de solicitud se genera localmente; no incluye credenciales.
+
+### Qué puede y qué no puede hacer todavía el APK
+El ZIP crea escenas con Three.js y las renderiza mediante Python + Playwright en Chrome/Edge headless; FFmpeg convierte los fotogramas en MP4. Ese motor de escritorio no se puede copiar directamente al APK ni se ejecuta dentro de esta pestaña. Android prepara y comparte el trabajo, pero **el render MP4 requiere un worker 3D conectado**. La pestaña lo informa explícitamente para no simular una generación que aún no existe.
+
+### Integración segura pendiente
+1. API autenticada recibe el manifiesto y valida esquema, longitud, duración y relación de aspecto.
+2. Cola durable asigna el trabajo a un worker aislado.
+3. El worker convierte el encargo a una escena declarativa permitida; no debe ejecutar JavaScript arbitrario generado por un modelo dentro del proceso API.
+4. Playwright/Three.js renderiza una previa; FFmpeg codifica H.264 y valida el MP4.
+5. El backend entrega el video y Android lo descarga a la biblioteca local.
+
+El motor original y sus escenas JavaScript no se han copiado al APK: el APK no debe incluir un intérprete de escenas generadas ni dependencias de navegador de escritorio. El catálogo móvil conserva las diez fichas de uso y el formato de trabajo para conectar ese worker posteriormente.
