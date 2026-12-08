@@ -5,7 +5,7 @@ const corsHeaders = {
   "access-control-allow-headers": "authorization, apikey, content-type",
   "access-control-allow-methods": "GET, POST, OPTIONS",
   "content-type": "application/json; charset=utf-8",
-  "cache-control": "public, max-age=30",
+  "cache-control": "private, no-store",
 };
 
 const TEMPLATE_IDS = [
@@ -264,8 +264,15 @@ Deno.serve(async (request: Request) => {
   const url = new URL(request.url);
   if (url.pathname.endsWith("/health")) return json({ ok: true, service: "lizh4ck-motion3d-edge", configured: Boolean(baseUrl && serviceKey) });
   if (!baseUrl || !serviceKey) return json({ error: "supabase_service_not_configured" }, 503);
-  // Public read-only catalogue. Privileged Motion3D routes remain token-protected.
+  // The episode catalogue is available only to users with a valid Supabase Auth session.
   if (request.method === "GET" && url.pathname.endsWith("/api/episodes")) {
+    const bearer = request.headers.get("authorization") ?? "";
+    const accessToken = bearer.startsWith("Bearer ") ? bearer.slice(7) : "";
+    if (!accessToken) return json({ error: "unauthorized" }, 401);
+    const userCheck = await fetch(`${baseUrl}/auth/v1/user`, {
+      headers: serviceHeaders({ authorization: `Bearer ${accessToken}` }),
+    });
+    if (!userCheck.ok) return json({ error: "unauthorized" }, 401);
     try { return await handleEpisodes(request); }
     catch { return json({ error: "episode_catalogue_unavailable" }, 500); }
   }
