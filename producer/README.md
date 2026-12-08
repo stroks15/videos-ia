@@ -22,3 +22,8 @@ GitHub Actions ejecuta dos renders al día (09:00 y 17:00 hora del centro de Mé
 - Las ilustraciones y voces de este motor son plantillas/offline, no tienen la calidad de un modelo generativo comercial ni lip-sync avanzado.
 - No se publica automáticamente: TikTok, Meta y YouTube exigen credenciales, autorizaciones y en algunos casos auditoría. No existe una vía universal gratuita que garantice publicación automática.
 - Para una operación 24/7 sin costes de nube, se puede ejecutar el mismo motor en una PC propia encendida. El modo 100% nube puede superar cuotas gratuitas.
+
+
+## Subtítulos listos para redes sociales
+
+Los episodios nuevos llevan subtítulos de alto contraste incrustados en la imagen (legibles aunque el reproductor no admita pistas externas) y conservan además una pista seleccionable mov_text en español. El archivo SRT se guarda junto al MP4. El estilo usa texto blanco, contorno oscuro, centrado y margen inferior seguro para interfaces verticales.
