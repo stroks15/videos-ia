@@ -28,5 +28,13 @@ class ProducerTests(unittest.TestCase):
             self.assertEqual(len(rows), 1)
             self.assertEqual(rows[0]['topic'], frutitoons.STORIES[0]['topic'])
 
+
+    def test_srt_subtitles_have_sequential_timing_and_span_episode(self):
+        subtitles = frutitoons.build_srt(["Hola, Fresa.", "¡No puede ser!"], 30)
+        self.assertIn("00:00:00,000 --> 00:00:30,000", subtitles)
+        self.assertIn("00:00:30,000 --> 00:01:00,000", subtitles)
+        self.assertIn("Hola, Fresa.", subtitles)
+        self.assertIn("¡No puede ser!", subtitles)
+
 if __name__ == '__main__':
     unittest.main()
