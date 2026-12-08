@@ -179,7 +179,7 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
      Text("4. GENERAR EN MI TELÉFONO",color=Color(0xFF83F0BD),fontWeight=FontWeight.Bold,fontSize=14.sp)
     }
     Text("Render local sin servidor ni token. El teléfono dibuja una animación 2D ligera y la codifica a MP4 con su propio hardware H.264.",color=Color(0xFFD1E4DE),fontSize=12.sp)
-    Text("Salida: 480 × 854 · 15 FPS · \${duration}s · MP4. Ideal para clips tipográficos, borradores visuales y pruebas offline.",color=Color.White,fontSize=12.sp)
+    Text("Salida: 480 × 854 · 15 FPS · ${duration}s · MP4. Ideal para clips tipográficos, borradores visuales y pruebas offline.",color=Color.White,fontSize=12.sp)
     Button(onClick={
      scope.launch {
       localBusy=true
@@ -188,15 +188,15 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
       try {
        val rendered=withContext(Dispatchers.IO) {
         val folder=File(activity.filesDir,"videos").apply{mkdirs()}
-        val output=File(folder,"local-\${System.currentTimeMillis()}.mp4")
+        val output=File(folder,"local-${System.currentTimeMillis()}.mp4")
         LocalVideoRenderer.render(output,prompt,style.title,duration) { value ->
          scope.launch { localProgress=value }
         }
        }
        localVideo=rendered.file
-       localMessage="MP4 creado y guardado en Videos. \${rendered.width}×\${rendered.height}, \${rendered.fps} FPS."
+       localMessage="MP4 creado y guardado en Videos. ${rendered.width}×${rendered.height}, ${rendered.fps} FPS."
       } catch(error:Exception) {
-       localMessage="No se pudo renderizar en este dispositivo: \${error.localizedMessage ?: "error"}"
+       localMessage="No se pudo renderizar en este dispositivo: ${error.localizedMessage ?: "error"}"
       } finally { localBusy=false }
      }
     },enabled=!localBusy && prompt.isNotBlank(),modifier=Modifier.fillMaxWidth()) {
@@ -209,7 +209,7 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
     localMessage?.let { Text(it,color=Color.White,fontSize=12.sp) }
     localVideo?.let { file ->
      OutlinedButton(onClick={
-      val uri=FileProvider.getUriForFile(activity,"\${activity.packageName}.provider",file)
+      val uri=FileProvider.getUriForFile(activity,"${activity.packageName}.provider",file)
       activity.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri,"video/mp4").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
      },modifier=Modifier.fillMaxWidth()) {
       Icon(Icons.Default.PlayArrow,null); Spacer(Modifier.width(8.dp)); Text("Reproducir video generado")
