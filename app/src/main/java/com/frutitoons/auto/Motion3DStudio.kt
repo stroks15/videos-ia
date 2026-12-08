@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
@@ -62,6 +63,7 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
  var apiToken by remember { mutableStateOf("") }
  var activeJobId by remember { mutableStateOf<String?>(null) }
  var remoteVideoUrl by remember { mutableStateOf<String?>(null) }
+ var remoteProgress by remember { mutableIntStateOf(0) }
  var jobStatus by remember { mutableStateOf<String?>(null) }
  var busy by remember { mutableStateOf(false) }
  var localBusy by remember { mutableStateOf(false) }
@@ -78,7 +80,7 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
      Text("MOTOR 3D · THREE.JS",color=Color(0xFF9FE8FF),fontSize=11.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp)
     }
     Text("Crea escenas tridimensionales",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.Bold)
-    Text("Plantillas adaptadas del ZIP taller-3d. Describe tu idea y prepara una solicitud de render que podrá procesar un worker 3D.",color=Color(0xFFB8C4D8),fontSize=13.sp)
+    Text("Elige una plantilla, describe tu idea y genera el video. El estudio procesa tu proyecto y guarda el MP4 terminado en tu biblioteca.",color=Color(0xFFB8C4D8),fontSize=13.sp)
    }
   }
   Text("1. Elige un estilo visual",color=Color.White,fontWeight=FontWeight.Bold,fontSize=16.sp)
@@ -110,54 +112,65 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf(8,12,16).forEach { seconds -> FilterChip(selected=duration==seconds,onClick={duration=seconds},label={Text("${seconds}s")}) } }
     Text("Formato",color=Color.White,fontWeight=FontWeight.SemiBold)
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("9:16","16:9","1:1").forEach { ratio -> FilterChip(selected=aspect==ratio,onClick={aspect=ratio},label={Text(ratio)}) } }
-    Button(onClick={
-     val job=buildMotion3DManifest(style,prompt,duration,aspect)
-     try {
-      val folder=File(activity.cacheDir,"shared").apply{mkdirs()}
-      val file=File(folder,"lizh4ck-3d-${System.currentTimeMillis()}.json"); file.writeText(job.toString(2),Charsets.UTF_8)
-      val uri=FileProvider.getUriForFile(activity,"${activity.packageName}.provider",file)
-      activity.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-       type="application/json"; putExtra(Intent.EXTRA_STREAM,uri)
-       putExtra(Intent.EXTRA_SUBJECT,"Solicitud de render 3D · ${style.title}")
-       putExtra(Intent.EXTRA_TEXT,"Solicitud creada en Lizh4ck Videos. Puede importarse en el backend Motion3D.")
-       addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-      },"Compartir solicitud 3D"))
-      message="Solicitud JSON preparada para ${style.title}."
-     } catch(error:Exception) { message="No se pudo preparar la solicitud: ${error.localizedMessage ?: "error"}" }
-    },enabled=prompt.isNotBlank(),modifier=Modifier.fillMaxWidth()) {
-     Icon(Icons.Default.Share,null); Spacer(Modifier.width(8.dp)); Text("Compartir solicitud JSON")
-    }
-    message?.let { Text(it,color=Color(0xFF83F0BD),fontSize=12.sp) }
+    Text("El MP4 se guardará directamente en la biblioteca al finalizar el render.",color=Color(0xFF83F0BD),fontSize=12.sp)
+
    }
   }
   Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF1A2030)),shape=RoundedCornerShape(18.dp)) {
    Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-    Text("3. Conectar con tu servidor Lizh4ck",color=Color.White,fontWeight=FontWeight.Bold,fontSize=16.sp)
-    Text("Introduce la URL HTTPS de tu API y su token de acceso. El token solo permanece en memoria mientras esta pantalla está abierta; no está incluido en el APK.",color=Color(0xFF9AA5B8),fontSize=12.sp)
+    Text("3. Generación automática en la nube",color=Color.White,fontWeight=FontWeight.Bold,fontSize=16.sp)
+    Text("Conecta tu acceso seguro. GitHub y el worker trabajan en segundo plano: no tendrás que descargar artifacts ni importar videos manualmente.",color=Color(0xFF9AA5B8),fontSize=12.sp)
     OutlinedTextField(value=apiBase,onValueChange={apiBase=it.trim()},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("URL HTTPS del backend")},placeholder={Text("https://dpaktzjyztailwbbiste.supabase.co/functions/v1/motion3d-api")})
     OutlinedTextField(value=apiToken,onValueChange={apiToken=it},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Token Motion3D")},visualTransformation=PasswordVisualTransformation())
     Button(onClick={
      scope.launch {
       busy=true
+      message="Enviando solicitud al motor 3D..."
+      remoteProgress=0
       try {
-       val result=withContext(Dispatchers.IO) {
-        postMotion3DJob(apiBase,apiToken,buildMotion3DManifest(style,prompt,duration,aspect))
-       }
-       activeJobId=result.getString("jobId")
+       val result=withContext(Dispatchers.IO) { postMotion3DJob(apiBase,apiToken,buildMotion3DManifest(style,prompt,duration,aspect)) }
+       val id=result.optString("jobId")
+       require(id.matches(Regex("m3d-[a-f0-9]{32}"))) { "La API devolvió un identificador de trabajo inválido." }
+       activeJobId=id
        jobStatus=result.optString("status","queued")
-       remoteVideoUrl=result.optString("videoUrl").takeIf { it.isNotBlank() && it!="null" }
-       message="Trabajo aceptado por la API. El render todavía depende de que el worker esté conectado."
+       remoteProgress=result.optInt("progress",0).coerceIn(0,100)
+       val firstUrl=result.optString("videoUrl","")
+       remoteVideoUrl=firstUrl.takeIf { it.isNotBlank() && it!="null" }
+       message="Trabajo aceptado. Renderizando video 3D…"
+       val started=System.currentTimeMillis()
+       while(jobStatus!="completed" && jobStatus!="failed" && System.currentTimeMillis()-started < 45L*60L*1000L) {
+        delay(5000)
+        val status=withContext(Dispatchers.IO) { getMotion3DJobStatus(apiBase,apiToken,id) }
+        jobStatus=status.optString("status","unknown")
+        remoteProgress=status.optInt("progress",remoteProgress).coerceIn(0,100)
+        val signed=status.optString("videoUrl","")
+        if(signed.isNotBlank() && signed!="null") remoteVideoUrl=signed
+       }
+       if(jobStatus=="completed" && remoteVideoUrl!=null) {
+        val saved=withContext(Dispatchers.IO) {
+         val folder=File(activity.filesDir,"videos").apply{mkdirs()}
+         downloadMotion3DVideo(remoteVideoUrl!!,folder,id)
+        }
+        localVideo=saved
+        remoteProgress=100
+        message="¡Video terminado! Se descargó y guardó automáticamente en Videos: ${saved.name}"
+       } else if(jobStatus=="failed") {
+        message="El renderizado falló. ${result.optString("error","Revisa la configuración del worker.")}"
+       } else {
+        message="El render sigue en proceso. Pulsa Actualizar estado más tarde; cuando esté listo podrás guardarlo sin entrar a GitHub."
+       }
       } catch(error:Exception) {
-       message="No se pudo enviar el trabajo: ${error.message ?: "error de conexión"}"
+       message="No se pudo generar o guardar el video: ${error.localizedMessage ?: "error de conexión"}"
       } finally { busy=false }
      }
     },enabled=!busy && prompt.isNotBlank() && apiBase.startsWith("https://") && apiToken.isNotBlank(),modifier=Modifier.fillMaxWidth()) {
      if(busy) CircularProgressIndicator(Modifier.size(18.dp),strokeWidth=2.dp) else Icon(Icons.Default.CloudUpload,null)
-     Spacer(Modifier.width(8.dp)); Text(if(busy) "Enviando..." else "Enviar trabajo a la cola 3D")
+     Spacer(Modifier.width(8.dp)); Text(if(busy) "Generando y guardando..." else "Generar video automáticamente")
     }
     activeJobId?.let { id ->
      Text("Trabajo: $id",color=Color(0xFF9FE8FF),fontSize=11.sp)
-     Text("Estado: ${jobStatus ?: "desconocido"}",color=Color.White,fontWeight=FontWeight.SemiBold)
+     Text("Estado: ${jobStatus ?: "desconocido"} · ${remoteProgress}%",color=Color.White,fontWeight=FontWeight.SemiBold)
+     LinearProgressIndicator(progress={remoteProgress/100f},modifier=Modifier.fillMaxWidth())
      OutlinedButton(onClick={
       scope.launch {
        busy=true
@@ -166,14 +179,23 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
         jobStatus=result.optString("status","unknown")
         val video=result.optString("videoUrl","")
         remoteVideoUrl=video.takeIf { it.isNotBlank() && it!="null" }
-        message=if(remoteVideoUrl!=null) "Video listo para descargar y guardar en la biblioteca." else "Estado actualizado: $jobStatus"
+        message="Estado actualizado: $jobStatus"
+        if(jobStatus=="completed" && remoteVideoUrl!=null) {
+         val saved=withContext(Dispatchers.IO) {
+          val folder=File(activity.filesDir,"videos").apply{mkdirs()}
+          downloadMotion3DVideo(remoteVideoUrl!!,folder,id)
+         }
+         localVideo=saved
+         remoteProgress=100
+         message="¡Video terminado! Se guardó automáticamente en Videos: ${saved.name}"
+        }
        } catch(error:Exception) { message="No se pudo consultar el trabajo: ${error.message ?: "error"}" }
        finally { busy=false }
       }
      },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
       Icon(Icons.Default.Refresh,null); Spacer(Modifier.width(8.dp)); Text("Actualizar estado")
      }
-     remoteVideoUrl?.let { signedUrl ->
+     remoteVideoUrl?.takeIf { localVideo==null }?.let { signedUrl ->
       Button(onClick={
        scope.launch {
         busy=true
@@ -194,6 +216,7 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
       }
      }
     }
+    message?.let { Text(it,color=Color(0xFF83F0BD),fontSize=12.sp) }
    }
   }
 
@@ -245,7 +268,7 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
 
   Text("Qué se adaptó del ZIP",color=Color.White,fontWeight=FontWeight.Bold,fontSize=16.sp)
   Text("Se incorporan sus 10 conceptos de escena, dirección artística, selección de duración y formatos. Three.js, Playwright, Python y FFmpeg no se ejecutan dentro del APK; se necesita un worker aislado para convertir cada solicitud en MP4.",color=Color(0xFF9AA5B8),fontSize=12.sp)
-  Text("El worker remoto ya está preparado en la rama de integración: Three.js + Playwright + FFmpeg, audio offline y almacenamiento privado en Supabase. Para activarlo aún hay que desplegar la API y configurar los secretos del servidor y GitHub Actions.",color=Color(0xFF9FE8FF),fontSize=12.sp,fontWeight=FontWeight.Medium)
+  Text("Flujo: APK → API segura → worker Three.js/Playwright/FFmpeg → almacenamiento privado Supabase → descarga automática a Videos. GitHub Actions es infraestructura interna; no necesitas abrir GitHub.",color=Color(0xFF9FE8FF),fontSize=12.sp,fontWeight=FontWeight.Medium)
  }
 }
 
