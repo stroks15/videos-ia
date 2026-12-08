@@ -5,7 +5,7 @@ alter table public.generation_jobs
   add column if not exists progress integer not null default 0,
   add column if not exists output_url text;
 
-do $
+do $motion3d$
 begin
   if not exists (
     select 1 from pg_constraint
@@ -16,7 +16,8 @@ begin
       add constraint generation_jobs_progress_range
       check (progress between 0 and 100);
   end if;
-end $;
+end;
+$motion3d$;
 
 create unique index if not exists generation_jobs_queue_job_id_unique
   on public.generation_jobs(queue_job_id);
