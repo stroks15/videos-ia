@@ -29,6 +29,13 @@ class ProducerTests(unittest.TestCase):
             self.assertEqual(rows[0]['topic'], frutitoons.STORIES[0]['topic'])
 
 
+    def test_original_music_mix_stays_below_narration_and_fades_out(self):
+        audio_filter = frutitoons.build_music_filter(60)
+        self.assertIn("weights='1 0.20'", audio_filter)
+        self.assertIn("afade=t=in:st=0:d=2", audio_filter)
+        self.assertIn("afade=t=out:st=57.000:d=3", audio_filter)
+        self.assertIn("amix=inputs=2:duration=first", audio_filter)
+
     def test_srt_subtitles_have_sequential_timing_and_span_episode(self):
         subtitles = frutitoons.build_srt(["Hola, Fresa.", "¡No puede ser!"], 30)
         self.assertIn("00:00:00,000 --> 00:00:30,000", subtitles)
