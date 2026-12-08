@@ -6,7 +6,7 @@ This document describes the Supabase lease lifecycle that is now applied to the 
 
 - `claim_motion3d_job`: atomically claims one named Motion3D job, increments `attempts`, and returns its stored manifest. A claim lasts 60–3600 seconds. Expired leases can be reclaimed; after three claims, an expired job becomes terminal `failed`.
 - `heartbeat_motion3d_job`: extends the lease only for its current owner while the lease is still valid.
-- `complete_motion3d_job`: marks the job complete, sets progress to 100, stores a private Storage object key (`motion3d/<32-hex-hash>/final.mp4`) and clears the lease. It rejects public URLs and stale workers.
+- `complete_motion3d_job`: marks the job complete, sets progress to 100, stores a private Storage object key (`motion3d/<32-hex-hash>/gh-<run-id>-<attempt>.mp4`) and clears the lease. It rejects public URLs and stale workers.
 - `fail_motion3d_job`: records a bounded error and marks the job failed only while the caller owns a valid lease.
 
 The functions use `SECURITY DEFINER`, a fixed search path, and execute grants only for Supabase `service_role`. The service-role key must remain server-side and in GitHub Actions Secrets.
@@ -15,7 +15,7 @@ The functions use `SECURITY DEFINER`, a fixed search path, and execute grants on
 
 - `FOR UPDATE SKIP LOCKED` prevents two workers from claiming the same active job.
 - Lease owner and expiry are checked on heartbeat, completion and failure.
-- The worker receives only a validated job ID from GitHub Actions and loads the manifest from Supabase.
+- The worker receives only a validated job ID from GitHub Actions and loads the manifest from Supabase. Each run writes to an attempt-specific object key so a stale worker cannot overwrite the newer worker's output.
 - The worker executes fixed template code; it never evaluates prompt-supplied JavaScript.
 - The bucket `lizh4ck-renders` is private. The API generates short-lived signed URLs after checking the job record.
 
