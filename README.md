@@ -74,3 +74,11 @@ El ZIP crea escenas con Three.js y las renderiza mediante Python + Playwright en
 5. El backend entrega el video y Android lo descarga a la biblioteca local.
 
 El motor original y sus escenas JavaScript no se han copiado al APK: el APK no debe incluir un intérprete de escenas generadas ni dependencias de navegador de escritorio. El catálogo móvil conserva las diez fichas de uso y el formato de trabajo para conectar ese worker posteriormente.
+
+
+### Conexión API para trabajos 3D (0.3.0)
+La pestaña 3D Studio ya permite enviar el manifiesto a `POST /api/jobs/motion3d` y consultar su estado con `GET /api/jobs/motion3d/:jobId`. La API valida los diez IDs permitidos, duración, FPS, relación de aspecto, resolución y tamaño del prompt; guarda metadatos en Supabase y encola el trabajo en Redis. La migración requerida es `supabase/migrations/20261208_motion3d_jobs.sql`.
+
+Configura `MOTION3D_API_TOKEN` como secreto del backend y escribe la URL HTTPS y el token en 3D Studio. El token no está embebido en la APK y no se guarda de forma persistente en el teléfono.
+
+**Estado honesto:** el intake y la consulta de trabajos están implementados; el consumidor de Redis y el worker que ejecuta el motor del ZIP todavía no están desplegados. Hasta conectar ese worker, las solicitudes quedan en cola y no producen un MP4. Consulta `backend/README.md` para los requisitos y límites.
