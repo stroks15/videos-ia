@@ -1,0 +1,122 @@
+package com.frutitoons.auto
+
+import android.content.Intent
+import androidx.core.content.FileProvider
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.json.JSONObject
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+private data class Motion3DStyle(val id:String,val title:String,val description:String,val bestFor:String,val symbol:String,val colors:List<Color>)
+private val motion3DStyles = listOf(
+ Motion3DStyle("01-estudio-en-corte","Estudio en corte","Un espacio de trabajo se construye y cobra vida paso a paso.","Estudios, oficinas, cocinas y talleres","🎬",listOf(Color(0xFF182D4B),Color(0xFF7652A8))),
+ Motion3DStyle("02-plano-a-food-truck","Plano a food truck","Un plano técnico se transforma en un objeto terminado.","Negocios, locales, vehículos y stands","🚚",listOf(Color(0xFF164E63),Color(0xFF0F766E))),
+ Motion3DStyle("03-boceto-a-objeto","Boceto a objeto","Del dibujo inicial al producto tridimensional.","Diseños, inventos, instrumentos y prototipos","✏️",listOf(Color(0xFF713F12),Color(0xFFB45309))),
+ Motion3DStyle("04-vista-explotada","Vista explotada","Las piezas se separan para explicar cómo funciona algo por dentro.","Tecnología, productos y mecanismos","⚙️",listOf(Color(0xFF334155),Color(0xFF64748B))),
+ Motion3DStyle("05-datos-en-rascacielos","Datos en rascacielos","Las cifras crecen como una ciudad de torres iluminadas.","Estadísticas, ventas, usuarios y comparativas","📊",listOf(Color(0xFF312E81),Color(0xFF0E7490))),
+ Motion3DStyle("06-producto-y-su-mundo","Producto y su mundo","Un producto se abre por capas y revela su universo visual.","Anuncios y presentaciones premium","💎",listOf(Color(0xFF701A75),Color(0xFFBE185D))),
+ Motion3DStyle("07-maqueta-nocturna","Maqueta nocturna","Una maqueta urbana nocturna con luces y reflejos.","Ciudades, barrios, tiendas y restaurantes","🌃",listOf(Color(0xFF172554),Color(0xFF3730A3))),
+ Motion3DStyle("08-circuito-nocturno","Circuito nocturno","Una carrera o recorrido con estética de anuncio de juguetes.","Velocidad, retos, plazos y competencias","🏁",listOf(Color(0xFF7F1D1D),Color(0xFF9A3412))),
+ Motion3DStyle("09-viaje-en-miniatura","Viaje en miniatura","Un vehículo recorre un paisaje construido como maqueta.","Rutas, viajes y procesos por etapas","🚙",listOf(Color(0xFF14532D),Color(0xFF0F766E))),
+ Motion3DStyle("10-lata-con-etiqueta","Producto con etiqueta","Un envase se presenta con macrodetalles y acabado publicitario.","Bebidas, cosmética, gadgets y empaques","🥤",listOf(Color(0xFF7C2D12),Color(0xFF9D174D)))
+)
+
+@Composable
+fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
+ var prompt by remember { mutableStateOf("") }
+ var selected by remember { mutableStateOf(motion3DStyles.first().id) }
+ var duration by remember { mutableIntStateOf(12) }
+ var aspect by remember { mutableStateOf("9:16") }
+ var message by remember { mutableStateOf<String?>(null) }
+ val style = motion3DStyles.first { it.id == selected }
+ Column(modifier,verticalArrangement=Arrangement.spacedBy(14.dp)) {
+  Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF202A40)),shape=RoundedCornerShape(20.dp)) {
+   Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+     Icon(Icons.Default.AutoAwesome,null,tint=Color(0xFF9FE8FF))
+     Text("MOTOR 3D · THREE.JS",color=Color(0xFF9FE8FF),fontSize=11.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp)
+    }
+    Text("Crea escenas tridimensionales",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.Bold)
+    Text("Plantillas adaptadas del ZIP taller-3d. Describe tu idea y prepara una solicitud de render que podrá procesar un worker 3D.",color=Color(0xFFB8C4D8),fontSize=13.sp)
+   }
+  }
+  Text("1. Elige un estilo visual",color=Color.White,fontWeight=FontWeight.Bold,fontSize=16.sp)
+  motion3DStyles.chunked(2).forEach { pair ->
+   Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+    pair.forEach { item ->
+     val chosen=item.id==selected
+     Card(modifier=Modifier.weight(1f).clickable { selected=item.id },colors=CardDefaults.cardColors(containerColor=if(chosen) Color(0xFF263B4C) else Color(0xFF1A2030)),border=if(chosen) BorderStroke(1.5.dp,Color(0xFF83F0BD)) else null,shape=RoundedCornerShape(16.dp)) {
+      Column(Modifier.fillMaxWidth().padding(11.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+       Box(Modifier.fillMaxWidth().height(62.dp).background(Brush.linearGradient(item.colors),RoundedCornerShape(11.dp)),contentAlignment=Alignment.Center) {
+        Text(item.symbol,fontSize=30.sp)
+        if(chosen) Icon(Icons.Default.CheckCircle,null,tint=Color(0xFF83F0BD),modifier=Modifier.align(Alignment.TopEnd).padding(5.dp))
+       }
+       Text(item.title,color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Bold,minLines=2)
+       Text(item.bestFor,color=Color(0xFF9AA5B8),fontSize=10.sp,minLines=2)
+      }
+     }
+    }
+    if(pair.size==1) Spacer(Modifier.weight(1f))
+   }
+  }
+  Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF1A2030)),shape=RoundedCornerShape(18.dp)) {
+   Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
+    Text("2. Describe tu video",color=Color.White,fontWeight=FontWeight.Bold,fontSize=16.sp)
+    Text(style.description,color=Color(0xFF83F0BD),fontSize=12.sp)
+    OutlinedTextField(value=prompt,onValueChange={prompt=it.take(1200)},modifier=Modifier.fillMaxWidth(),minLines=3,label={Text("¿Qué quieres mostrar en 3D?")},placeholder={Text("Ej. Un reloj futurista que se desmonta y muestra sus engranajes...")},supportingText={Text("${prompt.length}/1200 caracteres")})
+    Text("Duración",color=Color.White,fontWeight=FontWeight.SemiBold)
+    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf(8,12,16).forEach { seconds -> FilterChip(selected=duration==seconds,onClick={duration=seconds},label={Text("${seconds}s")}) } }
+    Text("Formato",color=Color.White,fontWeight=FontWeight.SemiBold)
+    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("9:16","16:9","1:1").forEach { ratio -> FilterChip(selected=aspect==ratio,onClick={aspect=ratio},label={Text(ratio)}) } }
+    Button(onClick={
+     val job=JSONObject().apply {
+      put("schema","lizh4ck.motion3d.job.v1"); put("engine","threejs-playwright-ffmpeg")
+      put("template_id",style.id); put("template_name",style.title); put("prompt",prompt.trim())
+      put("duration_seconds",duration); put("aspect_ratio",aspect); put("fps",30)
+      put("resolution",if(aspect=="9:16") "1080x1920" else if(aspect=="1:1") "1080x1080" else "1920x1080")
+      put("render_mode","draft_then_final"); put("scene_code_policy","generated_code_must_run_in_isolated_worker")
+      put("audio",JSONObject().put("voiceover","optional").put("music","optional"))
+      put("created_at",SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX",Locale.US).format(Date()))
+     }
+     try {
+      val folder=File(activity.cacheDir,"shared").apply{mkdirs()}
+      val file=File(folder,"lizh4ck-3d-${System.currentTimeMillis()}.json"); file.writeText(job.toString(2),Charsets.UTF_8)
+      val uri=FileProvider.getUriForFile(activity,"${activity.packageName}.provider",file)
+      activity.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+       type="application/json"; putExtra(Intent.EXTRA_STREAM,uri)
+       putExtra(Intent.EXTRA_SUBJECT,"Solicitud de render 3D · ${style.title}")
+       putExtra(Intent.EXTRA_TEXT,"Solicitud creada en Lizh4ck Videos. El MP4 requiere un worker 3D compatible.")
+       addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      },"Enviar solicitud de render 3D"))
+      message="Solicitud JSON preparada para ${style.title}. El MP4 se generará cuando exista un worker conectado."
+     } catch(error:Exception) { message="No se pudo preparar la solicitud: ${error.localizedMessage ?: "error"}" }
+    },enabled=prompt.isNotBlank(),modifier=Modifier.fillMaxWidth()) {
+     Icon(Icons.Default.Share,null); Spacer(Modifier.width(8.dp)); Text("Preparar y compartir proyecto 3D")
+    }
+    message?.let { Text(it,color=Color(0xFF83F0BD),fontSize=12.sp) }
+   }
+  }
+  Text("Qué se adaptó del ZIP",color=Color.White,fontWeight=FontWeight.Bold,fontSize=16.sp)
+  Text("Se incorporan sus 10 conceptos de escena, dirección artística, selección de duración y formatos. Three.js, Playwright, Python y FFmpeg no se ejecutan dentro del APK; se necesita un worker aislado para convertir cada solicitud en MP4.",color=Color(0xFF9AA5B8),fontSize=12.sp)
+  Text("Conexión pendiente: API segura → cola de trabajos → worker 3D → MP4 → biblioteca Videos.",color=Color(0xFF9FE8FF),fontSize=12.sp,fontWeight=FontWeight.Medium)
+ }
+}
