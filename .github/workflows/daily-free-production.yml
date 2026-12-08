@@ -62,6 +62,33 @@ jobs:
           test -n "$video"
           ffmpeg -y -ss 3 -i "$video" -frames:v 1 -vf 'scale=540:-1' -q:v 3 output/episode-thumbnail.jpg
           test -s output/episode-thumbnail.jpg
+      - name: Upload episode to private Supabase library
+        if: github.event_name != 'pull_request'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_URL"
+          test -n "$SUPABASE_SERVICE_ROLE_KEY"
+          video=$(find output -maxdepth 1 -name 'frutitoons-*.mp4' ! -name '*-nosubs.mp4' -print -quit)
+          test -n "$video"
+          filename=$(basename "$video")
+          curl --fail-with-body --silent --show-error \\
+            -X POST "$SUPABASE_URL/storage/v1/object/lizh4ck-renders/frutinovelas/$filename" \\
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \\
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \\
+            -H "Content-Type: video/mp4" \\
+            -H "x-upsert: false" \\
+            --data-binary "@$video"
+          curl --fail-with-body --silent --show-error \\
+            -X POST "$SUPABASE_URL/storage/v1/object/lizh4ck-renders/frutinovelas/episode.json" \\
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \\
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \\
+            -H "Content-Type: application/json" \\
+            -H "x-upsert: true" \\
+            --data-binary @output/episode.json
+
       - name: Persist 14-day topic history
         if: github.event_name != 'pull_request'
         run: |
