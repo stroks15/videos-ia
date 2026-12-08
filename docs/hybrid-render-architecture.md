@@ -89,6 +89,17 @@ No crear ni aplicar buckets/migraciones automáticamente desde el proceso worker
 - Un usuario no puede leer el archivo de otro usuario ni reutilizar una URL caducada.
 - CI construye APK y ejecuta tests de esquema/worker; un render de humo usa una plantilla determinista.
 
+
+## Perfil operativo seleccionado: teléfono Android de 4 GB, disponibilidad intermitente
+
+El teléfono no es un host de render ni un worker auxiliar: por su RAM y disponibilidad, solo opera como cliente APK. El worker remoto es la ruta principal.
+
+Para la primera instalación gratuita se propone una VM OCI Ampere A1 Always Free (hasta 2 OCPU y 12 GB RAM totales, sujeto a elegibilidad/capacidad regional), Ubuntu ARM64 y concurrencia 1. La API Node, Redis y el worker deben compartir inicialmente la VM o una red privada; el Redis actual enlazado a loopback no es accesible desde una API alojada fuera de esa máquina. Si se conserva la API en Vercel, antes habrá que elegir Redis gestionado compatible con BullMQ o conectividad privada segura; nunca abrir Redis a Internet.
+
+El primer perfil de render se limita a 720p, 24–30 FPS y 8–16 s. La compatibilidad ARM64 de Playwright/Chromium, FFmpeg, Three.js y Remotion debe verificarse con un render de humo; no se activa un motor si no pasa. El plan de instalación paso a paso está en [worker-deployment-phone-4gb.md](worker-deployment-phone-4gb.md).
+
+El provisionamiento de OCI, cualquier aceptación de condiciones, tarjeta, cambio de facturación o despliegue real queda a cargo del propietario y requiere su intervención. No se han creado recursos cloud ni se ha activado facturación.
+
 ## Estado real al crear este documento
 
 La API y el manifiesto Motion3D existen; el consumidor de la cola, el renderer genérico Stickman/Three.js, la subida a Storage y la descarga remota Android todavía deben implementarse. Este documento fija el diseño y los criterios; no declara el render remoto operativo.
