@@ -97,10 +97,10 @@ fun StudioApp(activity: MainActivity) {
     MaterialTheme(colorScheme = darkColorScheme(primary = Mint, background = Bg, surface = Surface)) {
         Scaffold(containerColor = Bg, bottomBar = {
             NavigationBar(containerColor = Surface) {
-                listOf("Inicio", "Videos", "Cuentas", "Ajustes").forEachIndexed { i, label ->
+                listOf("Inicio", "3D Studio", "Videos", "Cuentas", "Ajustes").forEachIndexed { i, label ->
                     NavigationBarItem(
                         selected = tab == i, onClick = { tab = i },
-                        icon = { Icon(listOf(Icons.Default.Dashboard, Icons.Default.Movie, Icons.Default.Link, Icons.Default.Settings)[i], null) },
+                        icon = { Icon(listOf(Icons.Default.Dashboard, Icons.Default.AutoAwesome, Icons.Default.Movie, Icons.Default.Link, Icons.Default.Settings)[i], null) },
                         label = { Text(label) },
                         colors = NavigationBarItemDefaults.colors(selectedIconColor = Mint, indicatorColor = Color(0xFF293B3B), selectedTextColor = Mint)
                     )
@@ -114,9 +114,9 @@ fun StudioApp(activity: MainActivity) {
                 item {
                     Spacer(Modifier.height(14.dp))
                     Text("FRUITOONS  /  STUDIO", color = Mint, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                    Text(listOf("Panel para creadores", "Videos guardados en el teléfono", "Conecta tus plataformas", "Configuración")[tab],
+                    Text(listOf("Panel para creadores", "Estudio de escenas 3D", "Videos guardados en el teléfono", "Conecta tus plataformas", "Configuración")[tab],
                         color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                    Text("Tu estudio automático de frutinovelas", color = Muted, fontSize = 13.sp)
+                    Text(if (tab == 1) "Motor Three.js · plantillas del taller 3D" else "Tu estudio automático de videos", color = Muted, fontSize = 13.sp)
                 }
                 when (tab) {
                     0 -> {
@@ -136,6 +136,9 @@ fun StudioApp(activity: MainActivity) {
                         } }
                     }
                     1 -> {
+                        item { Motion3DStudio(activity, Modifier.fillMaxWidth()) }
+                    }
+                    2 -> {
                         item { Block("Biblioteca local") {
                             Text("Los MP4 importados se copian al almacenamiento privado de FrutiToons Auto. Permanecen en el teléfono y no dependen de que el artifact siga disponible en GitHub.", color = Muted)
                             Text("Espacio utilizado: ${formatBytes(localVideos.sumOf { it.length() })} · ${localVideos.size} videos", color = Mint, fontSize = 12.sp)
@@ -168,13 +171,13 @@ fun StudioApp(activity: MainActivity) {
                         }
                         importMessage?.let { message -> item { Text(message, color = Mint, fontSize = 12.sp) } }
                     }
-                    2 -> {
+                    3 -> {
                         item { Text("Las conexiones sociales todavía no están activadas. Se configurarán con OAuth en el servidor; nunca guardaremos claves privadas dentro del APK.", color = Muted) }
                         listOf("YouTube Shorts", "TikTok", "Facebook Reels").forEach { network ->
                             item { Block(network) { Text("Pendiente de autorización de la plataforma", color = Muted) } }
                         }
                     }
-                    else -> {
+                    4 -> {
                         item { Block("Presupuesto") {
                             OutlinedTextField(daily, { daily = it }, label = { Text("Tope diario (USD)") }, modifier = Modifier.fillMaxWidth())
                             OutlinedTextField(monthly, { monthly = it }, label = { Text("Tope mensual (USD)") }, modifier = Modifier.fillMaxWidth())
