@@ -19,6 +19,7 @@ on:
       - "producer/assets/stickman/**"
       - ".github/workflows/motion3d-render.yml"
       - ".github/workflows/motion3d-worker-validation.yml"
+      - "supabase/functions/motion3d-api/**"
 
 permissions:
   contents: read
@@ -43,7 +44,15 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Set up Deno\n        uses: denoland/setup-deno@v2\n        with:\n          deno-version: v2.x\n\n      - name: Type-check Supabase Edge API\n        run: deno check supabase/functions/motion3d-api/index.ts\n\n      - name: Validate worker JavaScript syntax
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check Supabase Edge API
+        run: deno check supabase/functions/motion3d-api/index.ts
+
+      - name: Validate worker JavaScript syntax
         run: node --check producer/motion3d/render-worker.mjs
 
       - name: Compile audio preparation helper
