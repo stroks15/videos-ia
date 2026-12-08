@@ -56,7 +56,7 @@ fun StudioApp(activity: MainActivity) {
             ?.sortedByDescending { it.lastModified() } ?: emptyList())
     }
 
-    LaunchedEffect(Unit) { refreshVideos() }
+    LaunchedEffect(tab) { refreshVideos() }
 
     val importVideo = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
