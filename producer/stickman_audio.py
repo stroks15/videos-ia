@@ -99,7 +99,7 @@ def sound_events(duration: float, scene_seconds: float):
         (min(duration - 0.5, scene_seconds * 4 + 0.55), SFX / "pop.ogg", 0.16),
         (max(0.0, duration - 1.35), SFX / "logro.ogg", 0.18),
     ]
-    return [(at, path, gain) for at, path, gain in events if path.is_file() and 0 <= at < duration]
+    return sorted(((at, path, gain) for at, path, gain in events if path.is_file() and 0 <= at < duration), key=lambda event: event[0])
 
 
 def build_audio_filter(duration: float, voice_index: int, music_index: int, events):
