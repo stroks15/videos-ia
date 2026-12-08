@@ -1,4 +1,4 @@
-name: Motion3D worker validation
+name: Motion3D worker and Edge API validation
 
 on:
   pull_request:
