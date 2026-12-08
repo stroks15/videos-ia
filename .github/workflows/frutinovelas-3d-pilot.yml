@@ -1,6 +1,11 @@
 name: FrutiToons 3D Visual Pilot
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'producer/3d/**'
+      - '.github/workflows/frutinovelas-3d-pilot.yml'
   workflow_dispatch:
     inputs:
       duration:
@@ -31,7 +36,7 @@ jobs:
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Render animated fruit characters
-        run: node producer/3d/render.mjs "${{ inputs.duration }}"
+        run: node producer/3d/render.mjs "${{ github.event.inputs.duration || '8' }}"
       - name: Validate MP4
         run: |
           ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -of json output/frutitoons-3d-pilot.mp4
