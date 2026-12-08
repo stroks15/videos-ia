@@ -71,6 +71,7 @@ class ProducerTests(unittest.TestCase):
         events = stickman_audio.sound_events(60, 10)
         self.assertGreaterEqual(len(events), 3)
         self.assertTrue(all(path.is_file() for _at, path, _gain in events))
+        self.assertEqual([at for at, _path, _gain in events], sorted(at for at, _path, _gain in events))
         audio_filter = stickman_audio.build_audio_filter(60, 0, 1, events)
         self.assertIn("volume=0.160[music]", audio_filter)
         self.assertIn("loudnorm=I=-16:TP=-1.5:LRA=11", audio_filter)
