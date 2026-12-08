@@ -36,6 +36,15 @@ class ProducerTests(unittest.TestCase):
         self.assertIn("afade=t=out:st=57.000:d=3", audio_filter)
         self.assertIn("amix=inputs=2:duration=first", audio_filter)
 
+    def test_character_profiles_are_stable_and_distinct(self):
+        apple = frutitoons.character_profile("Manzana")
+        corn = frutitoons.character_profile("Elote")
+        self.assertEqual(apple, frutitoons.character_profile("Manzana"))
+        self.assertNotEqual(apple["pitch"], corn["pitch"])
+        self.assertNotEqual(apple["speed"], corn["speed"])
+        self.assertNotEqual(apple["color"], corn["color"])
+        self.assertEqual(frutitoons.character_profile("Desconocido")["pitch"], 52)
+
     def test_srt_subtitles_have_sequential_timing_and_span_episode(self):
         subtitles = frutitoons.build_srt(["Hola, Fresa.", "¡No puede ser!"], 30)
         self.assertIn("00:00:00,000 --> 00:00:30,000", subtitles)
