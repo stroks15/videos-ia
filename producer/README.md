@@ -1,0 +1,20 @@
+# Motor gratuito de episodios
+
+Este MVP crea episodios con ilustraciones vectoriales rasterizadas, expresiones, movimiento de cámara, narración sintética offline y montaje FFmpeg. No llama APIs de pago y no necesita claves.
+
+## Ejecutar localmente
+Requisitos: Python 3.11+, FFmpeg, espeak-ng y Pillow.
+```bash
+pip install -r producer/requirements.txt
+python producer/frutitoons.py --duration 60
+```
+Salida: `output/*.mp4` y `output/episode.json`.
+
+## Automatización
+GitHub Actions ejecuta dos renders al día (09:00 y 17:00 hora del centro de México en horario UTC-6; revisar el horario estacional de la región). Los MP4 se guardan como artifacts temporales. El historial de temas se conserva en `data/topic-history.json`.
+
+## Límites honestos
+- El render es gratuito dentro de los límites de uso de GitHub Actions y almacenamiento de artifacts; GitHub puede aplicar cuotas y límites.
+- Las ilustraciones y voces de este motor son plantillas/offline, no tienen la calidad de un modelo generativo comercial ni lip-sync avanzado.
+- No se publica automáticamente: TikTok, Meta y YouTube exigen credenciales, autorizaciones y en algunos casos auditoría. No existe una vía universal gratuita que garantice publicación automática.
+- Para una operación 24/7 sin costes de nube, se puede ejecutar el mismo motor en una PC propia encendida. El modo 100% nube puede superar cuotas gratuitas.
