@@ -126,13 +126,13 @@ fun StudioApp(activity: MainActivity) {
                                 Metric("Costo de generación", "$0.00", "motor offline", Modifier.weight(1f))
                             }
                         }
-                        item { Block("Producción en GitHub Actions") {
-                            Text("GitHub compila el APK y ejecuta el motor de episodios en la nube.", color = Muted)
-                            Text("Descarga el MP4 generado desde GitHub Actions y después impórtalo en la pestaña Videos para conservarlo en el teléfono.", color = Mint)
+                        item { Block("Producción automática de videos") {
+                            Text("El estudio envía tus proyectos al motor de renderizado 3D y recibe el MP4 terminado.", color = Muted)
+                            Text("Al terminar, FrutiToons Auto descarga el video y lo guarda automáticamente en tu biblioteca.", color = Mint)
                         } }
                         item { Block("Ritmo de producción") {
                             Text("Objetivo: 2 capítulos diarios · 14 por semana", color = Muted)
-                            Text("Los horarios programados están configurados en el workflow de GitHub.", color = Muted, fontSize = 12.sp)
+                            Text("El procesamiento ocurre en segundo plano; no necesitas abrir GitHub ni gestionar archivos de ejecución.", color = Muted, fontSize = 12.sp)
                         } }
                     }
                     1 -> {
@@ -140,18 +140,18 @@ fun StudioApp(activity: MainActivity) {
                     }
                     2 -> {
                         item { Block("Biblioteca local") {
-                            Text("Los MP4 importados se copian al almacenamiento privado de FrutiToons Auto. Permanecen en el teléfono y no dependen de que el artifact siga disponible en GitHub.", color = Muted)
+                            Text("Tus videos generados se guardan automáticamente en el almacenamiento privado de FrutiToons Auto y permanecen disponibles en este teléfono.", color = Muted)
                             Text("Espacio utilizado: ${formatBytes(localVideos.sumOf { it.length() })} · ${localVideos.size} videos", color = Mint, fontSize = 12.sp)
                             Button(onClick = { importVideo.launch(arrayOf("video/mp4", "video/*")) }, modifier = Modifier.fillMaxWidth()) {
                                 Icon(Icons.Default.FileDownload, null)
                                 Spacer(Modifier.width(8.dp))
-                                Text("Importar video desde el teléfono")
+                                Text("Importar otro MP4 (opcional)")
                             }
-                            Text("Flujo: GitHub Actions → descargar MP4 → Importar video.", color = Mint, fontSize = 12.sp)
+                            Text("Los videos creados desde 3D Studio aparecen aquí automáticamente.", color = Mint, fontSize = 12.sp)
                         } }
                         if (localVideos.isEmpty()) {
                             item { Block("Todavía no hay videos guardados") {
-                                Text("Cuando descargues un episodio generado por GitHub, impórtalo aquí. La app guardará una copia local.", color = Muted)
+                                Text("Cuando generes un video desde 3D Studio, aparecerá aquí automáticamente.", color = Muted)
                             } }
                         } else {
                             items(localVideos, key = { it.name }) { file ->
@@ -181,11 +181,11 @@ fun StudioApp(activity: MainActivity) {
                         item { Block("Presupuesto") {
                             OutlinedTextField(daily, { daily = it }, label = { Text("Tope diario (USD)") }, modifier = Modifier.fillMaxWidth())
                             OutlinedTextField(monthly, { monthly = it }, label = { Text("Tope mensual (USD)") }, modifier = Modifier.fillMaxWidth())
-                            Text("El motor offline no usa APIs de generación de pago. GitHub Actions mantiene sus propios límites gratuitos.", color = Muted, fontSize = 12.sp)
+                            Text("El renderizado remoto utiliza el worker configurado para tu cuenta y respeta los límites del servidor.", color = Muted, fontSize = 12.sp)
                         } }
                         item { Block("Formato de video") {
                             Text("Vertical 9:16 · 1080 × 1920 · 60–90 segundos", color = Muted)
-                            Text("Los videos importados se guardan en el almacenamiento privado de la app.", color = Muted)
+                            Text("Los MP4 generados se guardan en el almacenamiento privado de la app.", color = Muted)
                         } }
                         item { Block("Privacidad") {
                             Text("Los videos locales permanecen en el almacenamiento privado de FrutiToons Auto. Al desinstalar la app, Android elimina esos archivos.", color = Mint)
