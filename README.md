@@ -82,3 +82,15 @@ La pestaña 3D Studio ya permite enviar el manifiesto a `POST /api/jobs/motion3d
 Configura `MOTION3D_API_TOKEN` como secreto del backend y escribe la URL HTTPS y el token en 3D Studio. El token no está embebido en la APK y no se guarda de forma persistente en el teléfono.
 
 **Estado honesto:** el intake y la consulta de trabajos están implementados; el consumidor de Redis y el worker que ejecuta el motor del ZIP todavía no están desplegados. Hasta conectar ese worker, las solicitudes quedan en cola y no producen un MP4. Consulta `backend/README.md` para los requisitos y límites.
+
+## Render local en Android · Lizh4ck Videos 0.4.0
+
+La pantalla **3D Studio** incorpora también **Generar en mi teléfono**. Este modo no necesita URL de backend, Redis, Internet ni token:
+- Dibuja fotogramas 2D con Android Canvas y genera un MP4 H.264 mediante MediaCodec/MediaMuxer en el propio dispositivo.
+- Guarda el resultado directamente en el almacenamiento privado `files/videos`, visible en la biblioteca **Videos**.
+- Resolución inicial 480 × 854, 15 FPS y duración seleccionable de 8, 12 o 16 segundos.
+- Muestra progreso y permite reproducir el MP4 al terminar.
+
+**Límites importantes:** este render local es un motor ligero de clips gráficos/tipográficos animados; utiliza el prompt y el estilo seleccionado como contenido visual, pero no crea por sí solo personajes complejos, voz, música, subtítulos sincronizados ni escenas 3D. La codificación H.264 depende de que el dispositivo Android ofrezca un codificador compatible; si no lo ofrece, la app informa del error. La salida inicial es un borrador de baja resolución para priorizar compatibilidad y consumo moderado.
+
+La opción **Enviar trabajo a la nube** permanece separada y sigue dependiendo de la API y de un worker remoto. Los motores Three.js/Remotion/Stickman de escritorio no se ejecutan dentro del APK. El render local no requiere ni utiliza credenciales del servidor.
