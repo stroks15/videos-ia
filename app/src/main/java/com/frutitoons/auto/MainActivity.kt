@@ -64,13 +64,30 @@ fun StudioApp(activity: MainActivity) {
                 val folder = File(activity.filesDir, "videos").apply { mkdirs() }
                 val original = activity.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
                     ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null } ?: "episodio.mp4"
+                require(original.endsWith(".mp4", true) || activity.contentResolver.getType(uri) == "video/mp4") {
+                    "Selecciona un archivo MP4. Los demás formatos todavía no son compatibles."
+                }
                 val safeName = original.substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"), "_")
                     .let { if (it.endsWith(".mp4", true)) it else "$it.mp4" }
+                val temporary = File(folder, ".import-${System.currentTimeMillis()}.part")
                 val destination = File(folder, "${System.currentTimeMillis()}-$safeName")
-                activity.contentResolver.openInputStream(uri)?.use { input -> destination.outputStream().use { output -> input.copyTo(output) } }
-                    ?: error("No se pudo leer el archivo seleccionado")
+                try {
+                    activity.contentResolver.openInputStream(uri)?.use { input ->
+                        temporary.outputStream().use { output -> input.copyTo(output) }
+                    } ?: error("No se pudo leer el archivo seleccionado")
+                    require(isMp4Container(temporary)) { "El archivo no parece ser un MP4 válido." }
+                    val importedHash = sha256(temporary)
+                    val duplicate = folder.listFiles()?.any { it.isFile && it.extension.equals("mp4", true) && sha256(it) == importedHash } == true
+                    if (duplicate) {
+                        importMessage = "Este video ya está guardado. No se creó un duplicado."
+                    } else {
+                        check(temporary.renameTo(destination)) { "No se pudo guardar el video en la biblioteca." }
+                        importMessage = "Video guardado en este teléfono: ${destination.name}"
+                    }
+                } finally {
+                    if (temporary.exists()) temporary.delete()
+                }
                 refreshVideos()
-                importMessage = "Video guardado en este teléfono: ${destination.name}"
             } catch (error: Exception) {
                 importMessage = "No se pudo importar el video: ${error.localizedMessage ?: "error"}"
             }
@@ -201,4 +218,26 @@ private fun Block(title: String, content: @Composable ColumnScope.() -> Unit) {
             content()
         }
     }
+}
+
+private fun isMp4Container(file: File): Boolean {
+    if (file.length() < 12) return false
+    return file.inputStream().use { input ->
+        val header = ByteArray(12)
+        if (input.read(header) != header.size) false
+        else String(header, 4, 4, Charsets.US_ASCII) == "ftyp"
+    }
+}
+
+private fun sha256(file: File): String {
+    val digest = java.security.MessageDigest.getInstance("SHA-256")
+    file.inputStream().buffered().use { input ->
+        val buffer = ByteArray(16 * 1024)
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            digest.update(buffer, 0, count)
+        }
+    }
+    return digest.digest().joinToString("") { "%02x".format(it) }
 }
