@@ -1,5 +1,5 @@
 const JOB_ID_PATTERN = /^m3d-[a-f0-9]{32}$/;
-const WORKFLOW_PATTERN = /^[A-Za-z0-9._-]+\\.ya?ml$/;
+const WORKFLOW_PATTERN = /^[A-Za-z0-9._-]+\.ya?ml$/;
 const REF_PATTERN = /^[A-Za-z0-9._/-]{1,200}$/;
 
 /**
@@ -17,7 +17,7 @@ export function createMotion3DWorkflowDispatcher({
   if (typeof token !== "string" || token.length < 20) {
     throw new Error("MOTION3D_GITHUB_TOKEN is missing or too short.");
   }
-  if (typeof repository !== "string" || !/^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/.test(repository)) {
+  if (typeof repository !== "string" || !new RegExp("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$").test(repository)) {
     throw new Error("MOTION3D_GITHUB_REPOSITORY must be owner/repository.");
   }
   if (typeof workflowFile !== "string" || !WORKFLOW_PATTERN.test(workflowFile)) {
@@ -33,12 +33,12 @@ export function createMotion3DWorkflowDispatcher({
       throw new TypeError("Invalid Motion3D job ID.");
     }
 
-    const endpoint = `https://api.github.com/repos/${repository}/actions/workflows/${encodeURIComponent(workflowFile)}/dispatches`;
+    const endpoint = "https://api.github.com/repos/" + repository + "/actions/workflows/" + encodeURIComponent(workflowFile) + "/dispatches";
     const response = await fetchImpl(endpoint, {
       method: "POST",
       headers: {
         accept: "application/vnd.github+json",
-        authorization: `Bearer ${token}`,
+        authorization: "Bearer " + token,
         "x-github-api-version": "2022-11-28",
         "content-type": "application/json"
       },
@@ -47,7 +47,7 @@ export function createMotion3DWorkflowDispatcher({
 
     if (response.status !== 204) {
       // Do not propagate GitHub response bodies, which could contain sensitive diagnostics.
-      throw new Error(`GitHub Actions dispatch failed (HTTP ${response.status}).`);
+      throw new Error("GitHub Actions dispatch failed (HTTP " + response.status + ").");
     }
     return { dispatched: true, workflow: workflowFile, ref, jobId };
   };
