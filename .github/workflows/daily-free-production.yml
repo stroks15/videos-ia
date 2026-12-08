@@ -16,6 +16,9 @@ on:
     - cron: '0 23 * * *'
 permissions:
   contents: write
+concurrency:
+  group: frutitoons-daily-production
+  cancel-in-progress: false
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -44,6 +47,7 @@ jobs:
           ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$video" | grep -qx '1080x1920'
           duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$video")
           python -c 'import sys; d=float(sys.argv[1]); assert 58 <= d <= 92, f"Unexpected duration: {d}"' "$duration"
+          ffprobe -v error -select_streams s:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 "$video" | grep -qx 'mov_text'
       - name: Persist 14-day topic history
         run: |
           git config user.name "github-actions[bot]"
