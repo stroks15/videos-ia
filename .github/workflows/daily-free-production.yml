@@ -1,5 +1,10 @@
 name: FrutiToons Free Daily Production
 on:
+  push:
+    paths:
+      - 'producer/**'
+      - 'tests/**'
+      - '.github/workflows/daily-free-production.yml'
   workflow_dispatch:
     inputs:
       duration:
