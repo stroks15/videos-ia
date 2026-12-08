@@ -35,11 +35,28 @@ La APK debe poder iniciar una producción completa con una sola acción. El usua
    - Mantiene fichas de personajes y continuidad entre episodios.
    - Valida duración, coherencia y ausencia de escenas repetidas.
 
-4. **Motor visual**
-   - Primera etapa: animación 2D procedural con rigs reutilizables, poses, ciclos de caminar/correr, gestos, lip-sync aproximado y fondos multicapa con cámara.
-   - Segunda etapa: integración del flujo 3D de Three.js para episodios/escenas que requieran profundidad y cámara 3D.
-   - Los ZIP `kit-estudio-stickman.zip` y `taller-3d.zip` se usan como referencias y componentes auditados; no se presupone que sus recursos sean directamente compatibles sin revisar licencias, dependencias y estructura.
-   - La generación de imágenes/video mediante modelos generativos se considera un backend opcional separado. No se presenta como gratuito o ilimitado si depende de APIs/modelos con coste o hardware específico.
+4. **Motor visual — decisiones basadas en la inspección de ambos ZIP (2026-12-08)**
+
+   **Taller 3D (motor principal recomendado para FrutiToons 3D)**
+   - Incluye un motor Three.js propio en `motor/pagina/motor.js`, un renderizador Python Playwright + FFmpeg en `motor/hacer.py`, preparación del entorno en `motor/preparar.py`, medición de movimiento/planos en `motor/medir.py` y diez escenas de referencia con sus `escena.js`, fichas y MP4.
+   - Contrato de escena: `export const ajustes` y `export function crear(THREE, ctx)`; la escena devuelve `pintar(t)`. La regla clave es que cada frame depende únicamente de `t`, por lo que se puede renderizar de forma determinista y en cualquier orden.
+   - El motor ya contempla 16:9, 9:16, 1:1 y 4:5, cámara por claves, movimiento, profundidad de campo, bloom, tone mapping, gradación y render acelerado por GPU con fallback SwiftShader por CPU.
+   - Esto es una base más directa para personajes de fruta 3D: crear modelos compuestos (cuerpo/fruta, ojos, boca, brazos, piernas), rigs/jerarquías y acciones parametrizadas dentro de escenas Three.js. Las diez escenas son referencias de iluminación, cámara, materiales y composición; no se deben reutilizar literalmente sus historias ni objetos.
+   - El renderizador requiere Python, Playwright/navegador, FFmpeg y WebGL; en CPU el render puede ser lento y el motor rebaja efectos. El hecho de que exista fallback no garantiza tiempos adecuados en GitHub-hosted runners: hay que medir.
+
+   **Kit Estudio Stickman (motor alternativo 2.5D y referencia de actuación)**
+   - Es un proyecto Remotion 4 + React 19 + Three.js 0.186 + React Three Fiber 9.8, en 1080x1920 y 30 fps. Renderiza composición Remotion mediante Chromium.
+   - Sus personajes no son modelos 3D: son ilustraciones 2D tipo recorte/cartulina que miran a cámara, montadas en un mundo 3D; el cuerpo invisible sirve para sombras/colisiones. Por eso no se debe vender como «fruta 3D» sin rediseñar la capa de arte.
+   - Aporta una estructura de poses articuladas (brazos, piernas, manos objetivo, giro/cabeza), movimiento de caminar, respiración/parpadeo, gestos, cámara por sujeto/plano y salas con estados temporales. Es reutilizable como referencia o motor de un estilo visual 2.5D.
+   - Aporta revisión automática por fotogramas para detectar colisiones, manos fuera de alcance, encuadres cortados y luces quemadas; además genera hojas de contacto para revisión visual.
+   - El banco `tools/banco` declara efectos CC0 1.0 en `LICENCIAS.md`; puede reutilizarse con atribución no requerida según esa declaración, conservando el archivo de licencia. La música procedural de `tools/sonidos.py` puede regenerarse. No copiar `public/stickman/voz.wav` como voz de personaje: es un archivo de voz de muestra sin una licencia de redistribución identificada en el ZIP.
+   - Su `SKILL.md` indica explícitamente que los personajes son dibujos, no deben convertirse a piezas 3D y que se debe pasar `npm run revisar` antes del render final.
+
+   **Decisión de integración**
+   - No mezclar ambos renderizadores en el mismo primer prototipo. Usar Taller 3D como motor principal del piloto de frutinovela 3D; aprovechar del Kit Stickman la planificación de planos, poses/actuación, revisión de fotogramas y banco de efectos CC0, adaptando esos conceptos a personajes fruta.
+   - Mantener el estilo Stickman como un perfil artístico 2.5D opcional posterior, no como sustituto del modo 3D.
+   - Las licencias verificadas en el ZIP 3D declaran Three.js y addons MIT, e Inter/Archivo Black OFL 1.1. Preservar sus avisos de licencia. Antes de copiar archivos completos, hacer una auditoría de dependencias/versiones y conservar los avisos.
+   - La generación de imágenes/video mediante modelos generativos se considera un backend opcional separado. No se presenta como gratuita o ilimitada si depende de APIs/modelos con coste o hardware específico.
 
 5. **Audio**
    - Diálogo por personaje, voces configurables, mezcla de música y efectos, ducking, normalización y subtítulos.
@@ -67,21 +84,27 @@ La APK debe poder iniciar una producción completa con una sola acción. El usua
 - La APK inicia y observa el trabajo, y descarga el resultado cuando está listo.
 - Mantener el cron diario como productor programado independiente.
 
-### Fase 2 — motor visual animado 2D
-- Definir rigs y atlas de personajes con identidad persistente.
-- Construir storyboard de escenas con acciones temporizadas.
-- Renderizar movimiento real por frame; eliminar el patrón de una imagen fija por escena con zoompan.
-- Agregar pruebas visuales y un episodio de referencia.
+### Fase 2 — piloto visual 3D con Taller 3D
+- Adaptar el contrato `ajustes/crear/pintar(t)` a un paquete de escenas de Frutinovelas.
+- Crear un primer personaje fruta con jerarquía articulada y acciones reutilizables (caminar, correr, saltar, hablar, señalar, reaccionar).
+- Construir al menos dos escenarios propios y una escena de diálogo con dos personajes.
+- Generar boceto, medir movimiento y revisar hoja de contacto antes del MP4 final.
+- Medir tiempo de render y consumo en runner real antes de elegir duración/resolución de producción.
 
-### Fase 3 — calidad narrativa y sonora
-- Guion con diálogos y turnos naturales, no seis frases.
+### Fase 3 — actuación 2.5D y control de calidad
+- Adaptar el modelo de poses/gestos y la cámara por planos del Kit Stickman a un contrato de actuación independiente del estilo visual.
+- Incorporar revisión automática de colisiones, manos/objetos, encuadre y luces quemadas.
+- Mantener el perfil 2.5D como estilo seleccionable; no imponer el look de stickman a todos los episodios.
+
+### Fase 4 — calidad narrativa y sonora
+- Guion con diálogos naturales y acciones vinculadas a cada línea, no seis frases.
 - Audio por personaje, sincronización de boca y efectos por acción.
-- Control de calidad audiovisual y continuidad.
+- Reutilizar solo el banco de efectos CC0 declarado y preservar sus licencias; generar/seleccionar voces por separado.
+- Control de calidad audiovisual, continuidad de personajes y variación de planos.
 
-### Fase 4 — integración 3D y modelos generativos opcionales
-- Reutilizar el worker Three.js donde aporte valor.
+### Fase 5 — modelos generativos opcionales
 - Incorporar generación de assets/video con proveedor/modelo configurable y límites transparentes.
-- Mantener un modo offline/procedural para evitar que la app dependa obligatoriamente de APIs de pago.
+- Mantener un modo procedural para que la app no dependa obligatoriamente de APIs de pago.
 
 ## Criterios de aceptación (no negociables)
 
@@ -97,6 +120,6 @@ La APK debe poder iniciar una producción completa con una sola acción. El usua
 ## Riesgos y dependencias pendientes
 
 - Confirmar secrets de GitHub Actions para Supabase Storage (solo comprobar existencia; nunca leer ni mostrar valores).
-- Confirmar disponibilidad de los dos ZIP originales en el entorno de trabajo y revisar su contenido/licencias antes de copiar recursos.
+- Los dos ZIP ya fueron inspeccionados. Antes de copiar módulos completos, resolver compatibilidad: Stickman usa Remotion 4 / Three 0.186 y Taller 3D trae un motor propio basado en Three 0.170 con renderer Python; no se deben mezclar versiones sin aislamiento.
 - Definir si el modo de máxima calidad puede usar modelos generativos remotos; si no, la primera entrega será animación procedural 2D/3D, no video generativo neural.
 - Medir duración real de render en runners disponibles y ajustar límites de timeout/concurrencia.
