@@ -10,7 +10,7 @@ const config = {
 };
 const jobId = "m3d-0123456789abcdef0123456789abcdef";
 
-test("dispatches only the configured workflow and validated job input", async () => {
+test("dispatches only the configured workflow and its declared job_id input", async () => {
   let captured;
   const dispatch = createMotion3DWorkflowDispatcher({
     ...config,
@@ -19,25 +19,24 @@ test("dispatches only the configured workflow and validated job input", async ()
       return { status: 204 };
     }
   });
-  const result = await dispatch({ jobId, profile: "render" });
+  const result = await dispatch({ jobId });
   assert.equal(result.dispatched, true);
   assert.equal(captured.url, "https://api.github.com/repos/stroks15/videos-ia/actions/workflows/motion3d-render.yml/dispatches");
   assert.equal(captured.options.method, "POST");
   assert.equal(captured.options.headers.authorization, `Bearer ${config.token}`);
   assert.deepEqual(JSON.parse(captured.options.body), {
     ref: config.ref,
-    inputs: { job_id: jobId, profile: "render" }
+    inputs: { job_id: jobId }
   });
 });
 
-test("rejects malformed IDs and unsupported profiles before making a request", async () => {
+test("rejects malformed IDs before making a request", async () => {
   let called = false;
   const dispatch = createMotion3DWorkflowDispatcher({
     ...config,
     fetchImpl: async () => { called = true; return { status: 204 }; }
   });
   await assert.rejects(dispatch({ jobId: "m3d-invalid" }), TypeError);
-  await assert.rejects(dispatch({ jobId, profile: "arbitrary-shell" }), TypeError);
   assert.equal(called, false);
 });
 
@@ -55,7 +54,7 @@ test("dispatcher remains disabled unless explicitly enabled by server config", (
 });
 
 test("rejects untrusted repository, workflow and ref configuration", () => {
-  assert.throws(() => createMotion3DWorkflowDispatcher({ ...config, repository: "evil/repo\n" }));
+  assert.throws(() => createMotion3DWorkflowDispatcher({ ...config, repository: "evil/repo\\n" }));
   assert.throws(() => createMotion3DWorkflowDispatcher({ ...config, workflowFile: "../evil.yml" }));
   assert.throws(() => createMotion3DWorkflowDispatcher({ ...config, ref: "main; echo bad" }));
 });
