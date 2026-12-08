@@ -18,18 +18,9 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
 }
 
-function canonical(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
-  if (value && typeof value === "object") {
-    const entries = Object.entries(value as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b));
-    return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${canonical(item)}`).join(",")}}`;
-  }
-  return JSON.stringify(value);
-}
-
 async function jobIdFor(manifest: Record<string, unknown>): Promise<string> {
   const { created_at: _createdAt, ...semantic } = manifest;
-  const bytes = new TextEncoder().encode(canonical(semantic));
+  const bytes = new TextEncoder().encode(JSON.stringify(semantic));
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
   return `m3d-${hex.slice(0, 32)}`;
@@ -44,9 +35,9 @@ function validateManifest(raw: unknown): { manifest?: Record<string, unknown>; i
   if (x.schema !== "lizh4ck.motion3d.job.v1") issues.push("schema inválido");
   if (x.engine !== "threejs-playwright-ffmpeg") issues.push("engine inválido");
   if (typeof x.template_id !== "string" || !TEMPLATE_IDS.includes(x.template_id)) issues.push("template_id no permitido");
-  if (typeof x.template_name !== "string" || x.template_name.trim().length < 2 || x.template_name.length > 80) issues.push("template_name inválido");
+  if (typeof x.template_name !== "string" || x.template_name.length < 2 || x.template_name.length > 80) issues.push("template_name inválido");
   if (typeof x.prompt !== "string" || x.prompt.trim().length < 8 || x.prompt.trim().length > 1200) issues.push("prompt debe tener entre 8 y 1200 caracteres");
-  if (![8,12,16].includes(Number(x.duration_seconds))) issues.push("duration_seconds no permitido");
+  if (![8,12,16].includes(x.duration_seconds)) issues.push("duration_seconds no permitido");
   if (!["9:16","16:9","1:1"].includes(String(x.aspect_ratio))) issues.push("aspect_ratio inválido");
   if (x.fps !== 30) issues.push("fps debe ser 30");
   const expected = x.aspect_ratio === "9:16" ? "1080x1920" : x.aspect_ratio === "16:9" ? "1920x1080" : "1080x1080";
@@ -73,7 +64,7 @@ function validateManifest(raw: unknown): { manifest?: Record<string, unknown>; i
   if (issues.length) return { issues };
   const manifest = {
     schema: x.schema, engine: x.engine, template_id: x.template_id,
-    template_name: String(x.template_name).trim(), prompt: String(x.prompt).trim(),
+    template_name: String(x.template_name), prompt: String(x.prompt).trim(),
     duration_seconds: x.duration_seconds, aspect_ratio: x.aspect_ratio, fps: x.fps,
     resolution: x.resolution, render_mode: x.render_mode,
     scene_code_policy: x.scene_code_policy, audio, created_at: x.created_at,
