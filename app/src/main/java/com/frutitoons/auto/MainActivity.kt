@@ -113,7 +113,7 @@ fun StudioApp(activity: MainActivity) {
             ) {
                 item {
                     Spacer(Modifier.height(14.dp))
-                    Text("FRUITOONS  /  STUDIO", color = Mint, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Text("LIZH4CK  /  VIDEO STUDIO", color = Mint, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                     Text(listOf("Panel para creadores", "Estudio de escenas 3D", "Videos guardados en el teléfono", "Conecta tus plataformas", "Configuración")[tab],
                         color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                     Text(if (tab == 1) "Motor Three.js · plantillas del taller 3D" else "Tu estudio automático de videos", color = Muted, fontSize = 13.sp)
@@ -192,7 +192,7 @@ fun StudioApp(activity: MainActivity) {
                         } }
                     }
                 }
-                item { Spacer(Modifier.height(18.dp)); Text("FrutiToons Auto · versión 0.2.0", color = Muted, fontSize = 11.sp) }
+                item { Spacer(Modifier.height(18.dp)); Text("Lizh4ck Videos · versión 0.3.0", color = Muted, fontSize = 11.sp) }
             }
         }
     }
