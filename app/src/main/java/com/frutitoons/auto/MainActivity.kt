@@ -52,7 +52,7 @@ fun StudioApp(activity: MainActivity) {
     var daily by remember { mutableStateOf("0.00") }
     var monthly by remember { mutableStateOf("0.00") }
     val localVideos = remember { mutableStateListOf<File>() }
-    var cloudSession by remember { mutableStateOf(loadSupabaseSession(this)) }
+    var cloudSession by remember { mutableStateOf(loadSupabaseSession(activity)) }
     var importMessage by remember { mutableStateOf<String?>(null) }
 
     fun refreshVideos() {
