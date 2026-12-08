@@ -20,6 +20,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
 import org.json.JSONObject
 import java.io.File
 import java.text.SimpleDateFormat
@@ -47,6 +53,12 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
  var duration by remember { mutableIntStateOf(12) }
  var aspect by remember { mutableStateOf("9:16") }
  var message by remember { mutableStateOf<String?>(null) }
+ var apiBase by remember { mutableStateOf("") }
+ var apiToken by remember { mutableStateOf("") }
+ var activeJobId by remember { mutableStateOf<String?>(null) }
+ var jobStatus by remember { mutableStateOf<String?>(null) }
+ var busy by remember { mutableStateOf(false) }
+ val scope = rememberCoroutineScope()
  val style = motion3DStyles.first { it.id == selected }
  Column(modifier,verticalArrangement=Arrangement.spacedBy(14.dp)) {
   Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF202A40)),shape=RoundedCornerShape(20.dp)) {
@@ -88,15 +100,7 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
     Text("Formato",color=Color.White,fontWeight=FontWeight.SemiBold)
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("9:16","16:9","1:1").forEach { ratio -> FilterChip(selected=aspect==ratio,onClick={aspect=ratio},label={Text(ratio)}) } }
     Button(onClick={
-     val job=JSONObject().apply {
-      put("schema","lizh4ck.motion3d.job.v1"); put("engine","threejs-playwright-ffmpeg")
-      put("template_id",style.id); put("template_name",style.title); put("prompt",prompt.trim())
-      put("duration_seconds",duration); put("aspect_ratio",aspect); put("fps",30)
-      put("resolution",if(aspect=="9:16") "1080x1920" else if(aspect=="1:1") "1080x1080" else "1920x1080")
-      put("render_mode","draft_then_final"); put("scene_code_policy","generated_code_must_run_in_isolated_worker")
-      put("audio",JSONObject().put("voiceover","optional").put("music","optional"))
-      put("created_at",SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX",Locale.US).format(Date()))
-     }
+     val job=buildMotion3DManifest(style,prompt,duration,aspect)
      try {
       val folder=File(activity.cacheDir,"shared").apply{mkdirs()}
       val file=File(folder,"lizh4ck-3d-${System.currentTimeMillis()}.json"); file.writeText(job.toString(2),Charsets.UTF_8)
@@ -104,19 +108,104 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
       activity.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
        type="application/json"; putExtra(Intent.EXTRA_STREAM,uri)
        putExtra(Intent.EXTRA_SUBJECT,"Solicitud de render 3D · ${style.title}")
-       putExtra(Intent.EXTRA_TEXT,"Solicitud creada en Lizh4ck Videos. El MP4 requiere un worker 3D compatible.")
+       putExtra(Intent.EXTRA_TEXT,"Solicitud creada en Lizh4ck Videos. Puede importarse en el backend Motion3D.")
        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-      },"Enviar solicitud de render 3D"))
-      message="Solicitud JSON preparada para ${style.title}. El MP4 se generará cuando exista un worker conectado."
+      },"Compartir solicitud 3D"))
+      message="Solicitud JSON preparada para ${style.title}."
      } catch(error:Exception) { message="No se pudo preparar la solicitud: ${error.localizedMessage ?: "error"}" }
     },enabled=prompt.isNotBlank(),modifier=Modifier.fillMaxWidth()) {
-     Icon(Icons.Default.Share,null); Spacer(Modifier.width(8.dp)); Text("Preparar y compartir proyecto 3D")
+     Icon(Icons.Default.Share,null); Spacer(Modifier.width(8.dp)); Text("Compartir solicitud JSON")
     }
     message?.let { Text(it,color=Color(0xFF83F0BD),fontSize=12.sp) }
    }
   }
+  Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF1A2030)),shape=RoundedCornerShape(18.dp)) {
+   Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    Text("3. Conectar con tu servidor Lizh4ck",color=Color.White,fontWeight=FontWeight.Bold,fontSize=16.sp)
+    Text("Introduce la URL HTTPS de tu API y su token de acceso. El token solo permanece en memoria mientras esta pantalla está abierta; no está incluido en el APK.",color=Color(0xFF9AA5B8),fontSize=12.sp)
+    OutlinedTextField(value=apiBase,onValueChange={apiBase=it.trim()},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("URL HTTPS del backend")},placeholder={Text("https://api.tudominio.com")})
+    OutlinedTextField(value=apiToken,onValueChange={apiToken=it},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Token Motion3D")},visualTransformation=PasswordVisualTransformation())
+    Button(onClick={
+     scope.launch {
+      busy=true
+      try {
+       val result=withContext(Dispatchers.IO) {
+        postMotion3DJob(apiBase,apiToken,buildMotion3DManifest(style,prompt,duration,aspect))
+       }
+       activeJobId=result.getString("jobId")
+       jobStatus=result.optString("status","queued")
+       message="Trabajo aceptado por la API. El render todavía depende de que el worker esté conectado."
+      } catch(error:Exception) {
+       message="No se pudo enviar el trabajo: ${error.message ?: "error de conexión"}"
+      } finally { busy=false }
+     }
+    },enabled=!busy && prompt.isNotBlank() && apiBase.startsWith("https://") && apiToken.isNotBlank(),modifier=Modifier.fillMaxWidth()) {
+     if(busy) CircularProgressIndicator(Modifier.size(18.dp),strokeWidth=2.dp) else Icon(Icons.Default.CloudUpload,null)
+     Spacer(Modifier.width(8.dp)); Text(if(busy) "Enviando..." else "Enviar trabajo a la cola 3D")
+    }
+    activeJobId?.let { id ->
+     Text("Trabajo: $id",color=Color(0xFF9FE8FF),fontSize=11.sp)
+     Text("Estado: ${jobStatus ?: "desconocido"}",color=Color.White,fontWeight=FontWeight.SemiBold)
+     OutlinedButton(onClick={
+      scope.launch {
+       busy=true
+       try {
+        val result=withContext(Dispatchers.IO){getMotion3DJobStatus(apiBase,apiToken,id)}
+        jobStatus=result.optString("status","unknown")
+        val video=result.optString("videoUrl","")
+        message=if(video.isNotBlank() && video!="null") "Video listo: $video" else "Estado actualizado: $jobStatus"
+       } catch(error:Exception) { message="No se pudo consultar el trabajo: ${error.message ?: "error"}" }
+       finally { busy=false }
+      }
+     },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
+      Icon(Icons.Default.Refresh,null); Spacer(Modifier.width(8.dp)); Text("Actualizar estado")
+     }
+    }
+   }
+  }
   Text("Qué se adaptó del ZIP",color=Color.White,fontWeight=FontWeight.Bold,fontSize=16.sp)
   Text("Se incorporan sus 10 conceptos de escena, dirección artística, selección de duración y formatos. Three.js, Playwright, Python y FFmpeg no se ejecutan dentro del APK; se necesita un worker aislado para convertir cada solicitud en MP4.",color=Color(0xFF9AA5B8),fontSize=12.sp)
-  Text("Conexión pendiente: API segura → cola de trabajos → worker 3D → MP4 → biblioteca Videos.",color=Color(0xFF9FE8FF),fontSize=12.sp,fontWeight=FontWeight.Medium)
+  Text("La API ya admite manifiestos y consulta de estado. Falta desplegar el worker que ejecuta el motor Three.js/Playwright/FFmpeg y devuelve el MP4.",color=Color(0xFF9FE8FF),fontSize=12.sp,fontWeight=FontWeight.Medium)
  }
+}
+
+private fun buildMotion3DManifest(style:Motion3DStyle,prompt:String,duration:Int,aspect:String)=JSONObject().apply {
+ put("schema","lizh4ck.motion3d.job.v1"); put("engine","threejs-playwright-ffmpeg")
+ put("template_id",style.id); put("template_name",style.title); put("prompt",prompt.trim())
+ put("duration_seconds",duration); put("aspect_ratio",aspect); put("fps",30)
+ put("resolution",if(aspect=="9:16") "1080x1920" else if(aspect=="1:1") "1080x1080" else "1920x1080")
+ put("render_mode","draft_then_final"); put("scene_code_policy","generated_code_must_run_in_isolated_worker")
+ put("audio",JSONObject().put("voiceover","optional").put("music","optional"))
+ put("created_at",SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX",Locale.US).format(Date()))
+}
+
+private fun postMotion3DJob(base:String,token:String,manifest:JSONObject):JSONObject {
+ require(base.startsWith("https://")) { "La API debe usar HTTPS." }
+ val connection=URL(base.trimEnd('/')+"/api/jobs/motion3d").openConnection() as HttpURLConnection
+ return try {
+  connection.requestMethod="POST"; connection.connectTimeout=15000; connection.readTimeout=30000
+  connection.setRequestProperty("Authorization","Bearer $token")
+  connection.setRequestProperty("Content-Type","application/json; charset=utf-8")
+  connection.doOutput=true
+  connection.outputStream.use { it.write(manifest.toString().toByteArray(Charsets.UTF_8)) }
+  val code=connection.responseCode
+  val stream=if(code in 200..299) connection.inputStream else connection.errorStream
+  val body=stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+  if(code !in 200..299) throw IllegalStateException(JSONObject(body.ifBlank { "{}" }).optString("error","HTTP $code"))
+  JSONObject(body)
+ } finally { connection.disconnect() }
+}
+
+private fun getMotion3DJobStatus(base:String,token:String,jobId:String):JSONObject {
+ require(base.startsWith("https://")) { "La API debe usar HTTPS." }
+ val connection=URL(base.trimEnd('/')+"/api/jobs/motion3d/$jobId").openConnection() as HttpURLConnection
+ return try {
+  connection.requestMethod="GET"; connection.connectTimeout=15000; connection.readTimeout=20000
+  connection.setRequestProperty("Authorization","Bearer $token")
+  val code=connection.responseCode
+  val stream=if(code in 200..299) connection.inputStream else connection.errorStream
+  val body=stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+  if(code !in 200..299) throw IllegalStateException(JSONObject(body.ifBlank { "{}" }).optString("error","HTTP $code"))
+  JSONObject(body)
+ } finally { connection.disconnect() }
 }
