@@ -207,6 +207,7 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
       }
      }
     }
+    message?.let { Text(it,color=Color(0xFF83F0BD),fontSize=12.sp) }
    }
   }
 
