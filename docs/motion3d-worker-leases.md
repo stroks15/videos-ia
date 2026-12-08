@@ -1,23 +1,34 @@
 # Motion3D worker lease RPCs
 
-This migration adds a durable lease lifecycle to `generation_jobs` without changing the live Supabase project. It is a repository proposal only and must be reviewed against the actual remote schema before applying.
+This document describes the Supabase lease lifecycle that is now applied to the Lizh4ck Videos project.
 
 ## RPC lifecycle
 
-- `claim_motion3d_job`: atomically claims one named Motion3D job, increments `attempts`, and returns the stored manifest. A claim lasts 60–3600 seconds (default 900). Expired leases can be reclaimed; after three claims, an expired job becomes terminal `failed`.
+- `claim_motion3d_job`: atomically claims one named Motion3D job, increments `attempts`, and returns its stored manifest. A claim lasts 60–3600 seconds. Expired leases can be reclaimed; after three claims, an expired job becomes terminal `failed`.
 - `heartbeat_motion3d_job`: extends the lease only for its current owner while the lease is still valid.
-- `complete_motion3d_job`: marks the job complete, sets progress to 100, stores an HTTPS video URL and clears the lease. A worker that lost its lease cannot complete the job.
-- `fail_motion3d_job`: records a bounded error and marks the job failed only while the caller still owns a valid lease.
+- `complete_motion3d_job`: marks the job complete, sets progress to 100, stores a private Storage object key (`motion3d/<32-hex-hash>/final.mp4`) and clears the lease. It rejects public URLs and stale workers.
+- `fail_motion3d_job`: records a bounded error and marks the job failed only while the caller owns a valid lease.
 
-The functions use `SECURITY DEFINER`, a fixed search path, and execute grants only for Supabase `service_role`. The API/worker must keep the service-role key server-side. Never put it in Android or workflow artifacts.
+The functions use `SECURITY DEFINER`, a fixed search path, and execute grants only for Supabase `service_role`. The service-role key must remain server-side and in GitHub Actions Secrets.
 
-## Required review before deployment
+## Applied database safeguards
 
-1. Compare `supabase/schema.sql` and this migration with the actual Supabase table, constraints, grants and RLS configuration.
-2. Confirm the project has the standard `anon`, `authenticated` and `service_role` roles and `auth.role()` is not needed by this RPC design; access is restricted by execute grants.
-3. Run this migration in a disposable Supabase project first, then test simultaneous claims, lease expiry, stale-worker heartbeat, stale-worker completion, three-attempt exhaustion and HTTPS output validation.
-4. Only then apply to production with a backup and a planned rollback.
+- `FOR UPDATE SKIP LOCKED` prevents two workers from claiming the same active job.
+- Lease owner and expiry are checked on heartbeat, completion and failure.
+- The worker receives only a validated job ID from GitHub Actions and loads the manifest from Supabase.
+- The worker executes fixed template code; it never evaluates prompt-supplied JavaScript.
+- The bucket `lizh4ck-renders` is private. The API generates short-lived signed URLs after checking the job record.
 
-## Not implemented by this migration
+## Operational limitations
 
-It does not dispatch GitHub Actions, upload files to Storage, validate MP4 output, or connect the Android client. The current Motion3D API still uses BullMQ until those parts are implemented and verified. Do not treat the presence of these RPCs in source control as a deployed queue.
+The render workflow and worker code are in the feature branch. GitHub's `workflow_dispatch` API requires the workflow file to exist on the repository default branch before the backend can dispatch it. Keep `MOTION3D_GITHUB_DISPATCH_ENABLED=false` until the PR is reviewed/merged and the backend and GitHub Actions secrets are configured.
+
+The first worker is procedural: ten allowlisted visual templates, Three.js animation, Playwright frame capture, FFmpeg MP4 encoding, eSpeak NG narration of the supplied prompt, original marimba music and CC0 effects from the supplied Stickman kit. It does not yet create multi-shot AI storyboards or detailed custom 3D models.
+
+## Verification still required
+
+1. Configure GitHub Actions secrets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
+2. Configure the backend GitHub dispatch token with Actions: write, plus server-side Supabase and API credentials.
+3. After the workflow is available on the default branch, submit a non-customer test manifest.
+4. Verify the worker claims exactly one job, uploads a playable MP4, completes the lease, and that the API returns a 15-minute signed URL.
+5. Test duplicate submissions, expired leases, stale-worker completion and retry behavior before enabling general users.
