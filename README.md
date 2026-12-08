@@ -83,9 +83,9 @@ Configura `MOTION3D_API_TOKEN` como secreto del backend y escribe la URL HTTPS y
 
 **Estado honesto:** el intake y la consulta de trabajos están implementados; el consumidor de Redis y el worker que ejecuta el motor del ZIP todavía no están desplegados. Hasta conectar ese worker, las solicitudes quedan en cola y no producen un MP4. Consulta `backend/README.md` para los requisitos y límites.
 
-## Render local en Android · Lizh4ck Videos 0.4.0
+## Render local en Android · Lizh4ck Videos 0.5.0
 
-La pantalla **3D Studio** incorpora también **Generar en mi teléfono**. Este modo no necesita URL de backend, Redis, Internet ni token:
+La pantalla **3D Studio** incorpora **Generar en mi teléfono** y envía el perfil de audio Stickman en los manifiestos remotos. Este modo no necesita URL de backend, Redis, Internet ni token:
 - Dibuja fotogramas 2D con Android Canvas y genera un MP4 H.264 mediante MediaCodec/MediaMuxer en el propio dispositivo.
 - Guarda el resultado directamente en el almacenamiento privado `files/videos`, visible en la biblioteca **Videos**.
 - Resolución inicial 480 × 854, 15 FPS y duración seleccionable de 8, 12 o 16 segundos.
