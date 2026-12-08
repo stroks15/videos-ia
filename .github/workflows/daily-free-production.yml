@@ -1,5 +1,11 @@
 name: FrutiToons Free Daily Production
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'producer/**'
+      - 'tests/**'
+      - '.github/workflows/daily-free-production.yml'
   push:
     branches: [main]
     paths:
@@ -50,6 +56,7 @@ jobs:
           python -c 'import sys; d=float(sys.argv[1]); assert 58 <= d <= 92, f"Unexpected duration: {d}"' "$duration"
           ffprobe -v error -select_streams s:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 "$video" | grep -qx 'mov_text'
       - name: Persist 14-day topic history
+        if: github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
