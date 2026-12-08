@@ -1,73 +1,75 @@
 # Lizh4ck backend
 
-## Supabase remoto creado
+## Supabase remoto
 
-Proyecto independiente para Lizh4ck Videos / FrutiToons Auto:
+Proyecto independiente de Lizh4ck Videos / FrutiToons Auto:
 
 - Project ref: `dpaktzjyztailwbbiste`
 - Región: `us-east-1`
 - API URL: `https://dpaktzjyztailwbbiste.supabase.co`
-- Estado verificado: `ACTIVE_HEALTHY`
+- Estado comprobado: `ACTIVE_HEALTHY`
 
-Se inicializó el esquema remoto:
-- `public.generation_jobs`: registro de trabajos, progreso, coste, salida y leases.
-- `public.studio_settings`: límites de presupuesto iniciales de USD 5/día y USD 50/mes.
-- RLS habilitado en ambas tablas; acceso de tablas revocado a `anon` y `authenticated`, con permisos para `service_role`.
-- Funciones RPC de claim, heartbeat, complete y fail para leases Motion3D, ejecutables solo por `service_role`. Las tres migraciones están aplicadas en el proyecto remoto y las cuatro RPC se probaron dentro de una transacción con rollback (sin dejar trabajos de prueba).
-- Bucket privado `lizh4ck-renders`, límite de 500 MiB por objeto y tipos permitidos MP4, PNG, audio, VTT y JSON.
+Esquema y seguridad aplicados:
+- `public.generation_jobs`: trabajos, estado, progreso, costes y leases.
+- `public.studio_settings`: límites iniciales de USD 5/día y USD 50/mes.
+- RLS habilitado; tablas inaccesibles a `anon` y `authenticated`, permisos de servicio solo para `service_role`.
+- RPC de claim, heartbeat, complete y fail restringidas a `service_role`. Se probó el ciclo RPC dentro de una transacción con rollback.
+- Bucket privado `lizh4ck-renders`, límite de 500 MiB por objeto.
+- La RPC complete ahora guarda una clave de objeto privada (`motion3d/<hash>/final.mp4`), no una URL pública permanente. La API crea URLs firmadas de 15 minutos cuando consulta un trabajo completado.
 
-La creación del proyecto tuvo coste cotizado de USD 0. No se guardaron claves secretas en GitHub ni en el APK. Configura `SUPABASE_SERVICE_ROLE_KEY` solo como secreto del backend.
+La clave `SUPABASE_SERVICE_ROLE_KEY` no se almacena en Git ni en Android. Debe configurarse como secreto tanto en el backend como en GitHub Actions.
 
-## Motion3D API — estado actual
+## Motion3D — flujo implementado en esta rama
 
-- `POST /api/jobs/motion3d`: valida el manifiesto y actualmente encola en Redis/BullMQ.
-- `GET /api/jobs/motion3d/:jobId`: consulta estado persistido y cola BullMQ.
-- El identificador `m3d-…` es determinista para que reintentar el mismo contenido no cree otro trabajo.
-- El manifiesto limita plantillas, duración, proporción, resolución y opciones de audio.
+1. `POST /api/jobs/motion3d` valida el manifiesto con Zod y calcula un ID determinista.
+2. La API consulta si el trabajo ya existe; si no, lo persiste en Supabase antes de despachar.
+3. El módulo de despacho solo permite un job ID validado y toma repo, workflow y ref de variables del servidor.
+4. `.github/workflows/motion3d-render.yml` reclama el trabajo con un lease de Supabase, renderiza con Three.js + Playwright, compone MP4 con FFmpeg y sube el objeto al bucket privado.
+5. El worker completa el trabajo con su lease vigente. Si pierde el lease, no puede marcarlo como completado.
+6. `GET /api/jobs/motion3d/:jobId` devuelve progreso y, al terminar, una URL firmada de 15 minutos.
 
-**Importante:** el backend todavía requiere `REDIS_URL`; las RPC de Supabase ya existen, pero el servidor aún no está migrado para usarlas como cola principal. El despachador de GitHub Actions está preparado como módulo aislado, pero aún no está conectado a la ruta pública. No activar `MOTION3D_GITHUB_DISPATCH_ENABLED` hasta que exista el workflow de render y el worker real.
+El renderizador actual es procedural y seguro por plantilla: usa una de las diez plantillas allowlisted y no evalúa JavaScript generado por el prompt. Produce animación 3D de objetos/escenas, texto del prompt, voz eSpeak NG en español, música original de marimba y efectos CC0 adaptados de `kit-estudio-stickman.zip`. El MP4 se genera a la resolución solicitada y 30 FPS.
 
-## Configuración del backend
+**Límites de esta primera versión del worker:** no genera un storyboard cinematográfico complejo a partir de lenguaje natural, no tiene modelos 3D de catálogo ni lip-sync, y la narración lee el prompt recibido (no un guion elaborado por IA). El worker no se ha ejecutado todavía contra un trabajo real desde la APK.
 
-Variables:
-- `SUPABASE_URL`: URL del proyecto anterior.
-- `SUPABASE_SERVICE_ROLE_KEY`: secreto de servidor, nunca en cliente Android.
-- `REDIS_URL`: Redis para los flujos BullMQ que siguen activos.
-- `CRON_SECRET` y `MOTION3D_API_TOKEN`: tokens separados y aleatorios.
-- Variables `MOTION3D_GITHUB_*`: solo cuando el workflow de render esté implementado y revisado.
+## Configuración requerida antes de activar el endpoint
 
-El archivo `.env.example` contiene la URL pública del proyecto, pero no incluye claves privadas.
+### Backend
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `REDIS_URL` (sigue siendo necesario para los trabajos de episodios existentes)
+- `CRON_SECRET`
+- `MOTION3D_API_TOKEN`
+- `MOTION3D_GITHUB_DISPATCH_ENABLED=true`
+- `MOTION3D_GITHUB_TOKEN`: token fine-grained con permiso **Actions: write** para este repo.
+- `MOTION3D_GITHUB_REPOSITORY=stroks15/videos-ia`
+- `MOTION3D_GITHUB_WORKFLOW=motion3d-render.yml`
+- `MOTION3D_GITHUB_REF=main` (o rama confiable donde exista el workflow)
 
-## Arquitectura objetivo
+### GitHub Actions secrets
+Configurar en Settings → Secrets and variables → Actions:
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
 
-El teléfono de 4 GB será solo cliente. La ruta objetivo es:
-1. Android envía un manifiesto JSON validado.
-2. Backend registra el trabajo en Supabase con idempotencia.
-3. GitHub Actions hosted runner reclama un lease y procesa el trabajo.
-4. El worker genera MP4, miniatura, subtítulos y audio.
-5. Los artefactos se suben al bucket privado.
-6. Android consulta el progreso y descarga el resultado mediante URL firmada.
+No usar el token de dispatch dentro del APK. El token de Supabase service role tampoco debe aparecer en logs, artifacts, variables públicas o código cliente.
 
-Documentos:
-- `docs/hybrid-render-architecture.md`
-- `docs/worker-deployment-phone-4gb.md`
-- `docs/motion3d-github-actions-smoke.md`
+### Orden de activación
+El endpoint devuelve `503 motion3d_worker_not_configured` mientras el dispatch no esté habilitado. Mantener `MOTION3D_GITHUB_DISPATCH_ENABLED=false` hasta que el workflow exista en la rama por defecto de GitHub y los secretos estén configurados. La API de GitHub requiere que el workflow_dispatch esté disponible en el repo predeterminado. El PR se mantiene en draft y no se fusiona automáticamente.
 
-## Lo que aún falta para producción
+## Episodios existentes
 
-- Migrar el endpoint Motion3D de BullMQ a la cola durable Supabase + despacho GitHub.
-- Crear workflow de render real (el workflow actual es solo smoke y no genera video).
-- Implementar worker aislado Three.js + Playwright + FFmpeg con plantillas declarativas allowlisted.
-- Generar voz, música, efectos y subtítulos de verdad; la metadata de audio validada no equivale a una mezcla terminada.
-- Subir artefactos al bucket privado y emitir URLs firmadas.
-- Conectar progreso, historial y descarga desde Android.
-- Probar end-to-end desde APK hasta MP4 descargable.
+Los flujos de episodios siguen usando BullMQ/Redis; esta migración solo mueve Motion3D a la cola durable de Supabase. No quitar Redis ni BullMQ hasta migrar y probar por separado los episodios.
 
-No se debe ejecutar JavaScript arbitrario generado por IA. El worker debe aceptar storyboard JSON declarativo y plantillas aprobadas.
+## Arquitectura Android
+
+El teléfono es cliente y biblioteca local; no se le asigna el render pesado. El worker usa GitHub Actions hosted runners. La integración de consulta/descarga en Android y la conexión a un backend HTTP desplegado siguen pendientes.
 
 ## Tests
 
 ```bash
+cd backend
 npm install
 npm test
 ```
+
+El workflow `.github/workflows/motion3d-worker-validation.yml` valida sintaxis JS, compilación Python y generación de audio offline. Esto no sustituye una prueba end-to-end real del worker.
