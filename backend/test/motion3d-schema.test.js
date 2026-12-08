@@ -36,3 +36,23 @@ test("rejects executable-code fields and oversized prompts", () => {
   assert.equal(motion3dJobSchema.safeParse({...validJob,scene_code:"alert(1)"}).success, false);
   assert.equal(motion3dJobSchema.safeParse({...validJob,prompt:"x".repeat(1201)}).success, false);
 });
+
+test("keeps the ten supported visual templates explicit and unique", async () => {
+  const { MOTION3D_STYLES } = await import("../src/motion3d-schema.js");
+  assert.equal(MOTION3D_STYLES.length, 10);
+  assert.equal(new Set(MOTION3D_STYLES).size, 10);
+});
+
+test("rejects unknown manifest and audio properties", () => {
+  assert.equal(motion3dJobSchema.safeParse({...validJob, arbitrary_command:"rm -rf /"}).success, false);
+  assert.equal(motion3dJobSchema.safeParse({...validJob,audio:{...validJob.audio,arbitrary_command:"curl"}}).success, false);
+});
+
+test("rejects unsupported frame rates and durations", () => {
+  assert.equal(motion3dJobSchema.safeParse({...validJob,fps:60}).success, false);
+  assert.equal(motion3dJobSchema.safeParse({...validJob,duration_seconds:45}).success, false);
+});
+
+test("rejects malformed timestamps", () => {
+  assert.equal(motion3dJobSchema.safeParse({...validJob,created_at:"yesterday"}).success, false);
+});
