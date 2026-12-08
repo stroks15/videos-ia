@@ -112,7 +112,7 @@ async function main() {
   await mkdir(workDir, {recursive:true});
   const server = createStaticServer((req,res) => {
     if (req.url !== "/three.module.js") { res.writeHead(404).end(); return; }
-    res.writeHead(200, {"content-type":"text/javascript","cache-control":"no-store"});
+    res.writeHead(200, {"content-type":"text/javascript","cache-control":"no-store","access-control-allow-origin":"*"});
     createReadStream(path.resolve("node_modules/three/build/three.module.js")).pipe(res);
   });
   await new Promise(resolve => server.listen(0,"127.0.0.1",resolve));
@@ -121,7 +121,7 @@ async function main() {
     browser = await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
     const page = await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
     await page.setContent(makePageHtml(job,port),{waitUntil:"load"});
-    await page.waitForFunction(()=>window.__ready===true,{timeout:30000});
+    await page.waitForFunction(()=>window.__ready===true,null,{timeout:30000});
     const total = duration*30;
     for(let frame=0;frame<total;frame++){
       if(leaseLost) throw new Error("Worker lease was lost.");
