@@ -23,6 +23,19 @@ Documentos:
 - `docs/hybrid-render-architecture.md`
 - `docs/worker-deployment-phone-4gb.md`
 
+## Despachador GitHub Actions — preparado, aún no conectado a la ruta pública
+
+Se añadió `src/motion3d-github-dispatch.js` con validación estricta de ID, perfil, repositorio, workflow y ref. Usa la API oficial de GitHub y acepta únicamente respuestas HTTP 204. No devuelve cuerpos de error remotos para evitar filtrar diagnósticos sensibles.
+
+Configuración prevista exclusivamente en el servidor:
+- `MOTION3D_GITHUB_DISPATCH_ENABLED=true`
+- `MOTION3D_GITHUB_TOKEN`: token de GitHub App o fine-grained token con permiso Actions: write limitado al repositorio.
+- `MOTION3D_GITHUB_REPOSITORY=owner/repository`
+- `MOTION3D_GITHUB_WORKFLOW=motion3d-render.yml`
+- `MOTION3D_GITHUB_REF`: rama de worker permitida.
+
+El despachador está aislado y probado con mocks, pero **todavía no está conectado a la API ni debe activarse**: el workflow de render aún no existe en la rama por defecto y el worker no está construido. No uses un token personal amplio ni guardes el token en Android.
+
 ## Migración pendiente — no activar aún
 
 La API actual todavía usa Redis/BullMQ para Motion3D. GitHub Actions no puede actuar como consumidor permanente de esa cola. Antes de cambiar el flujo:
