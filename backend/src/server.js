@@ -74,7 +74,7 @@ if (missing.length) {
           if (retryError) return res.status(500).json({error:"job_retry_persistence_failed"});
           if (retryJob) {
             try {
-              await dispatchMotion3D({jobId,profile:"render"});
+              await dispatchMotion3D({jobId});
               return res.status(202).json({jobId,status:"queued",progress:Number(existing.progress ?? 0),engine:"motion3d",retry:true});
             } catch {
               await supabase.from("generation_jobs").update({
@@ -106,7 +106,7 @@ if (missing.length) {
       }
 
       try {
-        await dispatchMotion3D({jobId,profile:"render"});
+        await dispatchMotion3D({jobId});
       } catch {
         await supabase.from("generation_jobs").update({
           status:"failed",last_error:"No se pudo iniciar el worker de GitHub Actions.",updated_at:new Date().toISOString()
