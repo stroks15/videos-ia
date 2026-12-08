@@ -123,7 +123,7 @@ fun StudioApp(activity: MainActivity) {
                         item {
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Metric("Videos locales", localVideos.size.toString(), "guardados en este teléfono", Modifier.weight(1f))
-                                Metric("Costo de generación", "$0.00", "motor offline", Modifier.weight(1f))
+                                Metric("Motor de render", "3D", "procesamiento remoto", Modifier.weight(1f))
                             }
                         }
                         item { Block("Producción automática de videos") {
