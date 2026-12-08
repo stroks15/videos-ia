@@ -1,0 +1,32 @@
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'producer'))
+import frutitoons
+
+class ProducerTests(unittest.TestCase):
+    def test_topic_rotation_avoids_recent_fourteen_days(self):
+        now = datetime(2026, 12, 8, tzinfo=timezone.utc)
+        history = [{'topic': s['topic'], 'date': (now - timedelta(days=2)).isoformat()} for s in frutitoons.STORIES[:-1]]
+        self.assertEqual(frutitoons.choose_story(history, now=now)['topic'], frutitoons.STORIES[-1]['topic'])
+
+    def test_old_topics_can_be_reused(self):
+        now = datetime(2026, 12, 8, tzinfo=timezone.utc)
+        history = [{'topic': s['topic'], 'date': (now - timedelta(days=20)).isoformat()} for s in frutitoons.STORIES]
+        self.assertIn(frutitoons.choose_story(history, now=now)['topic'], {s['topic'] for s in frutitoons.STORIES})
+
+    def test_history_is_written_and_pruned(self):
+        now = datetime(2026, 12, 8, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'history.json'
+            path.write_text('[{"topic":"viejo","date":"2026-10-01T00:00:00+00:00"}]')
+            frutitoons.save_history(frutitoons.STORIES[0], path=path, now=now)
+            rows = frutitoons.load_history(path)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]['topic'], frutitoons.STORIES[0]['topic'])
+
+if __name__ == '__main__':
+    unittest.main()
