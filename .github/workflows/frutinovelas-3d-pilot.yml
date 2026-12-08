@@ -1,11 +1,6 @@
 name: FrutiToons 3D Visual Pilot
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'producer/3d/**'
-      - '.github/workflows/frutinovelas-3d-pilot.yml'
   workflow_dispatch:
     inputs:
       duration:
