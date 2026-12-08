@@ -26,6 +26,12 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import java.net.HttpURLConnection
+import java.net.URL
 
 private val Bg = Color(0xFF10131D)
 private val Surface = Color(0xFF1A2030)
@@ -139,6 +145,7 @@ fun StudioApp(activity: MainActivity) {
                         item { Motion3DStudio(activity, Modifier.fillMaxWidth()) }
                     }
                     2 -> {
+                        item { FrutinovelaCloudLibrary(activity, Modifier.fillMaxWidth()) }
                         item { Block("Biblioteca local") {
                             Text("Tus videos generados se guardan automáticamente en el almacenamiento privado de FrutiToons Auto y permanecen disponibles en este teléfono.", color = Muted)
                             Text("Espacio utilizado: ${formatBytes(localVideos.sumOf { it.length() })} · ${localVideos.size} videos", color = Mint, fontSize = 12.sp)
@@ -245,3 +252,108 @@ private fun sha256(file: File): String {
     }
     return digest.digest().joinToString("") { "%02x".format(it) }
 }
+
+
+private data class CloudEpisode(val name: String, val topic: String, val videoUrl: String, val size: Long)
+
+@Composable
+private fun FrutinovelaCloudLibrary(activity: MainActivity, modifier: Modifier = Modifier) {
+    val prefs = remember { activity.getSharedPreferences("frutinovelas_cloud", android.content.Context.MODE_PRIVATE) }
+    var apiBase by remember { mutableStateOf(prefs.getString("api_base", "https://dpaktzjyztailwbbiste.supabase.co/functions/v1/motion3d-api") ?: "") }
+    var token by remember { mutableStateOf(prefs.getString("api_token", "") ?: "") }
+    var episodes by remember { mutableStateOf<List<CloudEpisode>>(emptyList()) }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("Conecta el acceso seguro para consultar los capítulos publicados.") }
+    val scope = rememberCoroutineScope()
+
+    fun requestEpisodes(): List<CloudEpisode> {
+        val url = URL(apiBase.trimEnd('/') + "/api/episodes")
+        val connection = (url.openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 20000
+            readTimeout = 30000
+            setRequestProperty("Authorization", "Bearer $token")
+            setRequestProperty("Accept", "application/json")
+        }
+        try {
+            val code = connection.responseCode
+            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+            val body = stream.bufferedReader().use { it.readText() }
+            check(code in 200..299) { "API $code: $body" }
+            val array = org.json.JSONObject(body).optJSONArray("episodes") ?: JSONArray()
+            return (0 until array.length()).mapNotNull { index ->
+                val item = array.optJSONObject(index) ?: return@mapNotNull null
+                CloudEpisode(item.optString("name"), item.optString("topic"), item.optString("videoUrl"), item.optLong("size"))
+                    .takeIf { it.name.isNotBlank() && it.videoUrl.startsWith("https://") }
+            }
+        } finally { connection.disconnect() }
+    }
+
+    fun downloadEpisode(episode: CloudEpisode): File {
+        val folder = File(activity.filesDir, "videos").apply { mkdirs() }
+        val safe = episode.name.replace(Regex("[^A-Za-z0-9._-]"), "_")
+        val destination = File(folder, safe)
+        if (destination.exists() && destination.length() > 0) return destination
+        val temporary = File(folder, ".$safe.part")
+        val connection = (URL(episode.videoUrl).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 20000
+            readTimeout = 120000
+        }
+        try {
+            check(connection.responseCode in 200..299) { "Descarga HTTP ${connection.responseCode}" }
+            connection.inputStream.use { input -> temporary.outputStream().use { output -> input.copyTo(output) } }
+            check(isMp4Container(temporary)) { "El episodio descargado no es un MP4 válido." }
+            if (destination.exists()) destination.delete()
+            check(temporary.renameTo(destination)) { "No se pudo guardar el episodio." }
+            return destination
+        } finally {
+            connection.disconnect()
+            if (temporary.exists()) temporary.delete()
+        }
+    }
+
+    Block("Frutinovelas automáticas · nube") {
+        Text("Los capítulos que produce el motor diario se publican en tu biblioteca privada. Pulsa sincronizar para recibirlos; no necesitas abrir GitHub.", color = Muted, fontSize = 12.sp)
+        OutlinedTextField(apiBase, { apiBase = it.trim() }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("API de FrutiToons") })
+        OutlinedTextField(token, { token = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Token de acceso") }, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+        Button(onClick = {
+            prefs.edit().putString("api_base", apiBase).putString("api_token", token).apply()
+            scope.launch {
+                busy = true
+                message = "Consultando capítulos..."
+                try {
+                    val found = withContext(Dispatchers.IO) { requestEpisodes() }
+                    episodes = found
+                    message = "Se encontraron ${found.size} frutinovelas en la nube."
+                } catch (error: Exception) {
+                    message = "No se pudo sincronizar: ${error.localizedMessage ?: "error"}"
+                } finally { busy = false }
+            }
+        }, enabled = !busy && apiBase.startsWith("https://") && token.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+            if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Icon(Icons.Default.CloudSync, null)
+            Spacer(Modifier.width(8.dp)); Text("Sincronizar frutinovelas")
+        }
+        Text(message, color = Mint, fontSize = 12.sp)
+        episodes.forEach { episode ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(episode.topic, color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text(episode.name, color = Muted, fontSize = 10.sp)
+                }
+                OutlinedButton(onClick = {
+                    scope.launch {
+                        busy = true
+                        message = "Descargando ${episode.topic}..."
+                        try {
+                            val saved = withContext(Dispatchers.IO) { downloadEpisode(episode) }
+                            message = "Guardado: ${saved.name}"
+                        } catch (error: Exception) {
+                            message = "Error al descargar: ${error.localizedMessage ?: "error"}"
+                        } finally { busy = false }
+                    }
+                }, enabled = !busy) { Icon(Icons.Default.Download, null); Text("Guardar") }
+            }
+        }
+    }
+}
+
