@@ -35,6 +35,8 @@ class ProducerTests(unittest.TestCase):
         self.assertIn("00:00:30,000 --> 00:01:00,000", subtitles)
         self.assertIn("Hola, Fresa.", subtitles)
         self.assertIn("¡No puede ser!", subtitles)
+        self.assertIn("\\n00:00:00,000 --> 00:00:30,000\\n", subtitles)
+        self.assertTrue(subtitles.endswith("\\n"))
 
 if __name__ == '__main__':
     unittest.main()
