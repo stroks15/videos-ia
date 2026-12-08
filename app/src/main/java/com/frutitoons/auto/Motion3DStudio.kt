@@ -58,7 +58,7 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
  var duration by remember { mutableIntStateOf(12) }
  var aspect by remember { mutableStateOf("9:16") }
  var message by remember { mutableStateOf<String?>(null) }
- var apiBase by remember { mutableStateOf("") }
+ var apiBase by remember { mutableStateOf("https://dpaktzjyztailwbbiste.supabase.co/functions/v1/motion3d-api") }
  var apiToken by remember { mutableStateOf("") }
  var activeJobId by remember { mutableStateOf<String?>(null) }
  var remoteVideoUrl by remember { mutableStateOf<String?>(null) }
@@ -134,7 +134,7 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
    Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
     Text("3. Conectar con tu servidor Lizh4ck",color=Color.White,fontWeight=FontWeight.Bold,fontSize=16.sp)
     Text("Introduce la URL HTTPS de tu API y su token de acceso. El token solo permanece en memoria mientras esta pantalla está abierta; no está incluido en el APK.",color=Color(0xFF9AA5B8),fontSize=12.sp)
-    OutlinedTextField(value=apiBase,onValueChange={apiBase=it.trim()},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("URL HTTPS del backend")},placeholder={Text("https://api.tudominio.com")})
+    OutlinedTextField(value=apiBase,onValueChange={apiBase=it.trim()},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("URL HTTPS del backend")},placeholder={Text("https://dpaktzjyztailwbbiste.supabase.co/functions/v1/motion3d-api")})
     OutlinedTextField(value=apiToken,onValueChange={apiToken=it},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Token Motion3D")},visualTransformation=PasswordVisualTransformation())
     Button(onClick={
      scope.launch {
