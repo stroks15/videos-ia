@@ -5,7 +5,8 @@ alter table public.generation_jobs
   add column if not exists lease_owner text,
   add column if not exists lease_expires_at timestamptz,
   add column if not exists last_heartbeat_at timestamptz,
-  add column if not exists started_at timestamptz;
+  add column if not exists started_at timestamptz,
+  add column if not exists updated_at timestamptz not null default now();
 
 create index if not exists generation_jobs_motion3d_claimable
   on public.generation_jobs(status, lease_expires_at, created_at)
