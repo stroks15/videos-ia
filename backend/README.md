@@ -1,18 +1,43 @@
 # Lizh4ck backend
 
-## Motion3D API
+## Motion3D API — implementación actual
 
-The Android studio can submit a versioned JSON manifest to:
-- `POST /api/jobs/motion3d` — validates the exact schema and approved template IDs, then enqueues a job in the Redis `motion3d` queue.
-- `GET /api/jobs/motion3d/:jobId` — returns the queue state and persisted progress/output fields.
+El estudio Android envía un manifiesto versionado:
+- `POST /api/jobs/motion3d`: valida el esquema y las plantillas aprobadas y, en la implementación actual, encola en Redis/BullMQ (`motion3d`).
+- `GET /api/jobs/motion3d/:jobId`: consulta estado y campos persistidos.
 
-Configure `MOTION3D_API_TOKEN` on the server with a long random value. Enter the HTTPS API URL and this token in the Android 3D Studio screen. The app keeps the token only in screen memory and never embeds it in the APK. Do not reuse `CRON_SECRET` as the mobile token.
+Configura `MOTION3D_API_TOKEN` en el servidor con un valor aleatorio largo. Introduce la URL HTTPS y el token en la pantalla Android 3D Studio. La app conserva el token solo en memoria de pantalla y nunca lo incrusta en el APK. No reutilices `CRON_SECRET` como token móvil.
 
-Apply `supabase/migrations/20261208_motion3d_jobs.sql` before enabling the endpoints. The server uses its service-role credential only on the server. Motion3D manifests now carry the selected audio profile: eSpeak NG voice, the original Stickman marimba bed, CC0 sound effects, and a -16 LUFS target. These fields are validated as metadata; a remote renderer still needs to implement the actual audio stage.
+Aplica `supabase/migrations/20261208_motion3d_jobs.sql` antes de habilitar los endpoints. La service-role de Supabase solo debe existir en servidor. Los manifiestos incluyen perfil de audio (eSpeak NG, marimba original Stickman, efectos CC0 y objetivo -16 LUFS), pero esos campos son metadata validada: todavía no demuestran que el render remoto mezcle audio.
 
-## Important current limitation
+## Arquitectura híbrida objetivo
 
-The API intake and queue contract are implemented, but this repository does **not yet contain a Motion3D queue consumer/renderer deployment**. Jobs can be accepted and remain queued until a worker is installed and connected. Do not describe a queued job as a finished video. The renderer must run the ZIP's Python/Playwright/Three.js/FFmpeg engine in an isolated worker, using an allowlisted template mapping and strict resource limits. Never execute JavaScript generated from user prompts in the API process.
+El teléfono de 4 GB es únicamente cliente. La arquitectura gratuita propuesta usa:
+- Supabase PostgreSQL como registro duradero de trabajos.
+- GitHub Actions hosted runners como worker efímero bajo demanda, una ejecución por trabajo.
+- Supabase Storage para MP4 y derivados.
+- Render.com Free solo como posible API ligera de pruebas; no como worker de video.
+- Renderworks.jp es un conector de gestión de proyectos/agenda, no hosting.
+
+Documentos:
+- `docs/hybrid-render-architecture.md`
+- `docs/worker-deployment-phone-4gb.md`
+
+## Migración pendiente — no activar aún
+
+La API actual todavía usa Redis/BullMQ para Motion3D. GitHub Actions no puede actuar como consumidor permanente de esa cola. Antes de cambiar el flujo:
+1. Inspeccionar esquema, políticas y migraciones reales de Supabase.
+2. Añadir reserva idempotente/atómica de trabajos en Supabase y recuperación de leases.
+3. Implementar el despacho seguro de un workflow de GitHub Actions desde el backend.
+4. Crear el workflow de render de humo y validar la subida a Storage.
+5. Conectar la descarga Android.
+6. Retirar BullMQ solo del flujo Motion3D después de pruebas; no tocar otros flujos que dependan de Redis.
+
+No se ha aplicado ninguna migración nueva ni se ha cambiado el proyecto Supabase remoto. No se ha desplegado infraestructura.
+
+## Limitación actual
+
+Este repositorio todavía no contiene un consumer/renderer remoto Motion3D completo. Un trabajo aceptado o encolado no equivale a un video terminado. El renderer deberá usar plantillas allowlisted y storyboard JSON declarativo; nunca ejecutar JavaScript arbitrario generado a partir de prompts.
 
 ## Tests
 
