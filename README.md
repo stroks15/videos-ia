@@ -112,3 +112,7 @@ El archivo del ZIP dura 43.28 segundos y corresponde a la narración de demostra
 ### Alcance de la adaptación visual
 
 El ZIP es un proyecto Remotion + Three.js con una composición de ejemplo de 44 segundos y un conjunto de escenas/personajes específico. Sus fuentes incluyen coordenadas, sujetos y tiempos de «La fregona», por lo que no se deben ejecutar como si fueran un generador universal de historias. Se conserva el diseño de audio y se documenta el patrón de dirección (planos por frase, cámara automática, revisión de colisiones y control de luces). La composición 3D completa todavía necesita convertirse en un worker aislado y un storyboard declarativo antes de conectarla a la cola del backend. No se copia la voz de demostración ni se mezclan dependencias Remotion/Three.js dentro del APK.
+
+
+### Revisión visual de episodios
+La producción diaria también genera una miniatura JPG del episodio y la publica como artifact separado para revisar el encuadre antes de descargar o compartir el MP4.
