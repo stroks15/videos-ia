@@ -1,69 +1,85 @@
-# Lizh4ck Videos — perfil de despliegue híbrido para usuario móvil
+# Lizh4ck Videos — worker gratuito para teléfono Android de 4 GB
 
-## Decisión según el equipo disponible
+## Decisión
 
-El teléfono Android disponible (4 GB de RAM y disponibilidad intermitente) será únicamente el **panel de control**: crear trabajos, consultar progreso, recibir notificaciones, descargar y compartir videos. No se instalará Redis, Chromium, Remotion ni FFmpeg como servicio permanente en el teléfono.
+El teléfono Android (4 GB RAM, disponibilidad intermitente) será solo el panel de control. No ejecutará Chromium, Remotion, Three.js, FFmpeg, Redis ni procesos de worker persistentes.
 
-El worker será remoto. La opción gratuita inicial recomendada es una VM OCI Ampere A1 **Always Free**, si la cuenta y la región tienen capacidad disponible. La cuota Always Free documentada actualmente equivale a un máximo conjunto de 2 OCPU y 12 GB de RAM (1.500 OCPU-horas y 9.000 GB-horas al mes). No asumir 4 OCPU/24 GB. La disponibilidad de capacidad no está garantizada y Oracle puede mostrar “out of host capacity”.
+**No se usará Oracle Cloud.** Tampoco se confundirá Renderworks.jp con Render.com:
+- **Renderworks.jp** es el conector de gestión de proyectos, agenda y pagos del usuario. Los conectores disponibles no aprovisionan servidores, contenedores ni workers; por tanto no sirve como hosting de Lizh4ck.
+- **Render.com** sí es una plataforma de hosting, pero su nivel gratuito no es adecuado para renderizado de video: los servicios gratuitos tienen 512 MB RAM, se suspenden tras 15 minutos sin tráfico, carecen de disco persistente y no admiten Background Workers gratuitos. Su Key Value gratuito tiene 25 MB y no persiste datos al reiniciar.
 
-## Topología inicial
+La ruta gratuita más adecuada para renders bajo demanda es **GitHub Actions con runners hospedados**, usando la cuota gratuita disponible para repositorios públicos, como worker efímero por trabajo. Render.com puede alojar una API ligera de pruebas, pero no el worker de video.
 
-- **APK Android**: cliente ligero; no guarda credenciales de infraestructura ni procesa render remoto.
-- **API Node**: valida el manifiesto, autentica al usuario, aplica cuotas y crea/consulta trabajos.
-- **Redis + BullMQ**: cola persistente local a la VM; Redis escucha solo en loopback/red privada.
-- **Worker Node**: consumidor separado de la API, concurrencia 1.
-- **Motores**: empezar por un render de humo determinista; después integrar plantillas Three.js y Stickman/Remotion. FFmpeg finaliza el MP4.
-- **Supabase**: PostgreSQL para estado/metadatos y Storage para MP4, miniaturas, SRT/VTT y audio. No abrir el acceso público al bucket por defecto.
-- **HTTPS**: reverse proxy Caddy delante de la API; exponer únicamente 80/443. No exponer Redis, SSH, Chromium ni puertos de depuración a Internet.
+## Arquitectura objetivo sin servidor permanente
 
-Para mantener Redis privado sin un servicio adicional, la primera prueba puede alojar API, Redis y worker en la misma VM. Si el API debe permanecer en Vercel, no apuntar Vercel a 127.0.0.1 de la VM: se necesitará un Redis gestionado compatible con BullMQ o una red privada/túnel seguro. No abrir Redis públicamente como atajo.
+1. APK Android: crea trabajos, consulta estado, descarga y comparte. Nunca contiene tokens de GitHub, Supabase service-role o Redis.
+2. API ligera: valida manifiestos, autentica y registra solicitudes. Puede permanecer en el hosting API actual; Render.com Free es una alternativa para pruebas, sujeto a suspensión.
+3. Supabase PostgreSQL: fuente duradera de verdad para trabajos y estados. Los trabajos no pueden depender únicamente de una cola en memoria.
+4. GitHub Actions: el backend solicita una ejecución workflow_dispatch con el ID del trabajo. El token de GitHub vive solo como secreto del backend; nunca en el APK ni en el repositorio.
+5. Runner hospedado Ubuntu: obtiene el trabajo desde Supabase, ejecuta un único render, valida el MP4 con ffprobe, sube el resultado a Supabase Storage y actualiza estado/progreso.
+6. APK: consulta el estado en API y descarga el archivo mediante URL firmada de corta duración.
 
-## Perfil de recursos recomendado
+GitHub Actions no es un consumidor permanente de BullMQ: cada ejecución es efímera. La cola durable se conserva en Supabase y las ejecuciones se despachan bajo demanda. Debe existir recuperación para trabajos que queden en queued si una ejecución no arranca.
 
-- Forma: VM.Standard.A1.Flex, 2 OCPU y hasta 12 GB RAM totales, siempre que la consola marque el recurso como **Always Free eligible**.
-- Sistema: Ubuntu ARM64 LTS (imagen elegible en la consola).
-- Disco: volumen de arranque elegible y espacio temporal suficiente; verificar el almacenamiento disponible antes de descargar dependencias y renderizar.
-- Worker: MOTION3D_WORKER_CONCURRENCY=1.
-- Primeros renders: 720p, 24–30 FPS, 8–16 segundos, una sola composición por vez.
-- Reservar memoria para SO, API, Redis y caché de Chromium; limitar el proceso de render y limpiar temporales al terminar.
-- No prometer tiempos rápidos: 2 OCPU ARM son modestos para Chromium/Three.js/FFmpeg. Medir cada plantilla y reducir resolución/duración si hay OOM o timeout.
+## Perfil de render inicial
 
-**Compatibilidad obligatoria antes de producción:** confirmar que Node, FFmpeg, Playwright/Chromium y dependencias nativas de cada motor tengan builds ARM64 compatibles. El motor Stickman/Remotion y los paquetes 3D deben pasar un render de humo en esa VM. Si una dependencia esencial solo funciona en x86_64, no forzar la instalación ni migrar el teléfono a worker; se debe evaluar otro host x86_64 o mantener ese motor desactivado.
+- Un trabajo por ejecución; concurrencia global limitada.
+- Empezar con 720p, 24 FPS y 8–16 segundos.
+- Cachear dependencias de Node/Python cuando sea seguro.
+- Chromium/Playwright y FFmpeg se instalan en cada runner o se usan versiones fijadas/caché controlada.
+- Primer hito: render determinista de humo, sin IA ni código generado.
+- Después habilitar plantillas Three.js allowlisted; Stickman/Remotion se activa solo tras validar su instalación y memoria.
+- Los runners hospedados estándar para repositorios públicos tienen una cuota distinta de las instancias gratuitas de Render; revisar límites actuales y evitar asumir disponibilidad ilimitada de GPU o almacenamiento.
 
-## Instalación gratuita — secuencia manual
+## Qué hacer con Redis/BullMQ existente
 
-1. Crear/iniciar una cuenta OCI desde el sitio oficial y elegir cuidadosamente la región principal. La región principal limita dónde se pueden crear recursos Always Free.
-2. En Compute, crear una instancia A1 Flex y verificar la etiqueta **Always Free eligible** antes de confirmar. Asignar como máximo 2 OCPU y 12 GB en total. No activar Pay As You Go ni crear recursos de pago para resolver falta de capacidad.
-3. Si aparece el error “out of host capacity”, probar otro dominio de disponibilidad si la región ofrece más de uno o esperar; no cambiar a una forma de pago.
-4. Configurar una VCN/subred y reglas de seguridad: SSH restringido a la IP administrativa cuando sea posible; HTTP/HTTPS públicos; Redis y puertos internos cerrados.
-5. Instalar Docker Engine y Compose en Ubuntu ARM64; ejecutar Redis con AOF, contraseña larga, volumen persistente y bind privado/loopback.
-6. Desplegar API y worker como servicios separados. La API publica HTTPS; el worker consume BullMQ por red privada. Ejecutar ambos como usuarios no privilegiados y con reinicio automático.
-7. Configurar secretos directamente en el servidor (no en Git, APK, imágenes Docker ni logs): SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, REDIS_URL, MOTION3D_API_TOKEN, bucket y parámetros del worker.
-8. Configurar DNS/TLS para la API. Si no se dispone de dominio, usar un túnel saliente gestionado solo después de revisar sus límites; no exponer Redis.
-9. Ejecutar primero un trabajo sintético sin IA, validar cola, reintentos, subida privada a Supabase Storage, ffprobe y descarga en Android.
-10. Activar un motor a la vez y observar RAM/CPU. Mantener copia de seguridad de metadatos/configuración y limpieza de archivos temporales.
+El backend actual encola Motion3D en Redis/BullMQ. Esto no se puede trasladar sin cambios a un runner efímero:
+- Render Key Value Free puede ser útil como caché/señal temporal, pero no como única cola durable: es de 25 MB y pierde estado al reiniciar.
+- No abrir Redis a Internet.
+- Antes de activar Actions como worker, implementar un patrón de despacho idempotente: registrar el trabajo en Supabase, disparar el workflow y reconciliar estados si el despacho falla.
+- Mantener BullMQ solo si posteriormente se instala un Redis persistente y accesible de forma privada; no es requisito para el primer worker efímero.
 
-La creación de la cuenta/VM, aceptar condiciones de proveedor, añadir tarjeta, activar facturación o desplegar servicios requiere intervención explícita del propietario. Esta guía no crea recursos ni activa cargos.
+## Render.com: uso limitado recomendado
 
-## Reglas de seguridad y costes
+Render Free puede servir para alojar una API ligera de pruebas si se acepta el arranque en frío y la pérdida del filesystem local. No debe ejecutar el renderer ni guardar el único estado de los trabajos. La API debe depender de Supabase para persistencia.
 
-- Always Free tiene límites y disponibilidad regional; comprobar siempre la etiqueta en la consola. La documentación indica que los recursos A1 deben crearse en la región principal y que la capacidad puede agotarse temporalmente.
-- Oracle puede solicitar tarjeta para verificación de identidad; no equivale a autorización para pasar a un plan de pago. No actualizar la cuenta ni crear recursos no elegibles.
-- Revisar el consumo y configurar alertas/presupuestos. No asumir que cualquier IP, almacenamiento, salida de red, balanceador o servicio adicional es gratuito.
-- La VM Always Free inactiva puede estar sujeta a reclamación según las reglas de Oracle; generar actividad real de forma legítima y conservar respaldos externos.
-- No usar GitHub Actions como consumidor persistente de Redis. Actions sirve para CI, APK y renders de humo. No ejecutar código de PRs no confiables en runners propios.
-- No poner claves Supabase service-role, Redis o token de worker dentro de la APK.
+No se debe seleccionar un plan de pago, añadir disco persistente o activar servicios facturables sin autorización expresa del propietario.
 
-## Estado e hitos
+## Instalación gratuita — flujo operativo
 
-1. **Diseño**: definido en este documento.
-2. **Provisionamiento**: pendiente de que el propietario cree la cuenta/VM y confirme que la forma aparece como Always Free eligible.
-3. **Prueba ARM64**: pendiente; no se declara compatibilidad de Chromium/Remotion/Three.js hasta ejecutar pruebas.
-4. **Consumer BullMQ**: pendiente en el repositorio.
-5. **Render genérico + Storage + descarga Android**: pendientes.
-6. **Producción**: bloqueada hasta superar el recorrido completo Android → API → Redis → worker → Supabase Storage → Android.
+1. Mantener el repositorio público stroks15/videos-ia y la rama protegida de desarrollo; no usar secretos en el APK.
+2. Revisar permisos de GitHub Actions y configurar un secreto de backend para despachar workflows. No exponerlo a builds de PR ni a forks.
+3. Añadir un workflow dedicado workflow_dispatch que acepte solo un job_id validado, use checkout de una rama de confianza y ejecute un renderer de humo.
+4. Implementar la reserva idempotente del trabajo en Supabase y la actualización de estados queued → processing → completed/failed.
+5. Configurar los secretos Supabase únicamente en GitHub Actions Secrets y/o backend, con permisos mínimos.
+6. Subir artefactos finales a Supabase Storage; los artifacts de Actions serán solo diagnóstico temporal, no biblioteca permanente.
+7. Añadir timeout, cancelación, reintentos limitados, límite de tamaño, limpieza y validación ffprobe.
+8. Conectar APK a la consulta de estado y descarga firmada.
+9. Probar pérdida de red del teléfono: el trabajo debe continuar en GitHub aunque el móvil esté desconectado.
+10. Probar fallo o ausencia de ejecución: el trabajo debe poder recuperarse sin duplicar el render.
 
-## Fuentes oficiales
+## Seguridad para repositorio público
 
-- Oracle Always Free Resources: https://docs.oracle.com/es-ww/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm
-- Oracle Free Tier FAQ: https://www.oracle.com/cloud/free/faq/
+- No usar runners self-hosted conectados a PRs de forks.
+- No ejecutar scripts aportados por usuarios ni código JavaScript generado por IA.
+- No interpolar prompts en shell; pasar datos como JSON validado.
+- El workflow solo ejecuta código de rama de confianza y plantillas allowlisted.
+- Permisos mínimos contents: read; habilitar actions: write solo en el backend/token que despacha ejecuciones si es estrictamente necesario.
+- Secretos de Supabase/GitHub nunca se imprimen en logs.
+- Usar URL firmada de Storage con caducidad y comprobar autorización del usuario.
+
+## Estado real y próximos hitos
+
+1. Diseño de worker efímero: documentado.
+2. Cambiar persistencia de cola a patrón durable Supabase + despacho Actions: pendiente.
+3. Workflow de render de humo: pendiente.
+4. Worker Three.js genérico y Stickman/Remotion: pendientes.
+5. Subida Storage y descarga APK: pendientes.
+6. Producción: no habilitar hasta completar Android → API → Supabase job → GitHub runner → Storage → Android.
+
+## Fuentes
+
+- Render Free: https://render.com/docs/free
+- Render pricing: https://render.com/pricing
+- GitHub-hosted runners: https://docs.github.com/en/actions/hosting-your-own-runners
+- GitHub self-hosted runner security: https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions
