@@ -62,6 +62,7 @@ function makePageHtml(job, port) {
   })[job.template_id];
   const safeTitle = String(job.template_name).slice(0, 80);
   const safePrompt = String(job.prompt).slice(0, 180);
+  const promptLiteral = JSON.stringify(safePrompt).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
   return `<!doctype html><html><head><meta charset="utf-8"><style>
   *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d18;color:#fff;font-family:Arial,sans-serif}
   #stage{position:relative;width:100vw;height:100vh;background:radial-gradient(ellipse at 50% 42%,#172b45 0%,#080d18 68%)}
@@ -72,7 +73,7 @@ function makePageHtml(job, port) {
   <script type="module">
   import * as THREE from "http://127.0.0.1:${port}/three.module.js";
   const W=${width},H=${height},kind="${shape}";
-  document.getElementById("prompt").textContent=${JSON.stringify(safePrompt)};
+  document.getElementById("prompt").textContent=${promptLiteral};
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d18);
   const camera=new THREE.PerspectiveCamera(36,W/H,.1,100);camera.position.set(5,4.2,8);camera.lookAt(0,0,0);
   const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -113,7 +114,17 @@ async function main() {
   if (!job || job.schema !== "lizh4ck.motion3d.job.v1") throw new Error("Stored job manifest is invalid.");
   const [width,height] = job.resolution.split("x").map(Number);
   const duration = Number(job.duration_seconds);
-  if (![8,12,16].includes(duration) || width*height > 2100000 || job.fps !== 30) throw new Error("Render limits rejected the manifest.");
+  const expectedResolution = job.aspect_ratio === "9:16" ? "1080x1920"
+    : job.aspect_ratio === "16:9" ? "1920x1080"
+    : job.aspect_ratio === "1:1" ? "1080x1080" : "";
+  const allowedTemplates = ["01-estudio-en-corte","02-plano-a-food-truck","03-boceto-a-objeto","04-vista-explotada","05-datos-en-rascacielos","06-producto-y-su-mundo","07-maqueta-nocturna","08-circuito-nocturno","09-viaje-en-miniatura","10-lata-con-etiqueta"];
+  if (!allowedTemplates.includes(job.template_id) || typeof job.prompt !== "string" ||
+      job.prompt.trim().length < 8 || job.prompt.length > 1200 ||
+      ![8,12,16].includes(duration) || job.resolution !== expectedResolution ||
+      width*height > 2100000 || job.fps !== 30 ||
+      job.scene_code_policy !== "generated_code_must_run_in_isolated_worker") {
+    throw new Error("Render limits rejected the manifest.");
+  }
   heartbeatTimer = setInterval(async () => {
     try {
       const ok = await rpc("heartbeat_motion3d_job", {p_queue_job_id:jobId,p_worker_id:workerId,p_lease_seconds:3600});
