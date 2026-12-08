@@ -38,7 +38,7 @@ data class SupabaseSession(
 
 private object SessionVault {
     private const val alias = "lizh4ck_videos_auth_v1"
-    private const val prefsName = "secure_auth"
+    private const val prefsName = "secure_auth" // Android Keystore encrypts the persisted Supabase session
     private const val sessionKey = "session"
 
     private fun key(): SecretKey {
