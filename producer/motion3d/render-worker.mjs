@@ -21,7 +21,18 @@ let browser;
 let heartbeatTimer;
 let leaseLost = false;
 
-function runCapture(command, args) {\n  return new Promise((resolve, reject) => {\n    const child = spawn(command, args, { stdio: ["ignore", "pipe", "inherit"] });\n    let stdout = "";\n    child.stdout.setEncoding("utf8");\n    child.stdout.on("data", chunk => { stdout += chunk; });\n    child.once("error", reject);\n    child.once("exit", code => code === 0 ? resolve(stdout) : reject(new Error(`${command} exited with code ${code}`)));\n  });\n}\n\nfunction run(command, args) {
+function runCapture(command, args) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { stdio: ["ignore", "pipe", "inherit"] });
+    let stdout = "";
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", chunk => { stdout += chunk; });
+    child.once("error", reject);
+    child.once("exit", code => code === 0 ? resolve(stdout) : reject(new Error(`${command} exited with code ${code}`)));
+  });
+}
+
+function run(command, args) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { stdio: "inherit" });
     child.once("error", reject);
