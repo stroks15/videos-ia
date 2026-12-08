@@ -27,7 +27,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 private const val SUPABASE_AUTH_URL = "https://dpaktzjyztailwbbiste.supabase.co"
-private const val SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4eTguZI0i9TaO91PdMykWw_EXNdDBYW"
+internal const val SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4eTguZI0i9TaO91PdMykWw_EXNdDBYW"
 
 data class SupabaseSession(
     val accessToken: String,
