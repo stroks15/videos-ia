@@ -33,10 +33,10 @@ import org.json.JSONArray
 import java.net.HttpURLConnection
 import java.net.URL
 
-private val Bg = Color(0xFF10131D)
-private val Surface = Color(0xFF1A2030)
-private val Mint = Color(0xFF83F0BD)
-private val Muted = Color(0xFF9AA5B8)
+internal val Bg = Color(0xFF10131D)
+internal val Surface = Color(0xFF1A2030)
+internal val Mint = Color(0xFF83F0BD)
+internal val Muted = Color(0xFF9AA5B8)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,6 +52,7 @@ fun StudioApp(activity: MainActivity) {
     var daily by remember { mutableStateOf("0.00") }
     var monthly by remember { mutableStateOf("0.00") }
     val localVideos = remember { mutableStateListOf<File>() }
+    var cloudSession by remember { mutableStateOf(loadSupabaseSession(activity)) }
     var importMessage by remember { mutableStateOf<String?>(null) }
 
     fun refreshVideos() {
@@ -145,7 +146,7 @@ fun StudioApp(activity: MainActivity) {
                         item { Motion3DStudio(activity, Modifier.fillMaxWidth()) }
                     }
                     2 -> {
-                        item { FrutinovelaCloudLibrary(activity, Modifier.fillMaxWidth()) }
+                        item { FrutinovelaCloudLibrary(activity, Modifier.fillMaxWidth(), cloudSession) { cloudSession = it } }
                         item { Block("Biblioteca local") {
                             Text("Tus videos generados se guardan automáticamente en el almacenamiento privado de FrutiToons Auto y permanecen disponibles en este teléfono.", color = Muted)
                             Text("Espacio utilizado: ${formatBytes(localVideos.sumOf { it.length() })} · ${localVideos.size} videos", color = Mint, fontSize = 12.sp)
@@ -222,7 +223,7 @@ private fun Metric(title: String, value: String, hint: String, modifier: Modifie
 }
 
 @Composable
-private fun Block(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun Block(title: String, content: @Composable ColumnScope.() -> Unit) {
     Card(colors = CardDefaults.cardColors(containerColor = Surface), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -257,26 +258,41 @@ private fun sha256(file: File): String {
 private data class CloudEpisode(val name: String, val topic: String, val videoUrl: String, val size: Long)
 
 @Composable
-private fun FrutinovelaCloudLibrary(activity: MainActivity, modifier: Modifier = Modifier) {
+private fun FrutinovelaCloudLibrary(
+    activity: MainActivity,
+    modifier: Modifier = Modifier,
+    session: SupabaseSession?,
+    onSessionChange: (SupabaseSession?) -> Unit
+) {
+    if (session == null) {
+        SupabaseAuthPanel(activity) { onSessionChange(it) }
+        return
+    }
+
     val apiBase = "https://dpaktzjyztailwbbiste.supabase.co/functions/v1/motion3d-api"
     var episodes by remember { mutableStateOf<List<CloudEpisode>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf("Conecta el acceso seguro para consultar los capítulos publicados.") }
+    var message by remember { mutableStateOf("Tu sesión está protegida. Sincroniza para consultar los capítulos.") }
     val scope = rememberCoroutineScope()
 
-    fun requestEpisodes(): List<CloudEpisode> {
+    fun requestEpisodes(accessToken: String): List<CloudEpisode> {
         val url = URL(apiBase.trimEnd('/') + "/api/episodes")
         val connection = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = 20000
             readTimeout = 30000
             setRequestProperty("Accept", "application/json")
+            setRequestProperty("apikey", SUPABASE_PUBLISHABLE_KEY)
+            setRequestProperty("Authorization", "Bearer $accessToken")
         }
         try {
             val code = connection.responseCode
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream
             val body = stream.bufferedReader().use { it.readText() }
-            check(code in 200..299) { "API $code: $body" }
+            check(code in 200..299) {
+                if (code == 401) "Tu sesión no es válida. Inicia sesión de nuevo."
+                else "No se pudo consultar la biblioteca (HTTP $code)."
+            }
             val array = org.json.JSONObject(body).optJSONArray("episodes") ?: JSONArray()
             return (0 until array.length()).mapNotNull { index ->
                 val item = array.optJSONObject(index) ?: return@mapNotNull null
@@ -309,18 +325,34 @@ private fun FrutinovelaCloudLibrary(activity: MainActivity, modifier: Modifier =
         }
     }
 
-    Block("Frutinovelas automáticas · nube") {
-        Text("Los capítulos publicados por el motor diario aparecen aquí. La consulta es de solo lectura y no requiere introducir claves ni iniciar sesión.", color = Muted, fontSize = 12.sp)
+    Block("Frutinovelas automáticas · biblioteca segura") {
+        Text("Sesión iniciada. El catálogo requiere una cuenta Supabase y los MP4 se descargan mediante enlaces firmados temporales.", color = Muted, fontSize = 12.sp)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Acceso protegido", color = Mint, modifier = Modifier.weight(1f), fontSize = 12.sp)
+            TextButton(onClick = {
+                clearSupabaseSession(activity)
+                onSessionChange(null)
+                episodes = emptyList()
+                message = "Sesión cerrada."
+            }) { Text("Cerrar sesión") }
+        }
         Button(onClick = {
             scope.launch {
                 busy = true
                 message = "Consultando capítulos..."
                 try {
-                    val found = withContext(Dispatchers.IO) { requestEpisodes() }
+                    val fresh = withContext(Dispatchers.IO) { refreshSupabaseSession(activity, session) }
+                    onSessionChange(fresh)
+                    val found = withContext(Dispatchers.IO) { requestEpisodes(fresh.accessToken) }
                     episodes = found
                     message = "Se encontraron ${found.size} frutinovelas en la nube."
                 } catch (error: Exception) {
-                    message = "No se pudo sincronizar: ${error.localizedMessage ?: "error"}"
+                    val detail = error.localizedMessage ?: "error"
+                    if (detail.contains("sesión", true) || detail.contains("token", true) || detail.contains("401")) {
+                        clearSupabaseSession(activity)
+                        onSessionChange(null)
+                    }
+                    message = "No se pudo sincronizar: $detail"
                 } finally { busy = false }
             }
         }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
@@ -350,4 +382,3 @@ private fun FrutinovelaCloudLibrary(activity: MainActivity, modifier: Modifier =
         }
     }
 }
-
