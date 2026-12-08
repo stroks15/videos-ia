@@ -108,6 +108,42 @@ async function signObject(objectKey: string): Promise<string> {
   return signed.startsWith("https://") ? signed : `${baseUrl}/storage/v1${signed.startsWith("/") ? signed : `/${signed}`}`;
 }
 
+
+async function signEpisodeObject(objectKey: string): Promise<string> {
+  const encoded = objectKey.split("/").map(encodeURIComponent).join("/");
+  const response = await fetch(`${baseUrl}/storage/v1/object/sign/lizh4ck-renders/${encoded}`, {
+    method: "POST",
+    headers: serviceHeaders({ "content-type": "application/json" }),
+    body: JSON.stringify({ expiresIn: 3600 }),
+  });
+  if (!response.ok) throw new Error("episode_signed_url_failed");
+  const result = await response.json();
+  const signed = String(result.signedURL ?? "");
+  if (!signed) throw new Error("episode_signed_url_missing");
+  return signed.startsWith("https://") ? signed : `${baseUrl}/storage/v1${signed.startsWith("/") ? signed : `/${signed}`}`;
+}
+
+async function handleEpisodes() {
+  const response = await fetch(`${baseUrl}/storage/v1/object/list/lizh4ck-renders`, {
+    method: "POST",
+    headers: serviceHeaders({ "content-type": "application/json" }),
+    body: JSON.stringify({ prefix: "frutinovelas", limit: 100, offset: 0, sortBy: { column: "name", order: "desc" } }),
+  });
+  if (!response.ok) throw new Error("episode_list_failed");
+  const objects = await response.json();
+  const videos = Array.isArray(objects) ? objects.filter((item: Record<string, unknown>) =>
+    typeof item.name === "string" && String(item.name).toLowerCase().endsWith(".mp4")
+  ) : [];
+  const episodes = await Promise.all(videos.map(async (item: Record<string, unknown>) => ({
+    name: String(item.name),
+    topic: String(item.name).replace(/^frutitoons-/, "").replace(/\.mp4$/i, ""),
+    createdAt: item.created_at ?? item.updated_at ?? null,
+    size: Number(item.metadata && (item.metadata as Record<string, unknown>).size || 0),
+    videoUrl: await signEpisodeObject(`frutinovelas/${String(item.name)}`),
+  })));
+  return json({ episodes });
+}
+
 async function dispatch(jobId: string) {
   if (!githubToken || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository) ||
       !/^[A-Za-z0-9._-]+\.ya?ml$/.test(workflow) ||
@@ -215,6 +251,7 @@ Deno.serve(async (request: Request) => {
   if (!apiToken || request.headers.get("authorization") !== `Bearer ${apiToken}`) return json({ error: "unauthorized" }, 401);
 
   try {
+    if (request.method === "GET" && url.pathname.endsWith("/api/episodes")) return await handleEpisodes();
     if (request.method === "POST" && url.pathname.endsWith("/api/jobs/motion3d")) return await handlePost(request);
     const match = url.pathname.match(/\/api\/jobs\/motion3d\/(m3d-[a-f0-9]{32})$/);
     if (request.method === "GET" && match) return await handleGet(match[1]);
