@@ -10,7 +10,7 @@ const required = ["SUPABASE_URL","SUPABASE_SERVICE_ROLE_KEY","REDIS_URL","CRON_S
 const missing = required.filter((key) => !process.env[key]);
 const app = express();
 app.use(express.json({limit:"1mb"}));
-app.get("/health", (_req,res) => res.json({ok:true,service:"frutitoons-api",configured:missing.length===0,missing}));
+app.get("/health", (_req,res) => res.json({ok:true,service:"lizh4ck-api",configured:missing.length===0,missing}));
 if (missing.length) {
   app.listen(process.env.PORT || 8080, () => console.warn("Backend en modo diagnóstico; faltan variables:", missing.join(", ")));
 } else {
