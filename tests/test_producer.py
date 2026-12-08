@@ -46,6 +46,13 @@ class ProducerTests(unittest.TestCase):
         self.assertNotEqual(apple["color"], corn["color"])
         self.assertEqual(frutitoons.character_profile("Desconocido")["pitch"], 52)
 
+    def test_subtitle_filter_burns_high_contrast_captions(self):
+        subtitle_filter = frutitoons.build_subtitle_filter(Path("/tmp/captions.srt"))
+        self.assertIn("subtitles=filename=", subtitle_filter)
+        self.assertIn("FontSize=24", subtitle_filter)
+        self.assertIn("Outline=3", subtitle_filter)
+        self.assertIn("Alignment=2", subtitle_filter)
+
     def test_srt_subtitles_have_sequential_timing_and_span_episode(self):
         subtitles = frutitoons.build_srt(["Hola, Fresa.", "¡No puede ser!"], 30)
         self.assertIn("00:00:00,000 --> 00:00:30,000", subtitles)
