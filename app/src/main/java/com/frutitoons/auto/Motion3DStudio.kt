@@ -179,7 +179,7 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
      Text("4. GENERAR EN MI TELÉFONO",color=Color(0xFF83F0BD),fontWeight=FontWeight.Bold,fontSize=14.sp)
     }
     Text("Render local sin servidor ni token. El teléfono dibuja una animación 2D ligera y la codifica a MP4 con su propio hardware H.264.",color=Color(0xFFD1E4DE),fontSize=12.sp)
-    Text("Salida: 480 × 854 · 15 FPS · \${duration}s · MP4. Ideal para borradores, historias sencillas y pruebas offline.",color=Color.White,fontSize=12.sp)
+    Text("Salida: 480 × 854 · 15 FPS · \${duration}s · MP4. Ideal para clips tipográficos, borradores visuales y pruebas offline.",color=Color.White,fontSize=12.sp)
     Button(onClick={
      scope.launch {
       localBusy=true
