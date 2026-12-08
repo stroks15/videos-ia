@@ -17,6 +17,29 @@ HISTORY = DATA / "topic-history.json"
 W, H = 720, 1280
 PALETTE = {"night": (19, 25, 43), "cream": (255, 242, 211), "red": (238, 82, 94),
            "green": (90, 190, 126), "yellow": (255, 199, 82), "purple": (157, 119, 206)}
+
+# Stable visual and vocal identity: the same character keeps its look and voice
+# whenever it returns in a story. Pitch/speed are eSpeak performance settings,
+# not separate neural voices.
+CHARACTER_PROFILES = {
+    "Fresa": {"color": (238, 82, 112), "pitch": 68, "speed": 154},
+    "Aguacate": {"color": (90, 160, 104), "pitch": 43, "speed": 132},
+    "Mango": {"color": (255, 184, 66), "pitch": 73, "speed": 160},
+    "Zanahoria": {"color": (237, 119, 65), "pitch": 56, "speed": 146},
+    "Naranja": {"color": (247, 145, 49), "pitch": 62, "speed": 150},
+    "Pepino": {"color": (102, 178, 112), "pitch": 39, "speed": 128},
+    "Pitaya": {"color": (190, 105, 190), "pitch": 76, "speed": 158},
+    "Tomate": {"color": (218, 75, 72), "pitch": 48, "speed": 138},
+    "Manzana": {"color": (220, 75, 86), "pitch": 64, "speed": 150},
+    "Elote": {"color": (245, 197, 75), "pitch": 42, "speed": 130},
+    "Limón": {"color": (190, 204, 73), "pitch": 70, "speed": 156},
+    "Calabaza": {"color": (225, 137, 62), "pitch": 46, "speed": 136},
+    "Narrador": {"color": (220, 230, 240), "pitch": 52, "speed": 148},
+}
+
+def character_profile(name):
+    """Return a stable character profile, including a safe fallback."""
+    return CHARACTER_PROFILES.get(name, {"color": (130, 170, 150), "pitch": 52, "speed": 145})
 STORIES = [
     {"topic": "El secreto del invernadero", "fruit": "Fresa", "other": "Aguacate",
      "conflict": "una carta escondida revela una traición",
@@ -113,9 +136,8 @@ def make_scene(story, index, dialogue, mood):
     d.rectangle((25, 35, W-25, H-35), outline=(100, 160, 140), width=5)
     d.text((W//2, 90), "FRUTITOONS  •  FRUTINOVELA", anchor="mm",
            font=font(24, True), fill=PALETTE["yellow"])
-    first = PALETTE["red"] if story["fruit"] != "Mango" else PALETTE["yellow"]
-    draw_character(d, 220, 465, story["fruit"], first, mood)
-    draw_character(d, 510, 465, story["other"], PALETTE["green"], "angry" if mood == "sad" else "sad")
+    draw_character(d, 220, 465, story["fruit"], character_profile(story["fruit"])["color"], mood)
+    draw_character(d, 510, 465, story["other"], character_profile(story["other"])["color"], "angry" if mood == "sad" else "sad")
     d.rounded_rectangle((42, 760, W-42, 1125), radius=28, fill=(247, 241, 224), outline="white", width=4)
     y = 825
     for line in textwrap.wrap(dialogue, width=30)[:5]:
@@ -177,10 +199,13 @@ def render(duration=60):
         wav = OUT / f"voice_{i:02d}.wav"
         clip = OUT / f"clip_{i:02d}.mp4"
         make_scene(story, i, dialogue, moods[i]).save(png)
-        # eSpeak NG Spanish voice is offline; use the portable generic Spanish voice.
-        voice = "es-mx" if subprocess.run(["espeak-ng", "--voices=es-mx"], stdout=subprocess.PIPE,
-                                          stderr=subprocess.DEVNULL).returncode == 0 else "es"
-        run(["espeak-ng", "-v", voice, "-s", "148", "-w", str(wav), dialogue])
+        # Offline Spanish speech with repeatable character-specific pitch and pace.
+        # Narrator lines remain neutral; dialogue lines use the speaking character.
+        speaker = story["fruit"] if i in (1, 4) else story["other"] if i == 2 else "Narrador"
+        profile = character_profile(speaker)
+        voice = "es"
+        run(["espeak-ng", "-v", voice, "-p", str(profile["pitch"]),
+             "-s", str(profile["speed"]), "-w", str(wav), dialogue])
         frames = round(scene_seconds * 24)
         vf = (f"scale=1080:1920:force_original_aspect_ratio=increase,"
               f"crop=1080:1920,zoompan=z='min(zoom+0.0005,1.07)':d=1:"
