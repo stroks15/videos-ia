@@ -13,7 +13,7 @@ Se inicializó el esquema remoto:
 - `public.generation_jobs`: registro de trabajos, progreso, coste, salida y leases.
 - `public.studio_settings`: límites de presupuesto iniciales de USD 5/día y USD 50/mes.
 - RLS habilitado en ambas tablas; acceso de tablas revocado a `anon` y `authenticated`, con permisos para `service_role`.
-- Funciones RPC de claim, heartbeat, complete y fail para leases Motion3D, ejecutables solo por `service_role`.
+- Funciones RPC de claim, heartbeat, complete y fail para leases Motion3D, ejecutables solo por `service_role`. Las tres migraciones están aplicadas en el proyecto remoto y las cuatro RPC se probaron dentro de una transacción con rollback (sin dejar trabajos de prueba).
 - Bucket privado `lizh4ck-renders`, límite de 500 MiB por objeto y tipos permitidos MP4, PNG, audio, VTT y JSON.
 
 La creación del proyecto tuvo coste cotizado de USD 0. No se guardaron claves secretas en GitHub ni en el APK. Configura `SUPABASE_SERVICE_ROLE_KEY` solo como secreto del backend.
