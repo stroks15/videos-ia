@@ -1,6 +1,6 @@
 # Motor gratuito de episodios
 
-Este MVP crea episodios con ilustraciones vectoriales rasterizadas, expresiones, movimiento de cámara, narración sintética offline, una cama musical ambiental original sintetizada durante el render y montaje FFmpeg. La música se mezcla a volumen bajo para no competir con la voz y tiene entrada/salida gradual. No llama APIs de pago y no necesita claves.
+Este MVP crea episodios con ilustraciones rasterizadas, expresiones, movimiento de cámara, narración sintética offline, una cama musical ambiental original sintetizada durante el render y montaje FFmpeg. La música se mezcla a volumen bajo para no competir con la voz y tiene entrada/salida gradual. Los personajes recurrentes tienen color, tono y ritmo de voz estables; las voces se diferencian mediante perfiles de pitch/velocidad de eSpeak NG, no mediante actores o modelos de voz independientes. No llama APIs de pago y no necesita claves.
 
 ## Ejecutar localmente
 Requisitos: Python 3.11+, FFmpeg, espeak-ng y Pillow.
