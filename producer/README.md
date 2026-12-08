@@ -1,12 +1,16 @@
 # Motor gratuito de episodios
 
-Este MVP crea episodios con ilustraciones rasterizadas, expresiones, movimiento de cámara, narración sintética offline, una cama musical ambiental original sintetizada durante el render y montaje FFmpeg. La música se mezcla a volumen bajo para no competir con la voz y tiene entrada/salida gradual. Los personajes recurrentes tienen color, tono y ritmo de voz estables; las voces se diferencian mediante perfiles de pitch/velocidad de eSpeak NG, no mediante actores o modelos de voz independientes. No llama APIs de pago y no necesita claves.
+Este motor crea episodios con ilustraciones rasterizadas, expresiones, movimiento de cámara, narración offline y montaje FFmpeg. Se adaptó el diseño sonoro de `kit-estudio-stickman.zip`: música original de marimba generada durante cada render, más grabaciones reales CC0 para transiciones (`whoosh`), apariciones (`pop`) y remate (`logro`). La música queda al 16% bajo la voz, los efectos entre 16–18% y la mezcla final se normaliza a -16 LUFS.
+
+La voz predeterminada sigue siendo eSpeak NG en español con perfiles estables de tono/velocidad por personaje. También se puede usar una narración completa propia con `--voice-file`. El ZIP trae `voz.wav` de 43.28 segundos para el ejemplo «La fregona»; no se usa como voz predeterminada porque cuenta esa historia concreta. La opción de voz propia y sus límites están documentados en `producer/assets/voice/README.md`.
 
 ## Ejecutar localmente
 Requisitos: Python 3.11+, FFmpeg, espeak-ng y Pillow.
 ```bash
 pip install -r producer/requirements.txt
 python producer/frutitoons.py --duration 60
+# Opcional: sustituir eSpeak NG por una narración propia completa
+python producer/frutitoons.py --duration 60 --voice-file /ruta/a/narracion.wav
 ```
 Salida: `output/*.mp4`, `output/*.srt` y `output/episode.json`. El MP4 incorpora una pista de subtítulos en español (`mov_text`) sincronizada por escena; el archivo SRT también se conserva por separado.
 
