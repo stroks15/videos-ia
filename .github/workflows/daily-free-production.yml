@@ -1,6 +1,7 @@
 name: FrutiToons Free Daily Production
 on:
   push:
+    branches: [main]
     paths:
       - 'producer/**'
       - 'tests/**'
