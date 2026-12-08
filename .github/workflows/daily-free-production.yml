@@ -1,7 +1,7 @@
 name: FrutiToons Free Daily Production
 on:
   pull_request:
-    branches: [main, audit/frutitoons-professional-upgrade]
+    branches: [main]
     paths:
       - 'producer/**'
       - 'tests/**'
