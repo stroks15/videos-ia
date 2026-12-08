@@ -71,7 +71,7 @@ if (missing.length) {
         await job.remove();
         return res.status(500).json({error:"job_persistence_failed"});
       }
-      return res.status(202).json({jobId:job.id,status:"queued",engine:"motion3d",deduplicated:job.id !== queueJobId});
+      return res.status(202).json({jobId:job.id,status:"queued",engine:"motion3d"});
     } catch (error) {
       return res.status(503).json({error:"motion3d_queue_unavailable"});
     }
