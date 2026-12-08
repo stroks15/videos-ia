@@ -24,7 +24,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: frutitoons-daily-production
+  group: frutitoons-${{ github.event.pull_request.number || 'production' }}
   cancel-in-progress: false
 jobs:
   render:
