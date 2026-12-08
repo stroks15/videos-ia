@@ -60,6 +60,10 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
  var activeJobId by remember { mutableStateOf<String?>(null) }
  var jobStatus by remember { mutableStateOf<String?>(null) }
  var busy by remember { mutableStateOf(false) }
+ var localBusy by remember { mutableStateOf(false) }
+ var localProgress by remember { mutableIntStateOf(0) }
+ var localMessage by remember { mutableStateOf<String?>(null) }
+ var localVideo by remember { mutableStateOf<File?>(null) }
  val scope = rememberCoroutineScope()
  val style = motion3DStyles.first { it.id == selected }
  Column(modifier,verticalArrangement=Arrangement.spacedBy(14.dp)) {
@@ -165,6 +169,53 @@ fun Motion3DStudio(activity:MainActivity, modifier:Modifier=Modifier) {
     }
    }
   }
+
+  Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF17342F)),shape=RoundedCornerShape(18.dp)) {
+   Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+     Icon(Icons.Default.AutoAwesome,null,tint=Color(0xFF83F0BD))
+     Text("4. GENERAR EN MI TELÉFONO",color=Color(0xFF83F0BD),fontWeight=FontWeight.Bold,fontSize=14.sp)
+    }
+    Text("Render local sin servidor ni token. El teléfono dibuja una animación 2D ligera y la codifica a MP4 con su propio hardware H.264.",color=Color(0xFFD1E4DE),fontSize=12.sp)
+    Text("Salida: 480 × 854 · 15 FPS · \${duration}s · MP4. Ideal para borradores, historias sencillas y pruebas offline.",color=Color.White,fontSize=12.sp)
+    Button(onClick={
+     scope.launch {
+      localBusy=true
+      localProgress=0
+      localMessage="Preparando render local..."
+      try {
+       val rendered=withContext(Dispatchers.IO) {
+        val folder=File(activity.filesDir,"videos").apply{mkdirs()}
+        val output=File(folder,"local-\${System.currentTimeMillis()}.mp4")
+        LocalVideoRenderer.render(output,prompt,style.title,duration) { value ->
+         scope.launch { localProgress=value }
+        }
+       }
+       localVideo=rendered.file
+       localMessage="MP4 creado y guardado en Videos. \${rendered.width}×\${rendered.height}, \${rendered.fps} FPS."
+      } catch(error:Exception) {
+       localMessage="No se pudo renderizar en este dispositivo: \${error.localizedMessage ?: "error"}"
+      } finally { localBusy=false }
+     }
+    },enabled=!localBusy && prompt.isNotBlank(),modifier=Modifier.fillMaxWidth()) {
+     if(localBusy) CircularProgressIndicator(Modifier.size(18.dp),strokeWidth=2.dp)
+     else Icon(Icons.Default.Movie,null)
+     Spacer(Modifier.width(8.dp))
+     Text(if(localBusy) "Renderizando en el teléfono..." else "Generar en mi teléfono")
+    }
+    if(localBusy) LinearProgressIndicator(progress={localProgress/100f},modifier=Modifier.fillMaxWidth())
+    localMessage?.let { Text(it,color=Color.White,fontSize=12.sp) }
+    localVideo?.let { file ->
+     OutlinedButton(onClick={
+      val uri=FileProvider.getUriForFile(activity,"\${activity.packageName}.provider",file)
+      activity.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri,"video/mp4").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+     },modifier=Modifier.fillMaxWidth()) {
+      Icon(Icons.Default.PlayArrow,null); Spacer(Modifier.width(8.dp)); Text("Reproducir video generado")
+     }
+    }
+   }
+  }
+
   Text("Qué se adaptó del ZIP",color=Color.White,fontWeight=FontWeight.Bold,fontSize=16.sp)
   Text("Se incorporan sus 10 conceptos de escena, dirección artística, selección de duración y formatos. Three.js, Playwright, Python y FFmpeg no se ejecutan dentro del APK; se necesita un worker aislado para convertir cada solicitud en MP4.",color=Color(0xFF9AA5B8),fontSize=12.sp)
   Text("La API ya admite manifiestos y consulta de estado. Falta desplegar el worker que ejecuta el motor Three.js/Playwright/FFmpeg y devuelve el MP4.",color=Color(0xFF9FE8FF),fontSize=12.sp,fontWeight=FontWeight.Medium)
