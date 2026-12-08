@@ -133,6 +133,16 @@ def srt_timestamp(seconds):
     whole_seconds, milliseconds = divmod(milliseconds, 1000)
     return f"{hours:02d}:{minutes:02d}:{whole_seconds:02d},{milliseconds:03d}"
 
+def build_music_filter(duration):
+    """Mix an original, generated ambient synth bed quietly under narration."""
+    fade_start = max(0.0, duration - 3.0)
+    return (
+        f"[1:a]afade=t=in:st=0:d=2,"
+        f"afade=t=out:st={fade_start:.3f}:d=3,volume=0.65[music];"
+        "[0:a][music]amix=inputs=2:duration=first:dropout_transition=2:"
+        "weights='1 0.20'[a]"
+    )
+
 def build_srt(script, scene_seconds):
     entries = []
     for index, dialogue in enumerate(script):
@@ -187,9 +197,16 @@ def render(duration=60):
     final = OUT / f"frutitoons-{stamp}.mp4"
     subtitles = OUT / f"frutitoons-{stamp}.srt"
     subtitles.write_text(build_srt(script, scene_seconds), encoding="utf-8")
+    music = (
+        "aevalsrc=0.018*sin(2*PI*110*t)+0.012*sin(2*PI*164.81*t)+"
+        f"0.008*sin(2*PI*220*t):s=48000:d={duration}"
+    )
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat),
+         "-f", "lavfi", "-i", music,
+         "-filter_complex", build_music_filter(duration),
+         "-map", "0:v:0", "-map", "[a]",
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "25",
-         "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(intermediate)])
+         "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(intermediate)])
     run(["ffmpeg", "-y", "-i", str(intermediate), "-i", str(subtitles),
          "-map", "0", "-map", "1:0", "-c", "copy", "-c:s", "mov_text",
          "-metadata:s:s:0", "language=spa", "-movflags", "+faststart", str(final)])
@@ -199,7 +216,7 @@ def render(duration=60):
                 "video": str(final.relative_to(ROOT)),
                 "subtitles": str(subtitles.relative_to(ROOT)), "subtitle_format": "mov_text",
                 "generated_at": now.isoformat(), "cost_usd": 0,
-                "status": "rendered_not_published"}
+                "soundtrack": "original_synth_ambient", "status": "rendered_not_published"}
     (OUT / "episode.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(metadata, ensure_ascii=False))
     return final
