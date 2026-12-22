@@ -104,10 +104,10 @@ fun StudioApp(activity: MainActivity) {
     MaterialTheme(colorScheme = darkColorScheme(primary = Mint, background = Bg, surface = Surface)) {
         Scaffold(containerColor = Bg, bottomBar = {
             NavigationBar(containerColor = Surface) {
-                listOf("Inicio", "3D Studio", "Videos", "Cuentas", "Ajustes").forEachIndexed { i, label ->
+                listOf("Inicio", "Crear", "3D Studio", "Videos", "Ajustes").forEachIndexed { i, label ->
                     NavigationBarItem(
                         selected = tab == i, onClick = { tab = i },
-                        icon = { Icon(listOf(Icons.Default.Dashboard, Icons.Default.AutoAwesome, Icons.Default.Movie, Icons.Default.Link, Icons.Default.Settings)[i], null) },
+                        icon = { Icon(listOf(Icons.Default.Dashboard, Icons.Default.Whatshot, Icons.Default.AutoAwesome, Icons.Default.Movie, Icons.Default.Settings)[i], null) },
                         label = { Text(label) },
                         colors = NavigationBarItemDefaults.colors(selectedIconColor = Mint, indicatorColor = Color(0xFF293B3B), selectedTextColor = Mint)
                     )
@@ -121,9 +121,9 @@ fun StudioApp(activity: MainActivity) {
                 item {
                     Spacer(Modifier.height(14.dp))
                     Text("LIZH4CK  /  VIDEO STUDIO", color = Mint, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                    Text(listOf("Panel para creadores", "Estudio de escenas 3D", "Videos guardados en el teléfono", "Conecta tus plataformas", "Configuración")[tab],
+                    Text(listOf("Panel para creadores", "Estudio Viral", "Estudio de escenas 3D", "Videos guardados en el teléfono", "Configuración y cuentas")[tab],
                         color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                    Text(if (tab == 1) "Motor Three.js · plantillas del taller 3D" else "Tu estudio automático de videos", color = Muted, fontSize = 13.sp)
+                    Text(when (tab) { 1 -> "Idea, gancho, escenas y publicación en 4 pasos"; 2 -> "Motor Three.js · plantillas del taller 3D"; else -> "Tu estudio automático de videos" }, color = Muted, fontSize = 13.sp)
                 }
                 when (tab) {
                     0 -> {
@@ -133,6 +133,15 @@ fun StudioApp(activity: MainActivity) {
                                 Metric("Motor de render", "3D", "procesamiento remoto", Modifier.weight(1f))
                             }
                         }
+                        item { Block("Crear un video viral") {
+                            Text("Plantillas tipo CapCut, gancho en 3 segundos, escenas editables, subtítulos por palabra y paquete de publicación, gratis en tu teléfono.", color = Muted)
+                            Button(onClick = { tab = 1 }, modifier = Modifier.fillMaxWidth()) {
+                                Icon(Icons.Default.Whatshot, null); Spacer(Modifier.width(8.dp)); Text("Abrir Estudio Viral")
+                            }
+                            OutlinedButton(onClick = { tab = 2 }, modifier = Modifier.fillMaxWidth()) {
+                                Icon(Icons.Default.AutoAwesome, null); Spacer(Modifier.width(8.dp)); Text("Crear escena 3D")
+                            }
+                        } }
                         item { Block("Producción automática de videos") {
                             Text("El estudio envía tus proyectos al motor de renderizado 3D y recibe el MP4 terminado.", color = Muted)
                             Text("Al terminar, FrutiToons Auto descarga el video y lo guarda automáticamente en tu biblioteca.", color = Mint)
@@ -143,9 +152,12 @@ fun StudioApp(activity: MainActivity) {
                         } }
                     }
                     1 -> {
-                        item { Motion3DStudio(activity, Modifier.fillMaxWidth()) }
+                        item { ViralStudio(activity, Modifier.fillMaxWidth()) }
                     }
                     2 -> {
+                        item { Motion3DStudio(activity, Modifier.fillMaxWidth()) }
+                    }
+                    3 -> {
                         item { FrutinovelaCloudLibrary(activity, Modifier.fillMaxWidth(), cloudSession) { cloudSession = it } }
                         item { Block("Biblioteca local") {
                             Text("Tus videos generados se guardan automáticamente en el almacenamiento privado de FrutiToons Auto y permanecen disponibles en este teléfono.", color = Muted)
@@ -155,11 +167,11 @@ fun StudioApp(activity: MainActivity) {
                                 Spacer(Modifier.width(8.dp))
                                 Text("Importar otro MP4 (opcional)")
                             }
-                            Text("Los videos creados desde 3D Studio aparecen aquí automáticamente.", color = Mint, fontSize = 12.sp)
+                            Text("Los videos creados desde Estudio Viral y 3D Studio aparecen aquí automáticamente.", color = Mint, fontSize = 12.sp)
                         } }
                         if (localVideos.isEmpty()) {
                             item { Block("Todavía no hay videos guardados") {
-                                Text("Cuando generes un video desde 3D Studio, aparecerá aquí automáticamente.", color = Muted)
+                                Text("Cuando generes un video desde Estudio Viral o 3D Studio, aparecerá aquí automáticamente.", color = Muted)
                             } }
                         } else {
                             items(localVideos, key = { it.name }) { file ->
@@ -179,13 +191,13 @@ fun StudioApp(activity: MainActivity) {
                         }
                         importMessage?.let { message -> item { Text(message, color = Mint, fontSize = 12.sp) } }
                     }
-                    3 -> {
-                        item { Text("Las conexiones sociales todavía no están activadas. Se configurarán con OAuth en el servidor; nunca guardaremos claves privadas dentro del APK.", color = Muted) }
-                        listOf("YouTube Shorts", "TikTok", "Facebook Reels").forEach { network ->
-                            item { Block(network) { Text("Pendiente de autorización de la plataforma", color = Muted) } }
-                        }
-                    }
                     4 -> {
+                        item { Block("Cuentas y plataformas") {
+                            Text("Las conexiones sociales todavía no están activadas. Se configurarán con OAuth en el servidor; nunca guardaremos claves privadas dentro del APK.", color = Muted)
+                            listOf("YouTube Shorts", "TikTok", "Facebook Reels").forEach { network ->
+                                Text("$network · Pendiente de autorización de la plataforma", color = Muted, fontSize = 12.sp)
+                            }
+                        } }
                         item { Block("Presupuesto") {
                             OutlinedTextField(daily, { daily = it }, label = { Text("Tope diario (USD)") }, modifier = Modifier.fillMaxWidth())
                             OutlinedTextField(monthly, { monthly = it }, label = { Text("Tope mensual (USD)") }, modifier = Modifier.fillMaxWidth())
@@ -200,7 +212,7 @@ fun StudioApp(activity: MainActivity) {
                         } }
                     }
                 }
-                item { Spacer(Modifier.height(18.dp)); Text("Lizh4ck Videos · versión 0.5.0", color = Muted, fontSize = 11.sp) }
+                item { Spacer(Modifier.height(18.dp)); Text("Lizh4ck Videos · versión 0.6.0", color = Muted, fontSize = 11.sp) }
             }
         }
     }
