@@ -11,6 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from stickman_audio import build_audio_filter, generate_marimba, sound_events
+from viral import build_ass, prepublish_check, publish_pack, score_hook
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
@@ -244,6 +245,12 @@ def render(duration=60, voice_file=None):
     final = OUT / f"frutitoons-{stamp}.mp4"
     subtitles = OUT / f"frutitoons-{stamp}.srt"
     subtitles.write_text(build_srt(script, scene_seconds), encoding="utf-8")
+    # Subtítulos ASS con karaoke por palabra y zona segura para TikTok/Reels/Shorts.
+    viral_scenes = [{"visual": f"Escena {i + 1}", "audio": line, "caption": line,
+                     "start_seconds": i * scene_seconds, "duration_seconds": scene_seconds}
+                    for i, line in enumerate(script)]
+    ass_subtitles = OUT / f"frutitoons-{stamp}.ass"
+    ass_subtitles.write_text(build_ass(viral_scenes, style="comic"), encoding="utf-8")
     music = OUT / "stickman-marimba.wav"
     generate_marimba(music, duration)
     events = sound_events(duration, scene_seconds)
@@ -259,7 +266,7 @@ def render(duration=60, voice_file=None):
     mix_command += [
         "-filter_complex", build_audio_filter(duration, voice_index, music_index, events),
         "-map", "0:v:0", "-map", "[a]",
-        "-vf", build_subtitle_filter(subtitles),
+        "-vf", build_subtitle_filter(ass_subtitles),
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "25",
         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
         "-t", f"{duration:.3f}", str(intermediate)
@@ -273,7 +280,11 @@ def render(duration=60, voice_file=None):
                 "format": "1080x1920", "fps": 24, "script": script,
                 "video": str(final.relative_to(ROOT)),
                 "subtitles": str(subtitles.relative_to(ROOT)), "subtitle_format": "mov_text",
-                "subtitles_burned_in": True, "subtitle_style": "high_contrast_social",
+                "subtitles_burned_in": True, "subtitle_style": "ass_karaoke_comic_safe_zone",
+                "ass_subtitles": str(ass_subtitles.relative_to(ROOT)),
+                "hook": script[0], "hook_score": score_hook(script[0]),
+                "publish_pack": publish_pack(story["topic"], script[0]),
+                "prepublish": prepublish_check(viral_scenes, script[0]),
                 "generated_at": now.isoformat(), "cost_usd": 0,
                 "soundtrack": "stickman_original_marimba_with_cc0_sfx",
                 "voice_source": "custom_file" if voice_file is not None else "espeak_ng_character_profiles",
