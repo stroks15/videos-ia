@@ -11,6 +11,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from stickman_audio import build_audio_filter, generate_marimba, sound_events
+from viral import build_ass, prepublish_check, publish_pack, score_hook
+from characters import draw_character
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
@@ -115,31 +117,37 @@ def save_history(story, path=HISTORY, now=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(kept, ensure_ascii=False, indent=2), encoding="utf-8")
 
-def draw_character(draw, cx, cy, name, color, mood):
-    r = 135
-    draw.ellipse((cx-r, cy-r, cx+r, cy+r), fill=color, outline=(35, 38, 48), width=8)
-    draw.ellipse((cx-18, cy-r-38, cx+20, cy-r+8), fill=(78, 145, 75), outline=(35, 38, 48), width=5)
-    for ex in (cx-48, cx+48):
-        draw.ellipse((ex-12, cy-25, ex+12, cy+12), fill=(25, 28, 35))
-    if mood == "angry":
-        draw.line((cx-85, cy-62, cx-25, cy-43), fill=(35, 38, 48), width=9)
-        draw.line((cx+25, cy-43, cx+85, cy-62), fill=(35, 38, 48), width=9)
-    draw.arc((cx-40, cy+20, cx+40, cy+88), 190 if mood == "sad" else 5, 350 if mood == "sad" else 175,
-             fill=(35, 38, 48), width=8)
-    draw.text((cx, cy+175), name, anchor="mm", font=font(34, True), fill="white",
-              stroke_width=3, stroke_fill=(25, 28, 35))
-
 def make_scene(story, index, dialogue, mood):
     img = Image.new("RGB", (W, H), PALETTE["night"])
+    # Escenario: degradado, focos cálidos tras los personajes y suelo.
+    strip = Image.new("RGB", (1, 256))
+    for y in range(256):
+        t = y / 255
+        strip.putpixel((0, y), (int(16 + 26*t), int(22 + 30*t), int(40 + 34*t)))
+    img = strip.resize((W, H))
+    from PIL import ImageFilter
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    for cx in (205, 515):
+        gd.ellipse((cx - 190, 190, cx + 190, 640), fill=(255, 196, 110, 34))
+    for i in range(26):
+        x = (i * 137) % W
+        y = 120 + (i * 89) % 430
+        r = 3 + (i % 4) * 2
+        gd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 224, 160, 90))
+    img.paste(Image.alpha_composite(img.convert("RGBA"),
+              glow.filter(ImageFilter.GaussianBlur(28))).convert("RGB"), (0, 0))
     d = ImageDraw.Draw(img)
-    for y in range(0, H, 10):
-        shade = int(24 + 18*y/H)
-        d.line((0, y, W, y), fill=(shade, shade+8, shade+20), width=10)
+    d.ellipse((-90, 606, W + 90, 800), fill=(30, 38, 58))
+    d.ellipse((-90, 606, W + 90, 776), outline=(92, 120, 140), width=3)
     d.rectangle((25, 35, W-25, H-35), outline=(100, 160, 140), width=5)
     d.text((W//2, 90), "FRUTITOONS  •  FRUTINOVELA", anchor="mm",
            font=font(24, True), fill=PALETTE["yellow"])
-    draw_character(d, 220, 465, story["fruit"], character_profile(story["fruit"])["color"], mood)
-    draw_character(d, 510, 465, story["other"], character_profile(story["other"])["color"], "angry" if mood == "sad" else "sad")
+    draw_character(img, 200, 438, story["fruit"], mood, scale=1.22)
+    draw_character(img, 520, 438, story["other"], "angry" if mood == "sad" else "sad", scale=1.22)
+    for cx, name in ((200, story["fruit"]), (520, story["other"])):
+        d.text((cx, 646), name, anchor="mm", font=font(34, True), fill="white",
+               stroke_width=3, stroke_fill=(25, 28, 35))
     d.rounded_rectangle((42, 760, W-42, 1125), radius=28, fill=(247, 241, 224), outline="white", width=4)
     y = 825
     for line in textwrap.wrap(dialogue, width=30)[:5]:
@@ -244,6 +252,12 @@ def render(duration=60, voice_file=None):
     final = OUT / f"frutitoons-{stamp}.mp4"
     subtitles = OUT / f"frutitoons-{stamp}.srt"
     subtitles.write_text(build_srt(script, scene_seconds), encoding="utf-8")
+    # Subtítulos ASS con karaoke por palabra y zona segura para TikTok/Reels/Shorts.
+    viral_scenes = [{"visual": f"Escena {i + 1}", "audio": line, "caption": line,
+                     "start_seconds": i * scene_seconds, "duration_seconds": scene_seconds}
+                    for i, line in enumerate(script)]
+    ass_subtitles = OUT / f"frutitoons-{stamp}.ass"
+    ass_subtitles.write_text(build_ass(viral_scenes, style="comic"), encoding="utf-8")
     music = OUT / "stickman-marimba.wav"
     generate_marimba(music, duration)
     events = sound_events(duration, scene_seconds)
@@ -259,7 +273,7 @@ def render(duration=60, voice_file=None):
     mix_command += [
         "-filter_complex", build_audio_filter(duration, voice_index, music_index, events),
         "-map", "0:v:0", "-map", "[a]",
-        "-vf", build_subtitle_filter(subtitles),
+        "-vf", build_subtitle_filter(ass_subtitles),
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "25",
         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
         "-t", f"{duration:.3f}", str(intermediate)
@@ -273,7 +287,11 @@ def render(duration=60, voice_file=None):
                 "format": "1080x1920", "fps": 24, "script": script,
                 "video": str(final.relative_to(ROOT)),
                 "subtitles": str(subtitles.relative_to(ROOT)), "subtitle_format": "mov_text",
-                "subtitles_burned_in": True, "subtitle_style": "high_contrast_social",
+                "subtitles_burned_in": True, "subtitle_style": "ass_karaoke_comic_safe_zone",
+                "ass_subtitles": str(ass_subtitles.relative_to(ROOT)),
+                "hook": script[0], "hook_score": score_hook(script[0]),
+                "publish_pack": publish_pack(story["topic"], script[0]),
+                "prepublish": prepublish_check(viral_scenes, script[0]),
                 "generated_at": now.isoformat(), "cost_usd": 0,
                 "soundtrack": "stickman_original_marimba_with_cc0_sfx",
                 "voice_source": "custom_file" if voice_file is not None else "espeak_ng_character_profiles",

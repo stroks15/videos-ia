@@ -1,0 +1,91 @@
+# Estudio Viral · investigación y diseño
+
+Fecha: 22 de diciembre de 2026. Objetivo: convertir FrutiToons Auto de panel +
+biblioteca en un creador de videos virales real, gratis en el teléfono, sin
+copiar código ni diseños propietarios de ninguna app.
+
+## Qué hace cada app investigada y qué se adaptó
+
+| App | Su función estrella | Adaptado a FrutiToons |
+|---|---|---|
+| CapCut | Línea de tiempo, plantillas de tendencia, subtítulos automáticos con estilo, texto a voz, quitar fondo, efectos y música | Plantillas virales por estructura, estilos de subtítulo, asistente por pasos en móvil |
+| OpusClip | De un video largo saca clips, puntuación de viralidad 0-99, reencuadre 9:16, subtítulos animados, programador | Puntuación de gancho como guía de orden (no promesa), paquete de publicación |
+| Descript | Editar el video editando el texto, quitar muletillas y silencios, Studio Sound, contacto visual | Escenas editables como texto (visual/audio/cámara), aviso de ritmo de lectura |
+| Captions | AI Edit con estilos, subtítulos palabra por palabra, quitar pausas, B-roll, doblaje | Subtítulo con palabra activa, zoom suave por escena, estilos de caption |
+| VEED | Subtítulos y traducción, Magic Cut, Clean Audio, kit de marca, plantillas | Estilos reutilizables, revisión previa a exportar |
+| inVideo | Idea/guion → escenas, voz, música, subtítulos; edición conversacional | Idea → gancho → escenas → subtítulos → publicación en 4 pasos |
+| TikTok Creative Center | Tendencias, ganchos en los primeros segundos, zona segura de la interfaz | Gancho en 3 s, vista previa con zonas seguras TikTok/Reels/Shorts |
+
+Reglas de retención aplicadas: proposición en los primeros 3 segundos, texto
+legible en móvil dentro de la zona segura, cambio visual por escena, cierre
+con pregunta/guardado/parte 2 o bucle que conecta con el inicio, y variantes
+de gancho para probar (la puntuación ordena, no garantiza vistas).
+
+## Qué se extrajo de kaloclip-skill (auditoría)
+
+Repo `kalowave-hz/kaloclip-skill` (MIT): es una skill + CLI sin dependencias
+que envuelve la API de pago de Kaloclip/KaloData. No es un editor: gasta
+créditos por guion, video, análisis y clonación de voz, y publica en TikTok
+Shop con producto. No se copió su código ni se usa su API (costaría créditos
+y exige clave). Sí se adaptaron sus patrones de flujo, que son lo valioso:
+
+1. **Vista previa antes de gastar**: todo comando de pago primero imprime el
+   costo exacto (dry-run) y solo ejecuta con confirmación. Aquí: el manifiesto
+   del proyecto declara `cost_preview` y cualquier proveedor de pago futuro
+   exige confirmación con el costo a la vista.
+2. **Idempotencia**: cada envío lleva clave; si el resultado no se confirma,
+   se reintenta con la misma clave y nunca se reenvía a ciegas (evita doble
+   cobro). Queda escrito en el manifiesto y en la skill del proyecto.
+3. **Trabajos asíncronos**: enviar, guardar el id y consultar estado; jamás
+   reenviar un trabajo en cola. Ya existía en 3D Studio; se mantiene.
+4. **Guion estructurado**: por escena, lo que se ve, lo que se escucha y la
+   acción/cámara con tiempos. Es el editor de escenas del Estudio Viral.
+5. **Análisis por tomas y remake de referencia**: descomponer un video que
+   funciona (gancho, orden de escenas, cámara, por qué funciona) y rehacerlo
+   con tu tema. Las plantillas codifican esas estructuras; el análisis
+   automático de un enlace queda como fase siguiente (necesita transcripción).
+6. **Personaje y voz ligados**: identidad estable entre videos. Ya existía en
+   el productor (perfiles de personaje); se conserva.
+7. **Biblioteca de activos reutilizable** y **prechequeo antes de publicar**
+   (cuenta, medio, título, descripción, hora, aviso de IA): es la revisión
+   previa y el paquete de publicación del paso 4.
+8. **Errores accionables**: cada fallo dice qué cambiar. Los avisos de ritmo
+   y de gancho siguen ese patrón.
+
+## Lo implementado en esta ronda (0.6.0)
+
+- Android, pestaña **Crear → Estudio Viral**, asistente de 4 pasos en móvil:
+  1. Idea, 8 plantillas virales y generador de ganchos con puntuación y
+     correcciones concretas.
+  2. Guion por escenas editable (visual/audio/cámara/duración), reordenar,
+     añadir, borrar y aviso de ritmo de lectura por escena.
+  3. Cinco estilos de subtítulo, vista previa 9:16 con zonas seguras de
+     TikTok/Reels/Shorts y revisión previa a exportar.
+  4. Render local MP4 por escenas (gancho, subtítulo con palabra activa,
+     cierre), compartir, exportar proyecto JSON y paquete de publicación
+     (título, portada, descripción, hashtags, comentarios, hora y aviso IA).
+  Borrador guardado en el teléfono. Cuentas se movió dentro de Ajustes.
+- Productor Python `producer/viral.py`: ganchos, escenas, subtítulos ASS con
+  karaoke por palabra en zona segura, paquete de publicación y prechequeo.
+  El episodio diario ahora quema subtítulos ASS karaoke y su `episode.json`
+  incluye gancho, puntuación, paquete y prechequeo.
+- Producción diaria: el episodio, la miniatura, los metadatos y el historial
+  de temas se guardan **antes** de subir a Supabase. Si Supabase falla (por
+  ejemplo, proyecto pausado), el episodio ya no se pierde: queda como
+  artifact 7-30 días y el tema no se repite.
+
+## Límites honestos y fases siguientes
+
+- El render local es 480×854 sin voz; el productor de escritorio/Actions sí
+  genera 1080×1920 con voz, música y karaoke. La voz en el teléfono
+  (TextToSpeech de Android + mezcla AAC) es la fase siguiente.
+- No hay transcripción automática de un video subido (CapCut/Descript) ni
+  análisis de un enlace (Kaloclip/OpusClip): requiere Whisper en el worker.
+  El esquema de escenas ya está listo para recibir esa transcripción.
+- No se publica automáticamente: TikTok/YouTube/Meta exigen OAuth y revisión
+  de la app. El paquete de publicación deja todo listo para compartir.
+- Proveedores de pago (Kaloclip, Kling, Veo…) solo como adaptador opcional
+  con vista previa de costo, confirmación e idempotencia; nunca por defecto.
+- Siguientes pasos sugeridos: voz TTS local y mezcla, importar un MP4 y
+  cortarlo en escenas con subtítulos, variantes A/B de gancho con métricas
+  de retención, y análisis de referencia en el worker.
