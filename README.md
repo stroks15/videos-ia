@@ -140,3 +140,11 @@ el episodio diario ya quema esos subtítulos e incluye todo en `episode.json`.
 La producción diaria guarda episodio, miniatura, metadatos e historial antes
 de subir a Supabase, para que un fallo de subida no pierda el episodio.
 La skill del proyecto vive en `skills/frutitoons-viral/SKILL.md`.
+
+### Personajes detallados por especie
+`producer/characters.py` dibuja cada personaje con su forma real, textura de
+piel (semillas de la fresa, pulpa y hueso del aguacate, poros de la naranja,
+vetas del pepino, granos del elote, escamas de la pitaya, costillas de la
+calabaza), volumen con luz y sombra, hojas o tallo, brazos, pies y rostro
+completo con emociones. Se renderiza a 3x y se reduce con Lanczos; la textura
+usa semilla fija por personaje para que la identidad no cambie entre episodios.
