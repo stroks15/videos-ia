@@ -148,3 +148,10 @@ vetas del pepino, granos del elote, escamas de la pitaya, costillas de la
 calabaza), volumen con luz y sombra, hojas o tallo, brazos, pies y rostro
 completo con emociones. Se renderiza a 3x y se reduce con Lanczos; la textura
 usa semilla fija por personaje para que la identidad no cambie entre episodios.
+
+### Escenas con arte 3D
+Si el repo trae `assets/personajes/<slug>.png` y `assets/escenarios/mansion.jpg`,
+el productor compone cada escena estilo película animada (elenco de gala en la
+mansión). Sin assets usa el dibujo procedural como respaldo. El elenco 3D son
+14 personajes: Fresa, Aguacate, Mango, Zanahoria, Naranja, Pepino, Pitaya,
+Tomate, Manzana, Elote, Limón, Calabaza, Uva y Piña.

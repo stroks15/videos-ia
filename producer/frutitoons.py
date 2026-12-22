@@ -13,6 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 from stickman_audio import build_audio_filter, generate_marimba, sound_events
 from viral import build_ass, prepublish_check, publish_pack, score_hook
 from characters import draw_character
+from scene_assets import make_asset_scene
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
@@ -118,6 +119,11 @@ def save_history(story, path=HISTORY, now=None):
     path.write_text(json.dumps(kept, ensure_ascii=False, indent=2), encoding="utf-8")
 
 def make_scene(story, index, dialogue, mood):
+    # Con assets 3D en el repo, la escena sale estilo película animada;
+    # sin assets, se usa el dibujo procedural como respaldo.
+    asset_scene = make_asset_scene(story, index, dialogue, mood)
+    if asset_scene is not None:
+        return asset_scene
     img = Image.new("RGB", (W, H), PALETTE["night"])
     # Escenario: degradado, focos cálidos tras los personajes y suelo.
     strip = Image.new("RGB", (1, 256))
