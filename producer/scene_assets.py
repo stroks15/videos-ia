@@ -9,6 +9,7 @@ asset, devuelve None y el productor usa el dibujo procedural de
 por un archivo ausente.
 """
 import textwrap
+import zipfile
 import unicodedata
 from functools import lru_cache
 from pathlib import Path
@@ -52,7 +53,28 @@ def _background(assets_dir):
     return None
 
 
+_extracted = False
+
+
+def _ensure_assets():
+    """Si los assets llegaron como ZIP al repo, se descomprimen una vez."""
+    global _extracted
+    if _extracted:
+        return
+    _extracted = True
+    if (ASSETS / "personajes").exists():
+        return
+    bundle = ROOT / "assets-frutitoons-3d.zip"
+    if bundle.exists():
+        with zipfile.ZipFile(bundle) as zf:
+            for member in zf.namelist():
+                if member.startswith("assets/") and ".." not in member:
+                    zf.extract(member, ROOT)
+
+
 def assets_available(fruit, other, assets_dir=None):
+    if assets_dir is None:
+        _ensure_assets()
     assets_dir = str(assets_dir or ASSETS)
     return (_background(assets_dir) is not None
             and _sprite(fruit, assets_dir) is not None
@@ -61,6 +83,8 @@ def assets_available(fruit, other, assets_dir=None):
 
 def make_asset_scene(story, index, dialogue, mood, assets_dir=None):
     """Compone la escena 720x1280 con arte 3D o devuelve None sin assets."""
+    if assets_dir is None:
+        _ensure_assets()
     assets_dir = str(assets_dir or ASSETS)
     background = _background(assets_dir)
     left = _sprite(story["fruit"], assets_dir)
