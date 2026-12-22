@@ -116,3 +116,27 @@ El ZIP es un proyecto Remotion + Three.js con una composición de ejemplo de 44 
 
 ### Revisión visual de episodios
 La producción diaria también genera una miniatura JPG del episodio y la publica como artifact separado para revisar el encuadre antes de descargar o compartir el MP4.
+
+## Estudio Viral · Lizh4ck Videos 0.6.0
+
+Nueva pestaña **Crear** con un asistente de 4 pasos en el teléfono, inspirado
+en los patrones de CapCut, OpusClip, Descript, Captions, VEED, inVideo y el
+flujo seguro de Kaloclip (investigación completa en `docs/estudio-viral.md`):
+
+1. **Idea y plantilla**: 8 estructuras virales (gancho y revelación,
+   frutinovela, antes/después, top 3, producto UGC, tutorial, historia en
+   bucle y reacción) y generador de ganchos con puntuación y correcciones.
+2. **Guion por escenas**: cada escena lleva lo que se ve, lo que se dice,
+   cámara/acción y duración; editable, reordenable y con aviso de ritmo.
+3. **Subtítulos y vista previa**: 5 estilos, palabra activa, vista previa
+   9:16 con zonas seguras de TikTok/Reels/Shorts y revisión previa.
+4. **Exportar y publicar**: render local MP4 por escenas sin marca de agua,
+   proyecto JSON (`lizh4ck.viral.project.v1`) y paquete de publicación con
+   título, portada, descripción, hashtags, comentarios y aviso de IA.
+
+El productor (`producer/viral.py`) genera ganchos, escenas, subtítulos ASS
+con karaoke por palabra en zona segura, paquete de publicación y prechequeo;
+el episodio diario ya quema esos subtítulos e incluye todo en `episode.json`.
+La producción diaria guarda episodio, miniatura, metadatos e historial antes
+de subir a Supabase, para que un fallo de subida no pierda el episodio.
+La skill del proyecto vive en `skills/frutitoons-viral/SKILL.md`.
