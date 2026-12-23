@@ -105,6 +105,36 @@ internal val viralTemplates = listOf(
         listOf("Frase incompleta", "Cómo empezó todo", "El problema crece", "Decisión difícil", "Giro inesperado", "Frase que cierra el bucle")
     ),
     ViralTemplate(
+        "dato-ciencia", "Dato curioso y truco casero", "🧪", "Ciencia, DIY y reciclaje que sorprende",
+        "Dato imposible, explicación en una frase y truco paso a paso con resultado.",
+        35, listOf(Color(0xFF0F766E), Color(0xFF65A30D)),
+        listOf("Dato que parece mentira", "La ciencia en una frase", "Ingredientes o materiales", "El truco paso a paso", "Resultado en primer plano", "¿Qué color o versión harías tú?")
+    ),
+    ViralTemplate(
+        "historia-stickman", "Historia stickman", "✏️", "Historias simples dibujadas, millones de vistas",
+        "Personaje de palitos, problema claro, giro y final que pide parte 2.",
+        45, listOf(Color(0xFF334155), Color(0xFF0F172A)),
+        listOf("Frase que engancha", "El personaje y su problema", "Todo sale mal", "Idea inesperada", "Giro cómico o emotivo", "Final que pide la parte 2")
+    ),
+    ViralTemplate(
+        "cuento-animado", "Cuento animado", "📖", "Cuentos cortos con moraleja y giro",
+        "Había una vez con giro moderno, obstáculo, lección y final sorpresa.",
+        50, listOf(Color(0xFF9A3412), Color(0xFFBE185D)),
+        listOf("Había una vez… pero con giro", "El personaje quiere algo", "Aparece el obstáculo", "Intento que falla", "La lección llega", "Final feliz o sorpresa")
+    ),
+    ViralTemplate(
+        "objeto-que-habla", "Planta u objeto que habla", "🌱", "Consejos de hogar, plantas y cocina",
+        "La planta o el objeto te regaña, explica el error y da el truco correcto.",
+        30, listOf(Color(0xFF166534), Color(0xFF84CC16)),
+        listOf("¡No hagas esto conmigo!", "Soy tu planta u objeto y te explico", "El error que todos cometen", "El truco correcto paso a paso", "Resultado en pocos días", "Guárdalo y sígueme para más secretos")
+    ),
+    ViralTemplate(
+        "novela-romantica", "Novela romántica desde el celular", "💍", "Propuestas, celos y secretos de amor",
+        "Confesión de impacto, rival, prueba de amor y respuesta que pide parte 2.",
+        55, listOf(Color(0xFF9D174D), Color(0xFFF59E0B)),
+        listOf("Propuesta o confesión de impacto", "Ella o él duda", "Aparece el rival o el secreto", "Prueba de amor", "Respuesta inesperada", "¿Aceptará? Parte 2")
+    ),
+    ViralTemplate(
         "reaccion", "Reacción y debate", "💬", "Opinión, polémica sana y comentarios",
         "Postura clara en 3 segundos y pregunta final imposible de ignorar.", 24,
         listOf(Color(0xFF7F1D1D), Color(0xFFEA580C)),
@@ -173,6 +203,11 @@ internal fun buildScenes(template: ViralTemplate, topic: String, hook: String): 
                 "historia-loop" -> "Y por eso nadie te contó la verdad sobre $clean."
                 "reaccion" -> "Ahora dime tú: ¿de qué lado estás?"
                 "producto-ugc" -> "Guárdalo y pruébalo hoy; el enlace está en mi perfil."
+                "dato-ciencia" -> "¿Qué color o versión harías tú? Coméntalo."
+                "historia-stickman" -> "Y eso no fue lo peor… Parte 2 mañana."
+                "cuento-animado" -> "Y colorín colorado, este cuento ha cambiado."
+                "objeto-que-habla" -> "Guárdalo y sígueme para más secretos."
+                "novela-romantica" -> "¿Aceptará? La respuesta en la parte 2."
                 else -> "Guarda este video y dime qué parte te sorprendió más."
             }
             else -> "$beat: esto es lo que cambia en $clean."

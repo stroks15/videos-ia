@@ -89,3 +89,29 @@ y exige clave). Sí se adaptaron sus patrones de flujo, que son lo valioso:
 - Siguientes pasos sugeridos: voz TTS local y mezcla, importar un MP4 y
   cortarlo en escenas con subtítulos, variantes A/B de gancho con métricas
   de retención, y análisis de referencia en el worker.
+
+## Formatos añadidos el 2026-12-22 (versión 0.7.0)
+
+A petición de Edgar, tras analizar sus referencias, el Estudio Viral y
+`producer/viral.py` ganaron cinco plantillas de otros contenidos virales:
+
+- **Dato curioso y truco casero** (`dato-ciencia`): ciencia y DIY tipo
+  "las cáscaras de huevo son casi lo mismo que la tiza" — dato imposible,
+  explicación en una frase, truco paso a paso y pregunta final.
+  Ref: https://youtube.com/shorts/Xcj7fQEiR_Q
+- **Historia stickman** (`historia-stickman`): personaje de palitos con
+  problema claro, todo sale mal, giro y final que pide parte 2, estilo
+  Ricks Clips. Ref: https://youtu.be/_bu-cqTTJq4
+- **Cuento animado** (`cuento-animado`): había una vez con giro moderno,
+  obstáculo, lección y final sorpresa.
+- **Planta u objeto que habla** (`objeto-que-habla`): estilo Zas! Animado,
+  la planta o el objeto regaña al espectador, explica el error y da el truco
+  correcto de hogar, jardinería o cocina.
+  Ref: https://www.tiktok.com/@zasanimado
+- **Novela romántica desde el celular** (`novela-romantica`): propuesta o
+  confesión, rival o secreto, prueba de amor y respuesta en la parte 2.
+  Ref: https://youtu.be/QBb3ED5xoX8
+
+Las 13 plantillas comparten el mismo flujo: gancho en 3 segundos, guion por
+escenas editable, subtítulos por palabra, render local y paquete de
+publicación, gratis y sin créditos.
