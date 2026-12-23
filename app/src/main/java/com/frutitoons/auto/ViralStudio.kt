@@ -302,7 +302,7 @@ fun ViralStudio(activity: MainActivity, modifier: Modifier = Modifier, ideaInici
     LaunchedEffect(Unit) {
         if (ideaInicial.isNotBlank()) {
             rebuildScenes()
-            message = "Tu idea ya es un guion con el formato ${template.name}. Revisa las escenas y exporta tu video."
+            message = "Tu idea ya es un guion con el formato ${template.title}. Revisa las escenas y exporta tu video."
         } else if (scenes.isEmpty()) {
             val saved = prefs.getString("scenes", null)
             val restored = try {
