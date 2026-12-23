@@ -57,3 +57,19 @@ class ViralTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestCrearDesdeIdea(unittest.TestCase):
+    def test_sugiere_formato_por_idea(self):
+        from viral import suggest_template
+        self.assertEqual(suggest_template("Truco con cáscaras de huevo"), "dato-ciencia")
+        self.assertEqual(suggest_template("Mi planta me regaña"), "objeto-que-habla")
+        self.assertEqual(suggest_template("Fresa y el secreto de Aguacate"), "frutinovela")
+        self.assertEqual(suggest_template("Propuesta de matrimonio"), "novela-romantica")
+        self.assertEqual(suggest_template("algo raro"), "gancho-revelacion")
+
+    def test_crear_desde_idea(self):
+        from viral import crear_desde_idea
+        proyecto = crear_desde_idea("Mi planta me regaña por cortarle las raíces")
+        self.assertEqual(proyecto["formato_sugerido"], "objeto-que-habla")
+        self.assertEqual(len(proyecto["scenes"]), 6)
