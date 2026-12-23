@@ -143,9 +143,9 @@ fun StudioApp(activity: MainActivity) {
                                 placeholder = { Text("Ej. Fresa descubre el secreto de Aguacate") },
                                 modifier = Modifier.fillMaxWidth(), minLines = 2
                             )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                listOf("Truco con cáscaras de huevo", "Mi planta me regaña", "Propuesta de matrimonio sorpresa").forEach { ejemplo ->
-                                    AssistChip(onClick = { idea = ejemplo }, label = { Text(ejemplo, fontSize = 11.sp) })
+                            listOf("Truco con cáscaras de huevo", "Mi planta me regaña", "Propuesta de matrimonio sorpresa").forEach { ejemplo ->
+                                OutlinedButton(onClick = { idea = ejemplo }, modifier = Modifier.fillMaxWidth()) {
+                                    Text(ejemplo, fontSize = 12.sp)
                                 }
                             }
                             Button(
