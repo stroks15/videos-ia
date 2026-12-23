@@ -124,3 +124,14 @@ palabras clave (`suggestTemplateForIdea` en Android, `suggest_template` en
 `producer/viral.py`), genera el mejor gancho, arma el guion por escenas y
 abre el Estudio Viral ya en el paso del guion, listo para revisar y
 exportar. Incluye ejemplos tocables para empezar sin pensar.
+
+## Reconstrucción Liz Videos (versión 0.9.0)
+
+La app se reconstruyó con la identidad de la propuesta visual aprobada por
+Edgar: tema oscuro con rosa y dorado, marca «Liz Videos», botón grande
+«Crear video viral», formatos virales en tarjetas deslizables, elenco de 14
+personajes con rol y descripción tocables para crear su capítulo, bloque
+«Episodio de hoy» e «Idea viral del día» que rota según la fecha.
+Navegación: Inicio, Crear, Elenco, Videos y Ajustes. El Estudio Viral, el
+apartado «Crear desde una idea», las escenas 3D (ahora dentro de Crear), la
+biblioteca y las cuentas se conservan completos.
