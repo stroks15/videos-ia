@@ -378,3 +378,36 @@ def sugerir_vestimenta(tema: str) -> str:
         if any(palabra in texto for palabra in palabras):
             return vestimenta
     return "Casual actual"
+
+
+_ESCENARIOS_IA = [
+    "Escenario principal con luz cálida y fondo reconocible",
+    "Acercamiento al personaje con el objeto clave en mano",
+    "Cambio de ángulo: el conflicto se ve en primer plano",
+    "Escenario de tensión con sombras y silencio breve",
+    "Revelación con luz brillante y reacción exagerada",
+    "Cierre mirando a cámara, escenario limpio para el texto final",
+]
+_EMOCIONES_IA = ["sorpresa", "duda", "enojo contenido", "miedo", "alivio", "determinación"]
+_CAMARAS_IA = [
+    "Zoom rápido de entrada", "Primer plano con leve temblor",
+    "Paneo siguiendo la acción", "Plano medio, pausa dramática",
+    "Zoom lento hacia el rostro", "Plano fijo mirando a cámara",
+]
+
+
+def mejorar_guion(escenas):
+    """IA local gratuita: escenario, emoción y cámara por escena.
+
+    Determinista y sin créditos. Para un modelo de lenguaje real está
+    `guion_con_ollama()` en frutinovela_motor (opcional, red local).
+    """
+    mejoradas = []
+    for indice, escena in enumerate(escenas):
+        i = indice % len(_ESCENARIOS_IA)
+        copia = dict(escena)
+        copia["escenario"] = _ESCENARIOS_IA[i]
+        copia["emocion"] = _EMOCIONES_IA[i]
+        copia["camara"] = _CAMARAS_IA[i]
+        mejoradas.append(copia)
+    return mejoradas
