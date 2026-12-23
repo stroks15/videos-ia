@@ -277,3 +277,42 @@ def viral_project(topic, template_id="frutinovela", total_seconds=60, caption_st
         "idempotency_hint": ("Reutiliza la misma clave si un envío a un proveedor de "
                              "pago no confirma su resultado; no reenvíes a ciegas."),
     }
+
+
+_IDEA_RULES = [
+    ("objeto-que-habla", ("planta", "jardín", "jardin", "cocina", "arroz", "hogar",
+                          "limpiar", "orquídea", "orquidea", "menta", "raíces", "raices")),
+    ("dato-ciencia", ("ciencia", "dato", "truco", "cáscara", "cascara", "huevo",
+                      "experimento", "reciclar", "cómo se hace", "como se hace")),
+    ("historia-stickman", ("stickman", "palitos", "dibujo simple")),
+    ("cuento-animado", ("cuento", "había una vez", "habia una vez", "moraleja",
+                        "niños", "ninos")),
+    ("novela-romantica", ("amor", "novia", "novio", "casarte", "boda", "celos",
+                          "romance", "propuesta")),
+    ("frutinovela", ("fresa", "aguacate", "fruta", "herencia", "traición",
+                     "traicion", "mansión", "mansion", "secreto de familia")),
+    ("top-3", ("top", "lista", "consejos", "errores")),
+    ("producto-ugc", ("producto", "vender", "tienda", "precio", "comprar")),
+    ("tutorial-rapido", ("tutorial", "paso a paso", "aprender", "cómo hacer",
+                         "como hacer")),
+    ("antes-despues", ("antes", "después", "despues", "transformación",
+                       "transformacion", "resultado")),
+]
+
+
+def suggest_template(idea):
+    """Elige el formato viral según el tema o idea que escribió el usuario."""
+    text = (idea or "").lower()
+    for template_id, words in _IDEA_RULES:
+        if any(word in text for word in words):
+            return template_id
+    return "gancho-revelacion"
+
+
+def crear_desde_idea(idea, seconds=45):
+    """Tema o idea -> proyecto viral completo: formato, gancho y escenas."""
+    template_id = suggest_template(idea)
+    proyecto = viral_project(idea, template_id, seconds)
+    proyecto["idea"] = idea
+    proyecto["formato_sugerido"] = template_id
+    return proyecto
