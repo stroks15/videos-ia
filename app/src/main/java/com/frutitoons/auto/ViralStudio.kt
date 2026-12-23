@@ -253,15 +253,38 @@ internal fun publishPack(topic: String, template: ViralTemplate, hook: String): 
     )
 }
 
+internal fun suggestTemplateForIdea(idea: String): ViralTemplate {
+    val t = idea.lowercase()
+    fun has(vararg words: String) = words.any { t.contains(it) }
+    val id = when {
+        has("planta", "jardín", "jardin", "cocina", "arroz", "hogar", "limpiar", "orquídea", "orquidea", "menta", "raíces", "raices") -> "objeto-que-habla"
+        has("ciencia", "dato", "truco", "cáscara", "cascara", "huevo", "experimento", "reciclar", "cómo se hace", "como se hace") -> "dato-ciencia"
+        has("stickman", "palitos", "dibujo simple") -> "historia-stickman"
+        has("cuento", "había una vez", "habia una vez", "moraleja", "niños", "ninos") -> "cuento-animado"
+        has("amor", "novia", "novio", "casarte", "boda", "celos", "romance", "propuesta") -> "novela-romantica"
+        has("fresa", "aguacate", "fruta", "herencia", "traición", "traicion", "mansión", "mansion", "secreto de familia") -> "frutinovela"
+        has("top", "lista", "consejos", "errores") -> "top-3"
+        has("producto", "vender", "tienda", "precio", "comprar") -> "producto-ugc"
+        has("tutorial", "paso a paso", "aprender", "cómo hacer", "como hacer") -> "tutorial-rapido"
+        has("antes", "después", "despues", "transformación", "transformacion", "resultado") -> "antes-despues"
+        else -> "gancho-revelacion"
+    }
+    return viralTemplates.first { it.id == id }
+}
+
 @Composable
-fun ViralStudio(activity: MainActivity, modifier: Modifier = Modifier) {
+fun ViralStudio(activity: MainActivity, modifier: Modifier = Modifier, ideaInicial: String = "") {
     val prefs = remember { activity.getSharedPreferences("estudio_viral", android.content.Context.MODE_PRIVATE) }
-    var step by remember { mutableIntStateOf(0) }
-    var topic by remember { mutableStateOf(prefs.getString("topic", "") ?: "") }
-    var templateId by remember { mutableStateOf(prefs.getString("template", viralTemplates[1].id) ?: viralTemplates[1].id) }
+    var step by remember { mutableIntStateOf(if (ideaInicial.isNotBlank()) 1 else 0) }
+    var topic by remember { mutableStateOf(ideaInicial.ifBlank { prefs.getString("topic", "") ?: "" }) }
+    var templateId by remember { mutableStateOf(
+        if (ideaInicial.isNotBlank()) suggestTemplateForIdea(ideaInicial).id
+        else prefs.getString("template", viralTemplates[1].id) ?: viralTemplates[1].id) }
     val template = viralTemplates.firstOrNull { it.id == templateId } ?: viralTemplates.first()
     var hooks by remember { mutableStateOf(generateHooks(topic, template)) }
-    var hook by remember { mutableStateOf(prefs.getString("hook", "") ?: "") }
+    var hook by remember { mutableStateOf(
+        if (ideaInicial.isNotBlank()) generateHooks(ideaInicial, suggestTemplateForIdea(ideaInicial)).firstOrNull() ?: ""
+        else prefs.getString("hook", "") ?: "") }
     var captionId by remember { mutableStateOf(prefs.getString("caption", captionPresets[0].id) ?: captionPresets[0].id) }
     val caption = captionPresets.firstOrNull { it.id == captionId } ?: captionPresets.first()
     var platform by remember { mutableStateOf("TikTok") }
@@ -277,7 +300,10 @@ fun ViralStudio(activity: MainActivity, modifier: Modifier = Modifier) {
         scenes.addAll(buildScenes(template, topic, hook))
     }
     LaunchedEffect(Unit) {
-        if (scenes.isEmpty()) {
+        if (ideaInicial.isNotBlank()) {
+            rebuildScenes()
+            message = "Tu idea ya es un guion con el formato ${template.name}. Revisa las escenas y exporta tu video."
+        } else if (scenes.isEmpty()) {
             val saved = prefs.getString("scenes", null)
             val restored = try {
                 if (saved.isNullOrBlank()) emptyList() else {
