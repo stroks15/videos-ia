@@ -387,7 +387,7 @@ fun StudioApp(activity: MainActivity) {
                         } }
                     }
                 }
-                item { Spacer(Modifier.height(18.dp)); Text("Lizh4ck Videos · versión 1.0.0", color = Muted, fontSize = 11.sp) }
+                item { Spacer(Modifier.height(18.dp)); Text("Lizh4ck Videos · versión 1.1.0", color = Muted, fontSize = 11.sp) }
             }
         }
     }
@@ -590,7 +590,18 @@ internal val vestimentasLiz = listOf(
     VestimentaLiz("Boda", "💍", "propuesta, matrimonio, romance y altar"),
     VestimentaLiz("Invierno", "🧣", "frío, nieve, Navidad y Año Nuevo"),
     VestimentaLiz("Científico", "🧪", "experimentos, datos curiosos y trucos caseros"),
-    VestimentaLiz("Héroe", "🦸", "aventura, rescate, cuento y fantasía")
+    VestimentaLiz("Héroe", "🦸", "aventura, rescate, cuento y fantasía"),
+    VestimentaLiz("Barrio", "🧢", "calle, barrio, chaka, malandro y pleito de esquina"),
+    VestimentaLiz("Patrón", "🤠", "narco de novela, rancho, sicario y poder"),
+    VestimentaLiz("Infantil", "🧸", "niños, pijama, escuela y cuentos dulces"),
+    VestimentaLiz("Bloque", "🧱", "modo bloque tipo Roblox: avatar cuadrado y mundo de cubos"),
+    VestimentaLiz("Princesa", "👸", "reino, castillo, cuento de hadas y corona"),
+    VestimentaLiz("Pirata", "🏴‍☠️", "mar, tesoro, barco y aventura"),
+    VestimentaLiz("Vaquero", "🐴", "rancho, oeste, caballo y pueblo"),
+    VestimentaLiz("Astronauta", "🚀", "espacio, luna, cohete y planetas"),
+    VestimentaLiz("Doctor", "🩺", "hospital, clínica, enfermo y urgencias"),
+    VestimentaLiz("Policía", "🚓", "patrulla, arresto, persecución y ley"),
+    VestimentaLiz("Músico", "🎤", "concierto, banda, reguetón y escenario")
 )
 
 internal fun sugerirVestimenta(tema: String): VestimentaLiz {
@@ -605,8 +616,19 @@ internal fun sugerirVestimenta(tema: String): VestimentaLiz {
         tiene("misterio", "crimen", "detective", "pista", "robo", "asesino", "investiga") -> "Detective"
         tiene("navidad", "nieve", "frío", "frio", "invierno", "año nuevo") -> "Invierno"
         tiene("ciencia", "experimento", "dato", "truco", "cáscara", "cascara", "laboratorio") -> "Científico"
-        tiene("héroe", "heroe", "rescate", "aventura", "cuento", "magia", "dragón", "dragon") -> "Héroe"
         tiene("fiesta", "cumpleaños", "baile", "antro", "celebración", "celebracion") -> "Fiesta"
+        tiene("roblox", "bloque", "avatar", "noob", "cubos", "videojuego") -> "Bloque"
+        tiene("narco", "sicario", "patrón", "patron", "cártel", "cartel", "mafia") -> "Patrón"
+        tiene("barrio", "chaka", "malandro", "esquina", "callejero", "pleito") -> "Barrio"
+        tiene("niño", "niña", "infantil", "pijama", "bebé", "bebe", "escuela") -> "Infantil"
+        tiene("héroe", "heroe", "rescate", "aventura", "cuento", "magia", "dragón", "dragon") -> "Héroe"
+        tiene("princesa", "reino", "castillo", "corona", "hada") -> "Princesa"
+        tiene("pirata", "tesoro", "barco", "capitán", "capitan") -> "Pirata"
+        tiene("vaquero", "rancho", "caballo", "oeste", "pueblo") -> "Vaquero"
+        tiene("espacio", "luna", "cohete", "planeta", "astronauta", "estrella") -> "Astronauta"
+        tiene("hospital", "doctor", "clínica", "clinica", "enfermo", "urgencias") -> "Doctor"
+        tiene("policía", "policia", "patrulla", "arresto", "persecución", "persecucion") -> "Policía"
+        tiene("concierto", "banda", "reguetón", "regueton", "cantante", "escenario") -> "Músico"
         tiene("mansión", "mansion", "herencia", "gala", "premio", "millonaria") -> "Gala"
         else -> "Casual actual"
     }
@@ -666,4 +688,64 @@ internal val elencoExtraLiz = listOf(
     PersonajeLiz("Rival", "😏", "La tercera en discordia", "Aparece justo en la propuesta de matrimonio.", "Novela romántica", "Fiesta")
 )
 
-internal val elencoLiz = elencoFrutinovelaLiz + elencoExtraLiz
+
+internal val elencoExtra2Liz = listOf(
+    // Más frutas de frutinovela
+    PersonajeLiz("Sandía", "🍉", "La generosa", "Grande, dulce y con la casa siempre llena de visitas.", "Frutinovela", "Fiesta"),
+    PersonajeLiz("Plátano", "🍌", "El resbaloso", "Siempre se cae justo cuando iba a decir la verdad.", "Frutinovela", "Casual actual"),
+    PersonajeLiz("Coco", "🥥", "El duro", "Por fuera piedra, por dentro agua dulce: no llora en público.", "Frutinovela", "Playa"),
+    PersonajeLiz("Cereza", "🍒", "Las gemelas", "Dos hermanas inseparables que se hacen pasar una por otra.", "Frutinovela", "Fiesta"),
+    PersonajeLiz("Kiwi", "🥝", "El tímido", "Peludo y callado: guarda el secreto más grande.", "Frutinovela", "Casual actual"),
+    PersonajeLiz("Durazno", "🍑", "La coqueta", "Suave, dulce y peligrosa para los galanes.", "Frutinovela", "Gala"),
+    PersonajeLiz("Pera", "🍐", "La elegante", "Fina y sarcástica: critica todo con una sonrisa.", "Frutinovela", "Gala"),
+    PersonajeLiz("Granada", "🍎", "La explosiva", "Guarda mil secretos rojos y estalla en el peor momento.", "Frutinovela", "Gala"),
+    PersonajeLiz("Melón", "🍈", "El bonachón", "Redondo, alegre y el mejor amigo de todos.", "Frutinovela", "Casual actual"),
+    PersonajeLiz("Papaya", "🧡", "La tropical", "Llega del calor con noticias que queman.", "Frutinovela", "Playa"),
+    PersonajeLiz("Guayaba", "🍈", "La del pueblo", "Sencilla y directa: dice lo que la mansión calla.", "Frutinovela", "Casual actual"),
+    PersonajeLiz("Chile", "🌶️", "El picante", "Explota con una palabra y quema a quien se acerque.", "Frutinovela", "Barrio"),
+    // Frutas de barrio peligrosas
+    PersonajeLiz("Plátano Chaka", "🍌", "El de la esquina", "Gorra, cadena y respeto en la cuadra: nadie lo mueve.", "Barrio peligroso", "Barrio"),
+    PersonajeLiz("Limón Sicario", "🍋", "El frío", "Ácido y silencioso: aparece, cobra y desaparece.", "Barrio peligroso", "Patrón"),
+    PersonajeLiz("Coco Patrón", "🥥", "El jefe", "Manda en el barrio desde su silla de plástico.", "Barrio peligroso", "Patrón"),
+    PersonajeLiz("Chile Bravo", "🌶️", "El bravo", "Busca pleito por deporte y nunca pierde en su calle.", "Barrio peligroso", "Barrio"),
+    PersonajeLiz("Cebolla del Barrio", "🧅", "La que hace llorar", "Capas y capas de secretos: quien la pela, llora.", "Barrio peligroso", "Barrio"),
+    PersonajeLiz("Ajo Malandro", "🧄", "El escurridizo", "Nadie lo atrapa: huele el peligro antes que todos.", "Barrio peligroso", "Barrio"),
+    PersonajeLiz("Sandía Narca", "🍉", "La patrona", "Reina del mercado y de la plaza: su palabra es ley.", "Barrio peligroso", "Patrón"),
+    PersonajeLiz("Piña de la Plaza", "🍍", "La comerciante dura", "Controla los puestos y cobra piso en piñas.", "Barrio peligroso", "Patrón"),
+    PersonajeLiz("Mango Pollero", "🥭", "El que cruza", "Conoce todos los caminos y cobra por pasar.", "Barrio peligroso", "Vaquero"),
+    PersonajeLiz("Uva de la Banda", "🍇", "La de la banda", "Nunca anda sola: su racimo la respalda siempre.", "Barrio peligroso", "Barrio"),
+    // Infantiles
+    PersonajeLiz("Osito", "🧸", "El tierno", "Abrazos, miel y siestas: el amigo de todos.", "Infantil", "Infantil"),
+    PersonajeLiz("Gatito", "🐱", "El curioso", "Se mete en cajas, cajones y problemas chiquitos.", "Infantil", "Infantil"),
+    PersonajeLiz("Perrito", "🐶", "El fiel", "Corre, ladra y siempre vuelve con su niño.", "Infantil", "Infantil"),
+    PersonajeLiz("Pollito", "🐤", "El chiquito", "Pía por todo y se pierde en el patio.", "Infantil", "Infantil"),
+    PersonajeLiz("Unicornio", "🦄", "El mágico", "Arcoíris, brillo y deseos para niños buenos.", "Infantil", "Princesa"),
+    PersonajeLiz("Dino Bebé", "🦕", "El grandote dulce", "Enorme por fuera, bebé por dentro.", "Infantil", "Infantil"),
+    PersonajeLiz("Robotito", "🤖", "El inventor", "Arma juguetes y aprende emociones.", "Infantil", "Astronauta"),
+    PersonajeLiz("Hadita", "🧚", "La de los deseos", "Polvo de hadas y travesuras buenas.", "Infantil", "Princesa"),
+    PersonajeLiz("Cerdito", "🐷", "El comelón", "Lodo, manzanas y risas en la granja.", "Infantil", "Vaquero"),
+    PersonajeLiz("Pingüino", "🐧", "El bailarín", "Resbala, gira y baila en el hielo.", "Infantil", "Invierno"),
+    // Modo bloque tipo Roblox
+    PersonajeLiz("Noob Bloque", "🟨", "El nuevo", "Avatar amarillo recién llegado: todo le sale chueco.", "Modo bloque", "Bloque"),
+    PersonajeLiz("Pro Bloque", "🧱", "El experto", "Construye mansiones de cubos en minutos.", "Modo bloque", "Bloque"),
+    PersonajeLiz("Reina Bloque", "👑", "La reina del servidor", "Corona cuadrada y castillo de bloques rosas.", "Modo bloque", "Princesa"),
+    PersonajeLiz("Constructor", "🏗️", "El arquitecto", "Levanta ciudades enteras bloque por bloque.", "Modo bloque", "Bloque"),
+    PersonajeLiz("Hacker Bloque", "💻", "El misterioso", "Aparece en servidores ajenos y deja pistas.", "Modo bloque", "Detective"),
+    PersonajeLiz("Zombie Bloque", "🧟", "El de la noche", "Sale cuando el servidor se apaga.", "Modo bloque", "Bloque"),
+    PersonajeLiz("Policía Bloque", "🚓", "El de la ley", "Persigue ladrones de cubos por la ciudad.", "Modo bloque", "Policía"),
+    PersonajeLiz("Millonaria Bloque", "💎", "La rica", "Mansión, carros y diamantes de bloque.", "Modo bloque", "Gala"),
+    // Ampliar los demás mundos
+    PersonajeLiz("Suculenta", "🪴", "La independiente", "Casi no pide agua y juzga a las demás plantas.", "Planta u objeto que habla", "Casual actual"),
+    PersonajeLiz("Licuadora", "🥤", "La escandalosa", "Grita cada mañana y mezcla todos los chismes.", "Planta u objeto que habla", "Chef"),
+    PersonajeLiz("Televisión", "📺", "La chismosa", "Sabe las novelas, las noticias y tus secretos.", "Planta u objeto que habla", "Casual actual"),
+    PersonajeLiz("Búho", "🦉", "El sabio", "Ve de noche lo que nadie ve de día.", "Cuento animado", "Detective"),
+    PersonajeLiz("Dragón", "🐲", "El gruñón bueno", "Escupe fuego cuando se enoja, pero cuida el reino.", "Cuento animado", "Héroe"),
+    PersonajeLiz("Palito Jefe", "👔", "El jefe", "Stickman con corbata que manda y se equivoca.", "Historia stickman", "Oficina"),
+    PersonajeLiz("Palita Doctora", "🩺", "La doctora", "Cura a Palito cada capítulo.", "Historia stickman", "Doctor"),
+    PersonajeLiz("Volcán", "🌋", "El explosivo", "Dato curioso con lava de colores.", "Dato curioso", "Científico"),
+    PersonajeLiz("Imán", "🧲", "El pegajoso", "Atrae metales y problemas.", "Dato curioso", "Científico"),
+    PersonajeLiz("Suegra", "👵", "La suegra", "Llega sin avisar y opina de todo.", "Novela romántica", "Gala"),
+    PersonajeLiz("Ex", "📱", "El ex", "Manda mensaje justo el día de la boda.", "Novela romántica", "Casual actual")
+)
+
+internal val elencoLiz = elencoFrutinovelaLiz + elencoExtraLiz + elencoExtra2Liz
