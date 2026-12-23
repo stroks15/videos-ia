@@ -152,3 +152,20 @@ Inicio y en Elenco, y viaja en la idea al crear el video. El bloque
 aplicarlo a todo el elenco de un toque; la misma regla vive en
 `producer/viral.py` como `sugerir_vestimenta()` y `crear_desde_idea` incluye
 `vestimenta_sugerida`.
+
+## Elenco total y modo bloque (versión 1.1.0)
+
+El elenco crece a 81 personajes: más frutas de frutinovela (Sandía, Plátano,
+Coco, Cereza, Kiwi, Durazno, Pera, Granada, Melón, Papaya, Guayaba, Chile),
+categoría **Barrio peligroso** (Plátano Chaka, Limón Sicario, Coco Patrón,
+Chile Bravo, Cebolla del Barrio, Ajo Malandro, Sandía Narca, Piña de la
+Plaza, Mango Pollero, Uva de la Banda), categoría **Infantil** (Osito,
+Gatito, Perrito, Pollito, Unicornio, Dino Bebé, Robotito, Hadita, Cerdito,
+Pingüino), categoría **Modo bloque** estilo avatar cuadrado tipo Roblox
+(Noob, Pro, Reina, Constructor, Hacker, Zombie, Policía y Millonaria Bloque,
+personajes genéricos propios, sin activos de la marca) y ampliación de
+planta/objeto, cuento, stickman, dato curioso y novela romántica.
+
+Vestimentas nuevas: Barrio, Patrón, Infantil, Bloque, Princesa, Pirata,
+Vaquero, Astronauta, Doctor, Policía y Músico (23 en total), con la misma
+sugerencia automática por tema en app y productor.

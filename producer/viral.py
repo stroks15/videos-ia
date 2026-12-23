@@ -332,6 +332,17 @@ VESTIMENTAS = [
     ("Invierno", "frío, nieve, Navidad y Año Nuevo"),
     ("Científico", "experimentos, datos curiosos y trucos caseros"),
     ("Héroe", "aventura, rescate, cuento y fantasía"),
+    ("Barrio", "calle, barrio, chaka, malandro y pleito de esquina"),
+    ("Patrón", "narco de novela, rancho, sicario y poder"),
+    ("Infantil", "niños, pijama, escuela y cuentos dulces"),
+    ("Bloque", "modo bloque tipo Roblox: avatar cuadrado y mundo de cubos"),
+    ("Princesa", "reino, castillo, cuento de hadas y corona"),
+    ("Pirata", "mar, tesoro, barco y aventura"),
+    ("Vaquero", "rancho, oeste, caballo y pueblo"),
+    ("Astronauta", "espacio, luna, cohete y planetas"),
+    ("Doctor", "hospital, clínica, enfermo y urgencias"),
+    ("Policía", "patrulla, arresto, persecución y ley"),
+    ("Músico", "concierto, banda, reguetón y escenario"),
 ]
 
 _VESTIMENTA_RULES = [
@@ -343,8 +354,19 @@ _VESTIMENTA_RULES = [
     (("misterio", "crimen", "detective", "pista", "robo", "asesino", "investiga"), "Detective"),
     (("navidad", "nieve", "frío", "frio", "invierno", "año nuevo"), "Invierno"),
     (("ciencia", "experimento", "dato", "truco", "cáscara", "cascara", "laboratorio"), "Científico"),
-    (("héroe", "heroe", "rescate", "aventura", "cuento", "magia", "dragón", "dragon"), "Héroe"),
     (("fiesta", "cumpleaños", "baile", "antro", "celebración", "celebracion"), "Fiesta"),
+    (("niño", "niña", "infantil", "pijama", "bebé", "bebe", "escuela"), "Infantil"),
+    (("héroe", "heroe", "rescate", "aventura", "cuento", "magia", "dragón", "dragon"), "Héroe"),
+    (("roblox", "bloque", "avatar", "noob", "cubos", "videojuego"), "Bloque"),
+    (("narco", "sicario", "patrón", "patron", "cártel", "cartel", "mafia"), "Patrón"),
+    (("barrio", "chaka", "malandro", "esquina", "callejero", "pleito"), "Barrio"),
+    (("princesa", "reino", "castillo", "corona", "hada"), "Princesa"),
+    (("pirata", "tesoro", "barco", "capitán", "capitan"), "Pirata"),
+    (("vaquero", "rancho", "caballo", "oeste", "pueblo"), "Vaquero"),
+    (("espacio", "luna", "cohete", "planeta", "astronauta", "estrella"), "Astronauta"),
+    (("hospital", "doctor", "clínica", "clinica", "enfermo", "urgencias"), "Doctor"),
+    (("policía", "policia", "patrulla", "arresto", "persecución", "persecucion"), "Policía"),
+    (("concierto", "banda", "reguetón", "regueton", "cantante", "escenario"), "Músico"),
     (("mansión", "mansion", "herencia", "gala", "premio", "millonaria"), "Gala"),
 ]
 
