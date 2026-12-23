@@ -135,3 +135,20 @@ personajes con rol y descripción tocables para crear su capítulo, bloque
 Navegación: Inicio, Crear, Elenco, Videos y Ajustes. El Estudio Viral, el
 apartado «Crear desde una idea», las escenas 3D (ahora dentro de Crear), la
 biblioteca y las cuentas se conservan completos.
+
+## Elenco ampliado y vestimenta intercambiable (versión 1.0.0)
+
+El elenco crece de 14 a 30 personajes agrupados por tipo de contenido:
+Frutinovela (14 frutas), Planta u objeto que habla (Orquídea, Cactus, Arroz,
+Sartén, Refrigerador), Cuento animado (Lobo, Conejo, Tortuga, Zorro),
+Historia stickman (Palito, Palita), Dato curioso (Profe Dato, Huevo) y
+Novela romántica (Valentina, Mauricio, Rival), con filtro por categoría.
+
+Cada personaje tiene vestimenta intercambiable dentro de la app: Gala,
+Casual actual, Fiesta, Playa, Oficina, Deporte, Chef, Detective, Boda,
+Invierno, Científico y Héroe. La elección se guarda en el teléfono, se ve en
+Inicio y en Elenco, y viaja en la idea al crear el video. El bloque
+«Vestimenta según el video» sugiere el atuendo según el tema escrito y puede
+aplicarlo a todo el elenco de un toque; la misma regla vive en
+`producer/viral.py` como `sugerir_vestimenta()` y `crear_desde_idea` incluye
+`vestimenta_sugerida`.
