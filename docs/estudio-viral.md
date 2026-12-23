@@ -115,3 +115,12 @@ A petición de Edgar, tras analizar sus referencias, el Estudio Viral y
 Las 13 plantillas comparten el mismo flujo: gancho en 3 segundos, guion por
 escenas editable, subtítulos por palabra, render local y paquete de
 publicación, gratis y sin créditos.
+
+## Crear desde una idea (versión 0.8.0)
+
+La pantalla principal ganó el apartado **«Crear desde una idea»**: Edgar
+escribe un tema o idea, toca «Crear mi video» y la app elige el formato por
+palabras clave (`suggestTemplateForIdea` en Android, `suggest_template` en
+`producer/viral.py`), genera el mejor gancho, arma el guion por escenas y
+abre el Estudio Viral ya en el paso del guion, listo para revisar y
+exportar. Incluye ejemplos tocables para empezar sin pensar.

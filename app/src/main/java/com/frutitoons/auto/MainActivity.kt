@@ -54,6 +54,8 @@ fun StudioApp(activity: MainActivity) {
     val localVideos = remember { mutableStateListOf<File>() }
     var cloudSession by remember { mutableStateOf(loadSupabaseSession(activity)) }
     var importMessage by remember { mutableStateOf<String?>(null) }
+    var idea by remember { mutableStateOf("") }
+    var ideaParaCrear by remember { mutableStateOf("") }
 
     fun refreshVideos() {
         val folder = File(activity.filesDir, "videos")
@@ -133,6 +135,27 @@ fun StudioApp(activity: MainActivity) {
                                 Metric("Motor de render", "3D", "procesamiento remoto", Modifier.weight(1f))
                             }
                         }
+                        item { Block("Crear desde una idea") {
+                            Text("Escribe un tema o una idea y la app elige el formato, arma el gancho y el guion por escenas, listo para exportar tu video.", color = Muted)
+                            OutlinedTextField(
+                                value = idea, onValueChange = { idea = it },
+                                label = { Text("Tu tema o idea") },
+                                placeholder = { Text("Ej. Fresa descubre el secreto de Aguacate") },
+                                modifier = Modifier.fillMaxWidth(), minLines = 2
+                            )
+                            listOf("Truco con cáscaras de huevo", "Mi planta me regaña", "Propuesta de matrimonio sorpresa").forEach { ejemplo ->
+                                OutlinedButton(onClick = { idea = ejemplo }, modifier = Modifier.fillMaxWidth()) {
+                                    Text(ejemplo, fontSize = 12.sp)
+                                }
+                            }
+                            Button(
+                                onClick = { ideaParaCrear = idea.trim(); tab = 1 },
+                                enabled = idea.isNotBlank(),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Default.AutoAwesome, null); Spacer(Modifier.width(8.dp)); Text("Crear mi video")
+                            }
+                        } }
                         item { Block("Crear un video viral") {
                             Text("Plantillas tipo CapCut, gancho en 3 segundos, escenas editables, subtítulos por palabra y paquete de publicación, gratis en tu teléfono.", color = Muted)
                             Button(onClick = { tab = 1 }, modifier = Modifier.fillMaxWidth()) {
@@ -152,7 +175,7 @@ fun StudioApp(activity: MainActivity) {
                         } }
                     }
                     1 -> {
-                        item { ViralStudio(activity, Modifier.fillMaxWidth()) }
+                        item { ViralStudio(activity, Modifier.fillMaxWidth(), ideaParaCrear) }
                     }
                     2 -> {
                         item { Motion3DStudio(activity, Modifier.fillMaxWidth()) }
@@ -212,7 +235,7 @@ fun StudioApp(activity: MainActivity) {
                         } }
                     }
                 }
-                item { Spacer(Modifier.height(18.dp)); Text("Lizh4ck Videos · versión 0.7.0", color = Muted, fontSize = 11.sp) }
+                item { Spacer(Modifier.height(18.dp)); Text("Lizh4ck Videos · versión 0.8.0", color = Muted, fontSize = 11.sp) }
             }
         }
     }
