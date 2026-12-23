@@ -24,7 +24,8 @@
     "formato": "9:16 cuerpo completo"
   },
   "lotes_completados": [
-    "novela-romantica x5 estilos"
+    "novela-romantica x5 estilos",
+    "barrio-peligroso x5 estilos"
   ],
   "personajes": [
     {
@@ -135,6 +136,116 @@
         "roblox": "assets/personajes/v2/novela-romantica/roblox/novia-fugitiva.png",
         "stickman": "assets/personajes/v2/novela-romantica/stickman/novia-fugitiva.png",
         "frutinovela": "assets/personajes/v2/novela-romantica/frutinovela/novia-fugitiva.png"
+      }
+    },
+    {
+      "nombre": "Plátano Chaka",
+      "categoria": "barrio-peligroso",
+      "variantes": {
+        "reales": "assets/personajes/v2/barrio-peligroso/reales/platano-chaka.png",
+        "animado-3d": "assets/personajes/v2/barrio-peligroso/animado-3d/platano-chaka.png",
+        "roblox": "assets/personajes/v2/barrio-peligroso/roblox/platano-chaka.png",
+        "stickman": "assets/personajes/v2/barrio-peligroso/stickman/platano-chaka.png",
+        "frutinovela": "assets/personajes/v2/barrio-peligroso/frutinovela/platano-chaka.png"
+      }
+    },
+    {
+      "nombre": "Limón Sicario",
+      "categoria": "barrio-peligroso",
+      "variantes": {
+        "reales": "assets/personajes/v2/barrio-peligroso/reales/limon-sicario.png",
+        "animado-3d": "assets/personajes/v2/barrio-peligroso/animado-3d/limon-sicario.png",
+        "roblox": "assets/personajes/v2/barrio-peligroso/roblox/limon-sicario.png",
+        "stickman": "assets/personajes/v2/barrio-peligroso/stickman/limon-sicario.png",
+        "frutinovela": "assets/personajes/v2/barrio-peligroso/frutinovela/limon-sicario.png"
+      }
+    },
+    {
+      "nombre": "Coco Patrón",
+      "categoria": "barrio-peligroso",
+      "variantes": {
+        "reales": "assets/personajes/v2/barrio-peligroso/reales/coco-patron.png",
+        "animado-3d": "assets/personajes/v2/barrio-peligroso/animado-3d/coco-patron.png",
+        "roblox": "assets/personajes/v2/barrio-peligroso/roblox/coco-patron.png",
+        "stickman": "assets/personajes/v2/barrio-peligroso/stickman/coco-patron.png",
+        "frutinovela": "assets/personajes/v2/barrio-peligroso/frutinovela/coco-patron.png"
+      }
+    },
+    {
+      "nombre": "Chile Bravo",
+      "categoria": "barrio-peligroso",
+      "variantes": {
+        "reales": "assets/personajes/v2/barrio-peligroso/reales/chile-bravo.png",
+        "animado-3d": "assets/personajes/v2/barrio-peligroso/animado-3d/chile-bravo.png",
+        "roblox": "assets/personajes/v2/barrio-peligroso/roblox/chile-bravo.png",
+        "stickman": "assets/personajes/v2/barrio-peligroso/stickman/chile-bravo.png",
+        "frutinovela": "assets/personajes/v2/barrio-peligroso/frutinovela/chile-bravo.png"
+      }
+    },
+    {
+      "nombre": "Cebolla del Barrio",
+      "categoria": "barrio-peligroso",
+      "variantes": {
+        "reales": "assets/personajes/v2/barrio-peligroso/reales/cebolla-del-barrio.png",
+        "animado-3d": "assets/personajes/v2/barrio-peligroso/animado-3d/cebolla-del-barrio.png",
+        "roblox": "assets/personajes/v2/barrio-peligroso/roblox/cebolla-del-barrio.png",
+        "stickman": "assets/personajes/v2/barrio-peligroso/stickman/cebolla-del-barrio.png",
+        "frutinovela": "assets/personajes/v2/barrio-peligroso/frutinovela/cebolla-del-barrio.png"
+      }
+    },
+    {
+      "nombre": "Ajo Malandro",
+      "categoria": "barrio-peligroso",
+      "variantes": {
+        "reales": "assets/personajes/v2/barrio-peligroso/reales/ajo-malandro.png",
+        "animado-3d": "assets/personajes/v2/barrio-peligroso/animado-3d/ajo-malandro.png",
+        "roblox": "assets/personajes/v2/barrio-peligroso/roblox/ajo-malandro.png",
+        "stickman": "assets/personajes/v2/barrio-peligroso/stickman/ajo-malandro.png",
+        "frutinovela": "assets/personajes/v2/barrio-peligroso/frutinovela/ajo-malandro.png"
+      }
+    },
+    {
+      "nombre": "Sandía Narca",
+      "categoria": "barrio-peligroso",
+      "variantes": {
+        "reales": "assets/personajes/v2/barrio-peligroso/reales/sandia-narca.png",
+        "animado-3d": "assets/personajes/v2/barrio-peligroso/animado-3d/sandia-narca.png",
+        "roblox": "assets/personajes/v2/barrio-peligroso/roblox/sandia-narca.png",
+        "stickman": "assets/personajes/v2/barrio-peligroso/stickman/sandia-narca.png",
+        "frutinovela": "assets/personajes/v2/barrio-peligroso/frutinovela/sandia-narca.png"
+      }
+    },
+    {
+      "nombre": "Piña de la Plaza",
+      "categoria": "barrio-peligroso",
+      "variantes": {
+        "reales": "assets/personajes/v2/barrio-peligroso/reales/pina-de-la-plaza.png",
+        "animado-3d": "assets/personajes/v2/barrio-peligroso/animado-3d/pina-de-la-plaza.png",
+        "roblox": "assets/personajes/v2/barrio-peligroso/roblox/pina-de-la-plaza.png",
+        "stickman": "assets/personajes/v2/barrio-peligroso/stickman/pina-de-la-plaza.png",
+        "frutinovela": "assets/personajes/v2/barrio-peligroso/frutinovela/pina-de-la-plaza.png"
+      }
+    },
+    {
+      "nombre": "Mango Pollero",
+      "categoria": "barrio-peligroso",
+      "variantes": {
+        "reales": "assets/personajes/v2/barrio-peligroso/reales/mango-pollero.png",
+        "animado-3d": "assets/personajes/v2/barrio-peligroso/animado-3d/mango-pollero.png",
+        "roblox": "assets/personajes/v2/barrio-peligroso/roblox/mango-pollero.png",
+        "stickman": "assets/personajes/v2/barrio-peligroso/stickman/mango-pollero.png",
+        "frutinovela": "assets/personajes/v2/barrio-peligroso/frutinovela/mango-pollero.png"
+      }
+    },
+    {
+      "nombre": "Uva de la Banda",
+      "categoria": "barrio-peligroso",
+      "variantes": {
+        "reales": "assets/personajes/v2/barrio-peligroso/reales/uva-de-la-banda.png",
+        "animado-3d": "assets/personajes/v2/barrio-peligroso/animado-3d/uva-de-la-banda.png",
+        "roblox": "assets/personajes/v2/barrio-peligroso/roblox/uva-de-la-banda.png",
+        "stickman": "assets/personajes/v2/barrio-peligroso/stickman/uva-de-la-banda.png",
+        "frutinovela": "assets/personajes/v2/barrio-peligroso/frutinovela/uva-de-la-banda.png"
       }
     }
   ]
