@@ -228,3 +228,7 @@ Lote: 14 frutinovelas, barrio/escuela/música/terror femeninas, stickwomen,
 Roblox femeninas, cuento femenino, Señorita Ladra y Gata Influencer reales
 con alta costura, y novela romántica real. Activos en
 `assets/personajes/v2/femeninas-v21/` vía ZIP por navegador.
+
+Segundo lote v2 completado: Barrio peligroso, 10 personajes × 5 estilos =
+50 activos en `assets/personajes/v2/barrio-peligroso/`, registrados en
+`data/catalogo_v2.json`, ZIP por navegador.
