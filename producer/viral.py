@@ -315,4 +315,44 @@ def crear_desde_idea(idea, seconds=45):
     proyecto = viral_project(idea, template_id, seconds)
     proyecto["idea"] = idea
     proyecto["formato_sugerido"] = template_id
+    proyecto["vestimenta_sugerida"] = sugerir_vestimenta(idea)
     return proyecto
+
+
+VESTIMENTAS = [
+    ("Gala", "mansión, herencia, premios y drama elegante"),
+    ("Casual actual", "calle, casa, escuela y vida diaria"),
+    ("Fiesta", "cumpleaños, antro, celebración y baile"),
+    ("Playa", "vacaciones, mar, alberca y verano"),
+    ("Oficina", "trabajo, negocios, juicio y abogados"),
+    ("Deporte", "ejercicio, fútbol, reto y competencia"),
+    ("Chef", "cocina, recetas, restaurante y trucos de comida"),
+    ("Detective", "misterio, crimen, pistas e investigación"),
+    ("Boda", "propuesta, matrimonio, romance y altar"),
+    ("Invierno", "frío, nieve, Navidad y Año Nuevo"),
+    ("Científico", "experimentos, datos curiosos y trucos caseros"),
+    ("Héroe", "aventura, rescate, cuento y fantasía"),
+]
+
+_VESTIMENTA_RULES = [
+    (("boda", "casar", "matrimonio", "propuesta", "altar", "novia", "novio"), "Boda"),
+    (("playa", "mar", "alberca", "vacaciones", "verano", "arena"), "Playa"),
+    (("oficina", "trabajo", "juicio", "abogado", "negocio", "empresa", "jefe"), "Oficina"),
+    (("fútbol", "futbol", "deporte", "ejercicio", "gym", "correr", "partido", "reto"), "Deporte"),
+    (("cocina", "receta", "restaurante", "chef", "comida", "arroz", "sartén", "sarten"), "Chef"),
+    (("misterio", "crimen", "detective", "pista", "robo", "asesino", "investiga"), "Detective"),
+    (("navidad", "nieve", "frío", "frio", "invierno", "año nuevo"), "Invierno"),
+    (("ciencia", "experimento", "dato", "truco", "cáscara", "cascara", "laboratorio"), "Científico"),
+    (("héroe", "heroe", "rescate", "aventura", "cuento", "magia", "dragón", "dragon"), "Héroe"),
+    (("fiesta", "cumpleaños", "baile", "antro", "celebración", "celebracion"), "Fiesta"),
+    (("mansión", "mansion", "herencia", "gala", "premio", "millonaria"), "Gala"),
+]
+
+
+def sugerir_vestimenta(tema: str) -> str:
+    """Vestimenta recomendada según el tema del video."""
+    texto = (tema or "").lower()
+    for palabras, vestimenta in _VESTIMENTA_RULES:
+        if any(palabra in texto for palabra in palabras):
+            return vestimenta
+    return "Casual actual"
