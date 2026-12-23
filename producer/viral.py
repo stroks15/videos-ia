@@ -50,6 +50,12 @@ TEMPLATES = {
                          "Respuesta inesperada", "¿Aceptará? Parte 2"],
     "reaccion": ["Postura fuerte", "Lo que todos creen", "Lo que en realidad pasa",
                  "Ejemplo concreto", "Mi conclusión", "¿Tú de qué lado estás?"],
+    "senorita-ladra": ["Ladrido de impacto mirando a cámara", "La diva juzga la situación", "Ladra la verdad incómoda", "Todos reaccionan", "Segunda verdad más fuerte", "¿A quién le ladro mañana?"],
+    "mascota-que-habla": ["La mascota mira a cámara y habla", "Lo que piensa de su humano", "La travesura de hoy", "El humano no entiende nada", "La mascota gana", "Etiqueta a tu mascota"],
+    "terror-3am": ["Son las 3 a. m. y algo se mueve", "La regla que no debes romper", "Primer ruido extraño", "La sombra se acerca", "El susto", "¿Te atreves a la parte 2?"],
+    "reto-viral": ["El reto en una frase", "Primer intento fallido", "El truco que nadie conoce", "Lo logra por poco", "Reacción final", "Inténtalo y etiquétame"],
+    "chisme-de-barrio": ["¿Ya supiste lo de la vecina?", "Lo que pasó en la esquina", "La versión de cada quien", "La prueba: el video del celular", "La verdad completa", "¿Tú a quién le crees?"],
+    "glow-up": ["Así amaneció", "El problema en una frase", "El cambio paso a paso", "La reacción de todos", "El resultado final", "¿Quieres el tutorial?"],
 }
 
 
@@ -280,6 +286,12 @@ def viral_project(topic, template_id="frutinovela", total_seconds=60, caption_st
 
 
 _IDEA_RULES = [
+    ("senorita-ladra", ("señorita ladra", "ladra", "perrita diva", "poodle")),
+    ("mascota-que-habla", ("mascota", "perro", "gato")),
+    ("terror-3am", ("terror", "miedo", "fantasma", "susto")),
+    ("reto-viral", ("reto viral", "un reto", "desafío", "desafio", "challenge")),
+    ("chisme-de-barrio", ("chisme", "vecina", "barrio", "esquina")),
+    ("glow-up", ("glow up", "maquillaje", "transformación", "transformacion")),
     ("objeto-que-habla", ("planta", "jardín", "jardin", "cocina", "arroz", "hogar",
                           "limpiar", "orquídea", "orquidea", "menta", "raíces", "raices")),
     ("dato-ciencia", ("ciencia", "dato", "truco", "cáscara", "cascara", "huevo",

@@ -387,7 +387,7 @@ fun StudioApp(activity: MainActivity) {
                         } }
                     }
                 }
-                item { Spacer(Modifier.height(18.dp)); Text("Lizh4ck Videos · versión 1.2.0", color = Muted, fontSize = 11.sp) }
+                item { Spacer(Modifier.height(18.dp)); Text("Lizh4ck Videos · versión 1.3.0", color = Muted, fontSize = 11.sp) }
             }
         }
     }
@@ -666,7 +666,15 @@ internal val ideasDelDia = listOf(
     "Historia en bucle: el mensaje que llega dos veces",
     "Top 3 errores que arruinan tus plantas",
     "La abuela Calabaza revela quién es el verdadero heredero",
-    "Novela romántica: acepta casarte conmigo… o no"
+    "Novela romántica: acepta casarte conmigo… o no",
+    "Señorita Ladra ladra cuando el novio miente",
+    "Mi gata influencer me despide como humano",
+    "Terror: la muñeca apareció en otra silla",
+    "Reto: no parpadees en 30 segundos",
+    "Chisme de barrio: la vecina y el video del celular",
+    "Glow up de la Zapatilla para la fiesta",
+    "El Espejo dice la verdad de las 6 a. m.",
+    "El Taco opina de la pizza con piña"
 )
 
 internal val elencoExtraLiz = listOf(
@@ -748,4 +756,67 @@ internal val elencoExtra2Liz = listOf(
     PersonajeLiz("Ex", "📱", "El ex", "Manda mensaje justo el día de la boda.", "Novela romántica", "Casual actual")
 )
 
-internal val elencoLiz = elencoFrutinovelaLiz + elencoExtraLiz + elencoExtra2Liz
+
+internal val elencoExtra3Liz = listOf(
+    // Planta u objeto que habla (ampliado)
+    PersonajeLiz("Menta", "🌿", "La fresca", "Consejos de frescura y de no ahogarla en agua.", "Planta u objeto que habla", "Casual actual"),
+    PersonajeLiz("Girasol", "🌻", "El optimista", "Sigue al sol y regaña a quien vive en la sombra.", "Planta u objeto que habla", "Fiesta"),
+    PersonajeLiz("Lavadora", "🫧", "La quejumbrosa", "Se queja de la ropa sucia y del detergente barato.", "Planta u objeto que habla", "Casual actual"),
+    PersonajeLiz("Cafetera", "☕", "La madrugadora", "Despierta a todos y sabe quién no durmió.", "Planta u objeto que habla", "Chef"),
+    PersonajeLiz("Espejo", "🪞", "El honesto", "Dice la verdad que nadie quiere oír en la mañana.", "Planta u objeto que habla", "Gala"),
+    PersonajeLiz("Celular", "📱", "El adicto", "Sabe tus secretos, tus chats y tu batería en 1%.", "Planta u objeto que habla", "Casual actual"),
+    PersonajeLiz("Zapatilla", "👠", "La diva", "Tacón alto, actitud alta: camina como pasarela.", "Planta u objeto que habla", "Gala"),
+    PersonajeLiz("Taco", "🌮", "El sabroso", "Orgullo mexicano que opina de todo con salsa.", "Planta u objeto que habla", "Chef"),
+    PersonajeLiz("Pizza", "🍕", "La popular", "Todos la quieren, nadie la comparte.", "Planta u objeto que habla", "Fiesta"),
+    PersonajeLiz("Hamburguesa", "🍔", "La antojadiza", "Capas de sabor y capas de chisme.", "Planta u objeto que habla", "Casual actual"),
+    // Cuento animado (ampliado)
+    PersonajeLiz("Caperucita", "🧺", "La valiente", "Canasta en mano, sin miedo al bosque.", "Cuento animado", "Princesa"),
+    PersonajeLiz("Bruja", "🧙‍♀️", "La hechicera", "Pociones, risas y un gato que la juzga.", "Cuento animado", "Héroe"),
+    PersonajeLiz("Príncipe", "🤴", "El despistado", "Busca princesa pero se pierde en su castillo.", "Cuento animado", "Princesa"),
+    PersonajeLiz("Sirena", "🧜‍♀️", "La cantante", "Canta bajo el mar y cobra en conchas.", "Cuento animado", "Playa"),
+    PersonajeLiz("Pirata Capitán", "🏴‍☠️", "El capitán", "Mapa, tesoro y un loro que lo corrige.", "Cuento animado", "Pirata"),
+    PersonajeLiz("Hada Madrina", "🪄", "La madrina", "Cumple deseos pero con letra chica.", "Cuento animado", "Princesa"),
+    // Historia stickman (ampliado)
+    PersonajeLiz("Palito Bebé", "👶", "El bebé", "Gateando hacia el peligro en cada capítulo.", "Historia stickman", "Infantil"),
+    PersonajeLiz("Palito Abuelo", "👴", "El abuelo", "Bastón, consejos y siestas en el peor momento.", "Historia stickman", "Casual actual"),
+    PersonajeLiz("Palita Chef", "👩‍🍳", "La chef", "Cocina desastres que saben a gloria.", "Historia stickman", "Chef"),
+    PersonajeLiz("Palito Policía", "👮", "El policía", "Persigue a Palito por toda la pantalla.", "Historia stickman", "Policía"),
+    PersonajeLiz("Palito Superhéroe", "🦸", "El héroe", "Capa de papel y poderes de cartón.", "Historia stickman", "Héroe"),
+    // Dato curioso (ampliado)
+    PersonajeLiz("Cerebro", "🧠", "El genio", "Explica tu mente con ejemplos que duelen.", "Dato curioso", "Científico"),
+    PersonajeLiz("Sol", "☀️", "El estrella", "Datos del espacio con ego de estrella.", "Dato curioso", "Astronauta"),
+    PersonajeLiz("Luna", "🌙", "La misteriosa", "Secretos nocturnos y mareas explicadas.", "Dato curioso", "Astronauta"),
+    PersonajeLiz("Agua", "💧", "La viajera", "Ha estado en dinosaurios, nubes y en tu vaso.", "Dato curioso", "Científico"),
+    PersonajeLiz("Fuego", "🔥", "El intenso", "Quema mitos y enciende datos.", "Dato curioso", "Científico"),
+    PersonajeLiz("Reloj", "⏰", "El puntual", "El tiempo explicado sin perder un segundo.", "Dato curioso", "Oficina"),
+    // Novela romántica (ampliado)
+    PersonajeLiz("Galán Rico", "🤵", "El millonario", "Traje, helicóptero y un pasado oscuro.", "Novela romántica", "Gala"),
+    PersonajeLiz("Secretaria", "💼", "La enamorada secreta", "Sabe todo del jefe, menos si la ama.", "Novela romántica", "Oficina"),
+    PersonajeLiz("Mejor Amiga", "👯", "La confidente", "Consejos de amor que siempre salen mal.", "Novela romántica", "Fiesta"),
+    PersonajeLiz("Vecino Guapo", "😎", "El vecino", "Se muda justo cuando ella juró no enamorarse.", "Novela romántica", "Casual actual"),
+    PersonajeLiz("Novia Fugitiva", "👰", "La que huye", "Corre del altar en cada final de temporada.", "Novela romántica", "Boda"),
+    // Señorita Ladra y mascotas que hablan
+    PersonajeLiz("Señorita Ladra", "🐩", "La diva que ladra verdades", "Poodle elegante con moño rosa: ladra justo cuando alguien miente.", "Señorita Ladra", "Gala"),
+    PersonajeLiz("Don Gruñón", "🐶", "El bulldog juez", "Juzga a todos desde su sillón, ladra poco pero fuerte.", "Señorita Ladra", "Casual actual"),
+    PersonajeLiz("Gata Influencer", "🐱", "La influencer", "Millones de seguidores, cero respeto por su humano.", "Señorita Ladra", "Fiesta"),
+    PersonajeLiz("Perro Callejero", "🐕", "El del barrio", "Conoce cada esquina y cada chisme de la cuadra.", "Señorita Ladra", "Barrio"),
+    PersonajeLiz("Loro Chismoso", "🦜", "El que repite todo", "Repite lo que oyó en la casa, sin filtro.", "Señorita Ladra", "Fiesta"),
+    PersonajeLiz("Hámster Gym", "🐹", "El fitness", "Rueda, proteína y consejos de ejercicio.", "Señorita Ladra", "Deporte"),
+    // Terror y misterio
+    PersonajeLiz("La Llorona Fruta", "👻", "La que llora de noche", "Se escucha en el mercado a las 3 a. m.", "Terror y misterio", "Gala"),
+    PersonajeLiz("Calabaza Tenebrosa", "🎃", "La de Halloween", "Sonríe en la oscuridad y nadie la encendió.", "Terror y misterio", "Fiesta"),
+    PersonajeLiz("Muñeca Antigua", "🪆", "La que parpadea", "Estaba en la caja… ahora está en la silla.", "Terror y misterio", "Infantil"),
+    PersonajeLiz("Sombra", "🌑", "La que sigue", "Aparece en cada video, un paso más cerca.", "Terror y misterio", "Detective"),
+    // Escuela y oficina
+    PersonajeLiz("Maestra Estricta", "👩‍🏫", "La maestra", "Regla en mano y examen sorpresa los viernes.", "Escuela y oficina", "Oficina"),
+    PersonajeLiz("Alumno Travieso", "🎒", "El travieso", "Siempre tiene la excusa perfecta.", "Escuela y oficina", "Infantil"),
+    PersonajeLiz("Jefe Tóxico", "👔", "El jefe", "Juntas eternas y correos a las 11 p. m.", "Escuela y oficina", "Oficina"),
+    PersonajeLiz("Compañera Chismosa", "☕", "La de la oficina", "Sabe quién renunció antes que Recursos Humanos.", "Escuela y oficina", "Oficina"),
+    // Música y escenario
+    PersonajeLiz("Reguetonero Fruta", "🎤", "El cantante", "Perreo, cadena de oro y coro pegajoso.", "Música y escenario", "Músico"),
+    PersonajeLiz("Mariachi Aguacate", "🎺", "El mariachi", "Serenatas que terminan en frutinovela.", "Música y escenario", "Patrón"),
+    PersonajeLiz("DJ Bloque", "🎧", "El DJ", "Mezcla cubos y ritmos en el servidor.", "Música y escenario", "Bloque"),
+    PersonajeLiz("Bailarina", "💃", "La bailarina", "Coreografías que todos intentan copiar.", "Música y escenario", "Fiesta")
+)
+
+internal val elencoLiz = elencoFrutinovelaLiz + elencoExtraLiz + elencoExtra2Liz + elencoExtra3Liz

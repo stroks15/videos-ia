@@ -139,6 +139,42 @@ internal val viralTemplates = listOf(
         "Postura clara en 3 segundos y pregunta final imposible de ignorar.", 24,
         listOf(Color(0xFF7F1D1D), Color(0xFFEA580C)),
         listOf("Postura fuerte", "Lo que todos creen", "Lo que en realidad pasa", "Ejemplo concreto", "Mi conclusión", "¿Tú de qué lado estás?")
+    ),
+    ViralTemplate(
+        "senorita-ladra", "Señorita Ladra", "🐩", "Perrita diva que ladra verdades",
+        "Ladra en el momento exacto y dice lo que nadie se atreve.", 30,
+        listOf(Color(0xFF831843), Color(0xFFEC4899)),
+        listOf("Ladrido de impacto mirando a cámara", "La diva juzga la situación", "Ladra la verdad incómoda", "Todos reaccionan", "Segunda verdad más fuerte", "¿A quién le ladro mañana?")
+    ),
+    ViralTemplate(
+        "mascota-que-habla", "Mascota que habla", "🐾", "Perros y gatos con voz y actitud",
+        "Tu mascota por fin dice lo que piensa de ti.", 35,
+        listOf(Color(0xFF7C2D12), Color(0xFFF59E0B)),
+        listOf("La mascota mira a cámara y habla", "Lo que piensa de su humano", "La travesura de hoy", "El humano no entiende nada", "La mascota gana", "Etiqueta a tu mascota")
+    ),
+    ViralTemplate(
+        "terror-3am", "Terror de las 3 a. m.", "🌙", "Historias cortas de miedo y misterio",
+        "No lo veas solo: el susto llega al final.", 45,
+        listOf(Color(0xFF111827), Color(0xFF6D28D9)),
+        listOf("Son las 3 a. m. y algo se mueve", "La regla que no debes romper", "Primer ruido extraño", "La sombra se acerca", "El susto", "¿Te atreves a la parte 2?")
+    ),
+    ViralTemplate(
+        "reto-viral", "Reto viral", "🏆", "Desafíos que la gente imita y comenta",
+        "Reto simple, resultado inesperado, invitación a intentarlo.", 25,
+        listOf(Color(0xFF065F46), Color(0xFF10B981)),
+        listOf("El reto en una frase", "Primer intento fallido", "El truco que nadie conoce", "Lo logra por poco", "Reacción final", "Inténtalo y etiquétame")
+    ),
+    ViralTemplate(
+        "chisme-de-barrio", "Chisme de barrio", "🧢", "Historias de cuadra, vecinas y esquina",
+        "El chisme completo en menos de un minuto.", 50,
+        listOf(Color(0xFF7F1D1D), Color(0xFFDC2626)),
+        listOf("¿Ya supiste lo de la vecina?", "Lo que pasó en la esquina", "La versión de cada quien", "La prueba: el video del celular", "La verdad completa", "¿Tú a quién le crees?")
+    ),
+    ViralTemplate(
+        "glow-up", "Glow up / transformación", "💄", "Antes y después con personaje",
+        "De invisible a protagonista en 20 segundos.", 20,
+        listOf(Color(0xFF9D174D), Color(0xFFF472B6)),
+        listOf("Así amaneció", "El problema en una frase", "El cambio paso a paso", "La reacción de todos", "El resultado final", "¿Quieres el tutorial?")
     )
 )
 
@@ -257,6 +293,12 @@ internal fun suggestTemplateForIdea(idea: String): ViralTemplate {
     val t = idea.lowercase()
     fun has(vararg words: String) = words.any { t.contains(it) }
     val id = when {
+        has("señorita ladra", "ladra", "perrita diva", "poodle") -> "senorita-ladra"
+        has("mascota", "perro", "gato") -> "mascota-que-habla"
+        has("terror", "miedo", "fantasma", "susto") -> "terror-3am"
+        has("reto viral", "un reto", "desafío", "desafio", "challenge") -> "reto-viral"
+        has("chisme", "vecina", "barrio", "esquina") -> "chisme-de-barrio"
+        has("glow up", "maquillaje") -> "glow-up"
         has("planta", "jardín", "jardin", "cocina", "arroz", "hogar", "limpiar", "orquídea", "orquidea", "menta", "raíces", "raices") -> "objeto-que-habla"
         has("ciencia", "dato", "truco", "cáscara", "cascara", "huevo", "experimento", "reciclar", "cómo se hace", "como se hace") -> "dato-ciencia"
         has("stickman", "palitos", "dibujo simple") -> "historia-stickman"

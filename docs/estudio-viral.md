@@ -186,3 +186,21 @@ incluyen IA local gratuita y determinista (`mejorarGuionLocal` /
 adaptador opcional de Ollama permite un modelo de lenguaje local real en su
 red. La IA de video de pago queda solo para capítulos hero que Edgar pida
 expresamente, con costo previo y confirmación.
+
+## Elenco ampliado, Señorita Ladra y formatos nuevos (versión 1.3.0)
+
+El elenco crece a 131 personajes. Se amplían Planta u objeto que habla
+(Menta, Girasol, Lavadora, Cafetera, Espejo, Celular, Zapatilla, Taco,
+Pizza, Hamburguesa), Cuento animado (Caperucita, Bruja, Príncipe, Sirena,
+Pirata Capitán, Hada Madrina), Historia stickman (Palito Bebé, Abuelo,
+Palita Chef, Palito Policía y Superhéroe), Dato curioso (Cerebro, Sol,
+Luna, Agua, Fuego, Reloj) y Novela romántica (Galán Rico, Secretaria,
+Mejor Amiga, Vecino Guapo, Novia Fugitiva).
+
+Categorías nuevas: **Señorita Ladra** (la poodle diva que ladra verdades,
+Don Gruñón, Gata Influencer, Perro Callejero, Loro Chismoso, Hámster Gym),
+**Terror y misterio**, **Escuela y oficina** y **Música y escenario**.
+
+Formatos virales nuevos (19 en total): Señorita Ladra, Mascota que habla,
+Terror de las 3 a. m., Reto viral, Chisme de barrio y Glow up, con
+sugerencia automática por idea en app y productor, e ideas del día nuevas.
