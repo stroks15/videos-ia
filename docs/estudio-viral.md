@@ -204,3 +204,17 @@ Don Gruñón, Gata Influencer, Perro Callejero, Loro Chismoso, Hámster Gym),
 Formatos virales nuevos (19 en total): Señorita Ladra, Mascota que habla,
 Terror de las 3 a. m., Reto viral, Chisme de barrio y Glow up, con
 sugerencia automática por idea en app y productor, e ideas del día nuevas.
+
+## Catálogo v2.0.0 multi-estilo
+
+Estructura de activos: `assets/personajes/v2/{categoria}/{estilo}/{personaje}.png`
+con fondo magenta `#E91E63`, cuerpo completo 9:16. Categorías narrativas
+(Novela romántica, Barrio peligroso, Terror y misterio, Escuela y oficina,
+Música y escenario) en 5 estilos: reales, animado-3d, roblox, stickman y
+frutinovela. Excepciones: Frutinovela solo frutas hiperrealistas; Señorita
+Ladra solo animales reales; objetos/plantas/datos animación casi real del
+objeto en sí. Registro en `data/catalogo_v2.json`.
+
+Primer lote completado: Novela romántica, 10 personajes × 5 estilos = 50
+activos. Los PNG binarios no suben por la GitHub App: van en ZIP por
+navegador de Edgar, como los assets 3D anteriores.
