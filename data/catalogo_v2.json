@@ -25,7 +25,10 @@
   },
   "lotes_completados": [
     "novela-romantica x5 estilos",
-    "barrio-peligroso x5 estilos"
+    "barrio-peligroso x5 estilos",
+    "terror-y-misterio x5 estilos",
+    "escuela-y-oficina x5 estilos",
+    "musica-y-escenario x5 estilos"
   ],
   "personajes": [
     {
@@ -246,6 +249,138 @@
         "roblox": "assets/personajes/v2/barrio-peligroso/roblox/uva-de-la-banda.png",
         "stickman": "assets/personajes/v2/barrio-peligroso/stickman/uva-de-la-banda.png",
         "frutinovela": "assets/personajes/v2/barrio-peligroso/frutinovela/uva-de-la-banda.png"
+      }
+    },
+    {
+      "nombre": "La Llorona Fruta",
+      "categoria": "terror-y-misterio",
+      "variantes": {
+        "reales": "assets/personajes/v2/terror-y-misterio/reales/la-llorona-fruta.png",
+        "animado-3d": "assets/personajes/v2/terror-y-misterio/animado-3d/la-llorona-fruta.png",
+        "roblox": "assets/personajes/v2/terror-y-misterio/roblox/la-llorona-fruta.png",
+        "stickman": "assets/personajes/v2/terror-y-misterio/stickman/la-llorona-fruta.png",
+        "frutinovela": "assets/personajes/v2/terror-y-misterio/frutinovela/la-llorona-fruta.png"
+      }
+    },
+    {
+      "nombre": "Calabaza Tenebrosa",
+      "categoria": "terror-y-misterio",
+      "variantes": {
+        "reales": "assets/personajes/v2/terror-y-misterio/reales/calabaza-tenebrosa.png",
+        "animado-3d": "assets/personajes/v2/terror-y-misterio/animado-3d/calabaza-tenebrosa.png",
+        "roblox": "assets/personajes/v2/terror-y-misterio/roblox/calabaza-tenebrosa.png",
+        "stickman": "assets/personajes/v2/terror-y-misterio/stickman/calabaza-tenebrosa.png",
+        "frutinovela": "assets/personajes/v2/terror-y-misterio/frutinovela/calabaza-tenebrosa.png"
+      }
+    },
+    {
+      "nombre": "Muñeca Antigua",
+      "categoria": "terror-y-misterio",
+      "variantes": {
+        "reales": "assets/personajes/v2/terror-y-misterio/reales/muneca-antigua.png",
+        "animado-3d": "assets/personajes/v2/terror-y-misterio/animado-3d/muneca-antigua.png",
+        "roblox": "assets/personajes/v2/terror-y-misterio/roblox/muneca-antigua.png",
+        "stickman": "assets/personajes/v2/terror-y-misterio/stickman/muneca-antigua.png",
+        "frutinovela": "assets/personajes/v2/terror-y-misterio/frutinovela/muneca-antigua.png"
+      }
+    },
+    {
+      "nombre": "Sombra",
+      "categoria": "terror-y-misterio",
+      "variantes": {
+        "reales": "assets/personajes/v2/terror-y-misterio/reales/sombra.png",
+        "animado-3d": "assets/personajes/v2/terror-y-misterio/animado-3d/sombra.png",
+        "roblox": "assets/personajes/v2/terror-y-misterio/roblox/sombra.png",
+        "stickman": "assets/personajes/v2/terror-y-misterio/stickman/sombra.png",
+        "frutinovela": "assets/personajes/v2/terror-y-misterio/frutinovela/sombra.png"
+      }
+    },
+    {
+      "nombre": "Maestra Estricta",
+      "categoria": "escuela-y-oficina",
+      "variantes": {
+        "reales": "assets/personajes/v2/escuela-y-oficina/reales/maestra-estricta.png",
+        "animado-3d": "assets/personajes/v2/escuela-y-oficina/animado-3d/maestra-estricta.png",
+        "roblox": "assets/personajes/v2/escuela-y-oficina/roblox/maestra-estricta.png",
+        "stickman": "assets/personajes/v2/escuela-y-oficina/stickman/maestra-estricta.png",
+        "frutinovela": "assets/personajes/v2/escuela-y-oficina/frutinovela/maestra-estricta.png"
+      }
+    },
+    {
+      "nombre": "Alumno Travieso",
+      "categoria": "escuela-y-oficina",
+      "variantes": {
+        "reales": "assets/personajes/v2/escuela-y-oficina/reales/alumno-travieso.png",
+        "animado-3d": "assets/personajes/v2/escuela-y-oficina/animado-3d/alumno-travieso.png",
+        "roblox": "assets/personajes/v2/escuela-y-oficina/roblox/alumno-travieso.png",
+        "stickman": "assets/personajes/v2/escuela-y-oficina/stickman/alumno-travieso.png",
+        "frutinovela": "assets/personajes/v2/escuela-y-oficina/frutinovela/alumno-travieso.png"
+      }
+    },
+    {
+      "nombre": "Jefe Tóxico",
+      "categoria": "escuela-y-oficina",
+      "variantes": {
+        "reales": "assets/personajes/v2/escuela-y-oficina/reales/jefe-toxico.png",
+        "animado-3d": "assets/personajes/v2/escuela-y-oficina/animado-3d/jefe-toxico.png",
+        "roblox": "assets/personajes/v2/escuela-y-oficina/roblox/jefe-toxico.png",
+        "stickman": "assets/personajes/v2/escuela-y-oficina/stickman/jefe-toxico.png",
+        "frutinovela": "assets/personajes/v2/escuela-y-oficina/frutinovela/jefe-toxico.png"
+      }
+    },
+    {
+      "nombre": "Compañera Chismosa",
+      "categoria": "escuela-y-oficina",
+      "variantes": {
+        "reales": "assets/personajes/v2/escuela-y-oficina/reales/companera-chismosa.png",
+        "animado-3d": "assets/personajes/v2/escuela-y-oficina/animado-3d/companera-chismosa.png",
+        "roblox": "assets/personajes/v2/escuela-y-oficina/roblox/companera-chismosa.png",
+        "stickman": "assets/personajes/v2/escuela-y-oficina/stickman/companera-chismosa.png",
+        "frutinovela": "assets/personajes/v2/escuela-y-oficina/frutinovela/companera-chismosa.png"
+      }
+    },
+    {
+      "nombre": "Reguetonero Fruta",
+      "categoria": "musica-y-escenario",
+      "variantes": {
+        "reales": "assets/personajes/v2/musica-y-escenario/reales/reguetonero-fruta.png",
+        "animado-3d": "assets/personajes/v2/musica-y-escenario/animado-3d/reguetonero-fruta.png",
+        "roblox": "assets/personajes/v2/musica-y-escenario/roblox/reguetonero-fruta.png",
+        "stickman": "assets/personajes/v2/musica-y-escenario/stickman/reguetonero-fruta.png",
+        "frutinovela": "assets/personajes/v2/musica-y-escenario/frutinovela/reguetonero-fruta.png"
+      }
+    },
+    {
+      "nombre": "Mariachi Aguacate",
+      "categoria": "musica-y-escenario",
+      "variantes": {
+        "reales": "assets/personajes/v2/musica-y-escenario/reales/mariachi-aguacate.png",
+        "animado-3d": "assets/personajes/v2/musica-y-escenario/animado-3d/mariachi-aguacate.png",
+        "roblox": "assets/personajes/v2/musica-y-escenario/roblox/mariachi-aguacate.png",
+        "stickman": "assets/personajes/v2/musica-y-escenario/stickman/mariachi-aguacate.png",
+        "frutinovela": "assets/personajes/v2/musica-y-escenario/frutinovela/mariachi-aguacate.png"
+      }
+    },
+    {
+      "nombre": "DJ Bloque",
+      "categoria": "musica-y-escenario",
+      "variantes": {
+        "reales": "assets/personajes/v2/musica-y-escenario/reales/dj-bloque.png",
+        "animado-3d": "assets/personajes/v2/musica-y-escenario/animado-3d/dj-bloque.png",
+        "roblox": "assets/personajes/v2/musica-y-escenario/roblox/dj-bloque.png",
+        "stickman": "assets/personajes/v2/musica-y-escenario/stickman/dj-bloque.png",
+        "frutinovela": "assets/personajes/v2/musica-y-escenario/frutinovela/dj-bloque.png"
+      }
+    },
+    {
+      "nombre": "Bailarina",
+      "categoria": "musica-y-escenario",
+      "variantes": {
+        "reales": "assets/personajes/v2/musica-y-escenario/reales/bailarina.png",
+        "animado-3d": "assets/personajes/v2/musica-y-escenario/animado-3d/bailarina.png",
+        "roblox": "assets/personajes/v2/musica-y-escenario/roblox/bailarina.png",
+        "stickman": "assets/personajes/v2/musica-y-escenario/stickman/bailarina.png",
+        "frutinovela": "assets/personajes/v2/musica-y-escenario/frutinovela/bailarina.png"
       }
     }
   ]

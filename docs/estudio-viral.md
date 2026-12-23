@@ -232,3 +232,8 @@ con alta costura, y novela romántica real. Activos en
 Segundo lote v2 completado: Barrio peligroso, 10 personajes × 5 estilos =
 50 activos en `assets/personajes/v2/barrio-peligroso/`, registrados en
 `data/catalogo_v2.json`, ZIP por navegador.
+
+Tercer lote v2 completado: Terror y misterio, Escuela y oficina y Música
+y escenario, 12 personajes × 5 estilos = 60 activos, registrados en
+`data/catalogo_v2.json`, ZIP por navegador. Con esto las cinco categorías
+narrativas quedan completas en 5 estilos.
