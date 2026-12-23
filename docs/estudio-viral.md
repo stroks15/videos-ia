@@ -169,3 +169,20 @@ planta/objeto, cuento, stickman, dato curioso y novela romántica.
 Vestimentas nuevas: Barrio, Patrón, Infantil, Bloque, Princesa, Pirata,
 Vaquero, Astronauta, Doctor, Policía y Músico (23 en total), con la misma
 sugerencia automática por tema en app y productor.
+
+## Modo manual e IA local de guion (versión 1.2.0)
+
+Decisión de Edgar: la aplicación ya no crea videos automáticamente; cada
+video se genera solo cuando él lo indica y confirma «Crear este video
+ahora» con el resumen de tema, formato, escenas y duración. La producción
+diaria programada de GitHub debe pasar a ejecución manual
+(`workflow_dispatch` sin `schedule`); ese archivo lo sube Edgar porque la
+GitHub App no tiene permiso de workflows.
+
+Sobre la IA: sí conviene para guion, escenarios, ganchos, vestimenta y
+paquete de publicación, y no hace falta pagarla. La app y el productor
+incluyen IA local gratuita y determinista (`mejorarGuionLocal` /
+`mejorar_guion`) que propone escenario, emoción y cámara por escena; el
+adaptador opcional de Ollama permite un modelo de lenguaje local real en su
+red. La IA de video de pago queda solo para capítulos hero que Edgar pida
+expresamente, con costo previo y confirmación.

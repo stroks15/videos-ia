@@ -291,6 +291,7 @@ fun ViralStudio(activity: MainActivity, modifier: Modifier = Modifier, ideaInici
     val scenes = remember { mutableStateListOf<ViralScene>() }
     var message by remember { mutableStateOf<String?>(null) }
     var rendering by remember { mutableStateOf(false) }
+    var confirmarCreacion by remember { mutableStateOf(false) }
     var progress by remember { mutableIntStateOf(0) }
     var rendered by remember { mutableStateOf<File?>(null) }
     val scope = rememberCoroutineScope()
@@ -422,6 +423,15 @@ fun ViralStudio(activity: MainActivity, modifier: Modifier = Modifier, ideaInici
                             Icon(Icons.Default.Add, null); Spacer(Modifier.width(6.dp)); Text("Añadir escena")
                         }
                     }
+                    Button(onClick = {
+                        val mejoradas = mejorarGuionLocal(topic, template, scenes.toList())
+                        scenes.clear(); scenes.addAll(mejoradas)
+                        message = "Guion y escenarios mejorados con IA local gratuita. Nada se crea hasta que tú lo indiques."
+                    }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.AutoAwesome, null); Spacer(Modifier.width(8.dp))
+                        Text("Mejorar guion y escenarios (IA local gratis)")
+                    }
+                    Text("La IA local propone escenario, emoción, cámara y diálogo por escena sin créditos. Si conectas Ollama en tu red, el productor puede usar un modelo local; ninguna IA de pago se usa sin tu confirmación.", color = Muted, fontSize = 11.sp)
                 }
                 scenes.forEachIndexed { index, scene ->
                     Block("Escena ${index + 1} · ${scene.seconds}s") {
@@ -525,8 +535,21 @@ fun ViralStudio(activity: MainActivity, modifier: Modifier = Modifier, ideaInici
             else -> {
                 Block("4. Exporta tu video") {
                     Text("Render local por escenas: gancho grande, subtítulo con palabra activa y cierre. Sin servidor, sin créditos y sin marca de agua. Salida 480 × 854 · 15 FPS.", color = Muted, fontSize = 12.sp)
-                    Button(onClick = {
-                        scope.launch {
+                    Button(onClick = { confirmarCreacion = true },
+                        enabled = !rendering && scenes.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.Movie, null); Spacer(Modifier.width(8.dp))
+                        Text(if (rendering) "Creando… $progress%" else "Crear este video ahora")
+                    }
+                    Text("Modo manual: la app no crea videos sola. Solo se genera cuando tú confirmas aquí.", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    if (confirmarCreacion) {
+                        AlertDialog(
+                            onDismissRequest = { confirmarCreacion = false },
+                            title = { Text("¿Crear este video ahora?") },
+                            text = { Text("Tema: ${topic.ifBlank { template.title }}\nFormato: ${template.title} · ${scenes.size} escenas · ${totalSeconds}s\nSe genera en tu teléfono, sin créditos. Nada se publica solo.") },
+                            confirmButton = {
+                                Button(onClick = {
+                                    confirmarCreacion = false
+                                    scope.launch {
                             rendering = true; progress = 0; message = "Renderizando escenas en tu teléfono…"
                             try {
                                 val specs = scenes.map { LocalVideoRenderer.SceneSpec(it.visual, it.caption, it.seconds) }
@@ -543,9 +566,13 @@ fun ViralStudio(activity: MainActivity, modifier: Modifier = Modifier, ideaInici
                                 message = "No se pudo renderizar: ${error.localizedMessage ?: "error"}"
                             } finally { rendering = false }
                         }
-                    }, enabled = !rendering && scenes.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
-                        if (rendering) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Icon(Icons.Default.Movie, null)
-                        Spacer(Modifier.width(8.dp)); Text(if (rendering) "Renderizando… $progress%" else "Generar MP4 en mi teléfono")
+                                    }
+                                }) { Text("Sí, créalo") }
+                            },
+                            dismissButton = {
+                                OutlinedButton(onClick = { confirmarCreacion = false }) { Text("Todavía no") }
+                            }
+                        )
                     }
                     if (rendering) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
                     rendered?.let { file ->
@@ -641,4 +668,29 @@ internal fun viralManifest(
         .put("publish_pack", packObject)
         .put("cost_preview", JSONObject().put("local_render_credits", 0).put("paid_provider_requires_confirmation", true))
         .put("idempotency_hint", "Reutiliza la misma clave si un envío a un proveedor de pago no confirma su resultado; no reenvíes a ciegas.")
+}
+
+
+internal fun mejorarGuionLocal(topic: String, template: ViralTemplate, scenes: List<ViralScene>): List<ViralScene> {
+    val escenarios = listOf(
+        "Escenario principal con luz cálida y fondo reconocible",
+        "Acercamiento al personaje con el objeto clave en mano",
+        "Cambio de ángulo: el conflicto se ve en primer plano",
+        "Escenario de tensión con sombras y silencio breve",
+        "Revelación con luz brillante y reacción exagerada",
+        "Cierre mirando a cámara, escenario limpio para el texto final"
+    )
+    val emociones = listOf("sorpresa", "duda", "enojo contenido", "miedo", "alivio", "determinación")
+    val camaras = listOf(
+        "Zoom rápido de entrada", "Primer plano con leve temblor",
+        "Paneo siguiendo la acción", "Plano medio, pausa dramática",
+        "Zoom lento hacia el rostro", "Plano fijo mirando a cámara"
+    )
+    return scenes.mapIndexed { index, scene ->
+        val i = index % escenarios.size
+        scene.copy(
+            visual = "${escenarios[i]} · emoción: ${emociones[i]} · ${scene.visual}",
+            camera = camaras[i]
+        )
+    }
 }

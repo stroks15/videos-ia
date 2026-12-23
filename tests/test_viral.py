@@ -89,3 +89,14 @@ class TestVestimenta(unittest.TestCase):
         self.assertEqual(viral.sugerir_vestimenta("Cuento infantil para niños"), "Infantil")
         proyecto = viral.crear_desde_idea("Propuesta de matrimonio sorpresa")
         self.assertEqual(proyecto["vestimenta_sugerida"], "Boda")
+
+
+class TestMejorarGuion(unittest.TestCase):
+    def test_ia_local_agrega_escenario_emocion_camara(self):
+        proyecto = viral.crear_desde_idea("Fresa descubre el secreto de Aguacate")
+        mejoradas = viral.mejorar_guion(proyecto["scenes"])
+        self.assertEqual(len(mejoradas), len(proyecto["scenes"]))
+        for escena in mejoradas:
+            self.assertTrue(escena["escenario"])
+            self.assertTrue(escena["emocion"])
+            self.assertTrue(escena["camara"])
