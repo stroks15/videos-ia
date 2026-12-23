@@ -62,6 +62,19 @@ fun StudioApp(activity: MainActivity) {
     var cloudSession by remember { mutableStateOf(loadSupabaseSession(activity)) }
     var importMessage by remember { mutableStateOf<String?>(null) }
     var idea by remember { mutableStateOf("") }
+    var filtroElenco by remember { mutableStateOf("Todos") }
+    val prefsVestimenta = remember { activity.getSharedPreferences("vestimenta_elenco", android.content.Context.MODE_PRIVATE) }
+    var vestimentaPorPersonaje by remember {
+        mutableStateOf(
+            elencoLiz.associate { personaje ->
+                personaje.nombre to (prefsVestimenta.getString(personaje.nombre, null) ?: personaje.vestimentaBase)
+            }
+        )
+    }
+    fun cambiarVestimenta(nombre: String, vestimenta: String) {
+        vestimentaPorPersonaje = vestimentaPorPersonaje + (nombre to vestimenta)
+        prefsVestimenta.edit().putString(nombre, vestimenta).apply()
+    }
     var ideaParaCrear by remember { mutableStateOf("") }
 
     fun refreshVideos() {
@@ -188,7 +201,7 @@ fun StudioApp(activity: MainActivity) {
                                     Column(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         modifier = Modifier.clickable {
-                                            idea = "${personaje.nombre} descubre un secreto que cambia todo"
+                                            idea = "${personaje.nombre} con vestimenta de ${vestimentaPorPersonaje[personaje.nombre]?.lowercase()} descubre un secreto que cambia todo"
                                             ideaParaCrear = idea; tab = 1
                                         }
                                     ) {
@@ -199,6 +212,10 @@ fun StudioApp(activity: MainActivity) {
                                         ) { Text(personaje.emoji, fontSize = 34.sp) }
                                         Text(personaje.nombre, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                         Text(personaje.rol, color = Muted, fontSize = 10.sp)
+                                        Text(
+                                            vestimentasLiz.firstOrNull { it.nombre == vestimentaPorPersonaje[personaje.nombre] }?.let { "${it.emoji} ${it.nombre}" } ?: "",
+                                            color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold
+                                        )
                                     }
                                 }
                             }
@@ -264,15 +281,53 @@ fun StudioApp(activity: MainActivity) {
                         item { Motion3DStudio(activity, Modifier.fillMaxWidth()) }
                     }
                     2 -> {
-                        items(elencoLiz) { personaje ->
+                        item { Block("Vestimenta según el video 👗") {
+                            Text("Escribe el tema y te sugiero la vestimenta; o cámbiala personaje por personaje. Tu elección se guarda en el teléfono.", color = Muted)
+                            OutlinedTextField(
+                                value = idea, onValueChange = { idea = it },
+                                label = { Text("Tema del video") },
+                                placeholder = { Text("Ej. Boda en la playa, juicio en la oficina…") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            val sugerida = sugerirVestimenta(idea)
+                            Text("Sugerida para ese tema: ${sugerida.emoji} ${sugerida.nombre} — ${sugerida.cuando}", color = Gold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Button(
+                                onClick = { elencoLiz.forEach { cambiarVestimenta(it.nombre, sugerida.nombre) } },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Aplicar ${sugerida.nombre} a todo el elenco") }
+                        } }
+                        item {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(listOf("Todos") + elencoLiz.map { it.categoria }.distinct()) { categoria ->
+                                    Button(
+                                        onClick = { filtroElenco = categoria },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (filtroElenco == categoria) Mint else Surface
+                                        )
+                                    ) { Text(categoria, color = Color.White, fontSize = 12.sp) }
+                                }
+                            }
+                        }
+                        items(elencoLiz.filter { filtroElenco == "Todos" || it.categoria == filtroElenco }) { personaje ->
                             Block("${personaje.emoji} ${personaje.nombre} · ${personaje.rol}") {
-                                Text(personaje.descripcion, color = Muted)
+                                Text("${personaje.categoria} · ${personaje.descripcion}", color = Muted)
+                                Text("Vestimenta actual: ${vestimentaPorPersonaje[personaje.nombre]}", color = Gold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(vestimentasLiz) { vestimenta ->
+                                        Button(
+                                            onClick = { cambiarVestimenta(personaje.nombre, vestimenta.nombre) },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = if (vestimentaPorPersonaje[personaje.nombre] == vestimenta.nombre) Mint else Surface
+                                            )
+                                        ) { Text("${vestimenta.emoji} ${vestimenta.nombre}", color = Color.White, fontSize = 12.sp) }
+                                    }
+                                }
                                 Button(onClick = {
-                                    idea = "${personaje.nombre} descubre un secreto que cambia todo"
+                                    idea = "${personaje.nombre} con vestimenta de ${vestimentaPorPersonaje[personaje.nombre]?.lowercase()} protagoniza: ${idea.ifBlank { "descubre un secreto que cambia todo" }}"
                                     ideaParaCrear = idea; tab = 1
                                 }, modifier = Modifier.fillMaxWidth()) {
                                     Icon(Icons.Default.PlayArrow, null); Spacer(Modifier.width(8.dp))
-                                    Text("Crear capítulo con ${personaje.nombre}")
+                                    Text("Crear video con ${personaje.nombre}")
                                 }
                             }
                         }
@@ -332,7 +387,7 @@ fun StudioApp(activity: MainActivity) {
                         } }
                     }
                 }
-                item { Spacer(Modifier.height(18.dp)); Text("Lizh4ck Videos · versión 0.9.0", color = Muted, fontSize = 11.sp) }
+                item { Spacer(Modifier.height(18.dp)); Text("Lizh4ck Videos · versión 1.0.0", color = Muted, fontSize = 11.sp) }
             }
         }
     }
@@ -516,9 +571,49 @@ private fun FrutinovelaCloudLibrary(
 }
 
 
-internal data class PersonajeLiz(val nombre: String, val emoji: String, val rol: String, val descripcion: String)
+internal data class PersonajeLiz(
+    val nombre: String, val emoji: String, val rol: String, val descripcion: String,
+    val categoria: String = "Frutinovela", val vestimentaBase: String = "Gala"
+)
 
-internal val elencoLiz = listOf(
+internal data class VestimentaLiz(val nombre: String, val emoji: String, val cuando: String)
+
+internal val vestimentasLiz = listOf(
+    VestimentaLiz("Gala", "👑", "mansión, herencia, premios y drama elegante"),
+    VestimentaLiz("Casual actual", "👕", "calle, casa, escuela y vida diaria"),
+    VestimentaLiz("Fiesta", "🎉", "cumpleaños, antro, celebración y baile"),
+    VestimentaLiz("Playa", "🏖️", "vacaciones, mar, alberca y verano"),
+    VestimentaLiz("Oficina", "💼", "trabajo, negocios, juicio y abogados"),
+    VestimentaLiz("Deporte", "🏃", "ejercicio, fútbol, reto y competencia"),
+    VestimentaLiz("Chef", "👨‍🍳", "cocina, recetas, restaurante y trucos de comida"),
+    VestimentaLiz("Detective", "🕵️", "misterio, crimen, pistas e investigación"),
+    VestimentaLiz("Boda", "💍", "propuesta, matrimonio, romance y altar"),
+    VestimentaLiz("Invierno", "🧣", "frío, nieve, Navidad y Año Nuevo"),
+    VestimentaLiz("Científico", "🧪", "experimentos, datos curiosos y trucos caseros"),
+    VestimentaLiz("Héroe", "🦸", "aventura, rescate, cuento y fantasía")
+)
+
+internal fun sugerirVestimenta(tema: String): VestimentaLiz {
+    val t = tema.lowercase()
+    fun tiene(vararg palabras: String) = palabras.any { it in t }
+    val nombre = when {
+        tiene("boda", "casar", "matrimonio", "propuesta", "altar", "novia", "novio") -> "Boda"
+        tiene("playa", "mar", "alberca", "vacaciones", "verano", "arena") -> "Playa"
+        tiene("oficina", "trabajo", "juicio", "abogado", "negocio", "empresa", "jefe") -> "Oficina"
+        tiene("fútbol", "futbol", "deporte", "ejercicio", "gym", "correr", "partido", "reto") -> "Deporte"
+        tiene("cocina", "receta", "restaurante", "chef", "comida", "arroz", "sartén", "sarten") -> "Chef"
+        tiene("misterio", "crimen", "detective", "pista", "robo", "asesino", "investiga") -> "Detective"
+        tiene("navidad", "nieve", "frío", "frio", "invierno", "año nuevo") -> "Invierno"
+        tiene("ciencia", "experimento", "dato", "truco", "cáscara", "cascara", "laboratorio") -> "Científico"
+        tiene("héroe", "heroe", "rescate", "aventura", "cuento", "magia", "dragón", "dragon") -> "Héroe"
+        tiene("fiesta", "cumpleaños", "baile", "antro", "celebración", "celebracion") -> "Fiesta"
+        tiene("mansión", "mansion", "herencia", "gala", "premio", "millonaria") -> "Gala"
+        else -> "Casual actual"
+    }
+    return vestimentasLiz.first { it.nombre == nombre }
+}
+
+internal val elencoFrutinovelaLiz = listOf(
     PersonajeLiz("Fresa", "🍓", "Protagonista", "La heredera de la mansión: dulce, valiente y con un secreto familiar."),
     PersonajeLiz("Aguacate", "🥑", "Galán", "Elegante y culpable: siempre esconde algo detrás de su traje."),
     PersonajeLiz("Pitaya", "🐉", "Villana", "Altiva y calculadora: quiere la herencia cueste lo que cueste."),
@@ -551,3 +646,24 @@ internal val ideasDelDia = listOf(
     "La abuela Calabaza revela quién es el verdadero heredero",
     "Novela romántica: acepta casarte conmigo… o no"
 )
+
+internal val elencoExtraLiz = listOf(
+    PersonajeLiz("Orquídea", "🌸", "La dramática", "Planta elegante que regaña a quien la riega mal.", "Planta u objeto que habla", "Gala"),
+    PersonajeLiz("Cactus", "🌵", "El gruñón", "No quiere abrazos ni mucha agua: consejos secos y directos.", "Planta u objeto que habla", "Casual actual"),
+    PersonajeLiz("Arroz", "🍚", "El pegajoso", "Explica por qué queda pegajoso y cómo soltarlo.", "Planta u objeto que habla", "Chef"),
+    PersonajeLiz("Sartén", "🍳", "La quejumbrosa", "Se queja del fuego alto y del aceite equivocado.", "Planta u objeto que habla", "Chef"),
+    PersonajeLiz("Refrigerador", "🧊", "El chismoso", "Sabe todo lo que guardas y lo que ya caducó.", "Planta u objeto que habla", "Casual actual"),
+    PersonajeLiz("Lobo", "🐺", "El reformado", "Quiere pedir perdón, pero nadie le cree.", "Cuento animado", "Héroe"),
+    PersonajeLiz("Conejo", "🐰", "El veloz", "Siempre llega primero y siempre se equivoca.", "Cuento animado", "Deporte"),
+    PersonajeLiz("Tortuga", "🐢", "La sabia", "Lenta, paciente y con la lección final.", "Cuento animado", "Casual actual"),
+    PersonajeLiz("Zorro", "🦊", "El astuto", "Su plan perfecto siempre tiene una trampa.", "Cuento animado", "Detective"),
+    PersonajeLiz("Palito", "🚶", "El desafortunado", "Stickman al que todo le sale mal por un botón.", "Historia stickman", "Casual actual"),
+    PersonajeLiz("Palita", "💃", "La decidida", "Stickwoman que resuelve lo que Palito rompe.", "Historia stickman", "Fiesta"),
+    PersonajeLiz("Profe Dato", "🧪", "El científico", "Explica el truco casero con ciencia en una frase.", "Dato curioso", "Científico"),
+    PersonajeLiz("Huevo", "🥚", "El frágil", "Su cáscara esconde el truco del capítulo.", "Dato curioso", "Científico"),
+    PersonajeLiz("Valentina", "💃", "La enamorada", "Romántica intensa: ama, duda y confronta.", "Novela romántica", "Boda"),
+    PersonajeLiz("Mauricio", "🕺", "El culpable", "Siempre llega tarde con una explicación peor.", "Novela romántica", "Oficina"),
+    PersonajeLiz("Rival", "😏", "La tercera en discordia", "Aparece justo en la propuesta de matrimonio.", "Novela romántica", "Fiesta")
+)
+
+internal val elencoLiz = elencoFrutinovelaLiz + elencoExtraLiz

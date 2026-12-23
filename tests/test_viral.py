@@ -70,6 +70,18 @@ class TestCrearDesdeIdea(unittest.TestCase):
 
     def test_crear_desde_idea(self):
         from viral import crear_desde_idea
-        proyecto = crear_desde_idea("Mi planta me regaña por cortarle las raíces")
+        proyecto = viral.crear_desde_idea("Mi planta me regaña por cortarle las raíces")
         self.assertEqual(proyecto["formato_sugerido"], "objeto-que-habla")
         self.assertEqual(len(proyecto["scenes"]), 6)
+
+
+class TestVestimenta(unittest.TestCase):
+    def test_sugerencia_segun_tema(self):
+        self.assertEqual(viral.sugerir_vestimenta("Boda en la playa"), "Boda")
+        self.assertEqual(viral.sugerir_vestimenta("Vacaciones en la playa"), "Playa")
+        self.assertEqual(viral.sugerir_vestimenta("Juicio en la oficina"), "Oficina")
+        self.assertEqual(viral.sugerir_vestimenta("Truco con cáscaras de huevo"), "Científico")
+        self.assertEqual(viral.sugerir_vestimenta("Fresa hereda la mansión"), "Gala")
+        self.assertEqual(viral.sugerir_vestimenta("algo raro"), "Casual actual")
+        proyecto = viral.crear_desde_idea("Propuesta de matrimonio sorpresa")
+        self.assertEqual(proyecto["vestimenta_sugerida"], "Boda")
