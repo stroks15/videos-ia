@@ -9,8 +9,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -18,6 +22,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,10 +39,11 @@ import org.json.JSONArray
 import java.net.HttpURLConnection
 import java.net.URL
 
-internal val Bg = Color(0xFF10131D)
-internal val Surface = Color(0xFF1A2030)
-internal val Mint = Color(0xFF83F0BD)
-internal val Muted = Color(0xFF9AA5B8)
+internal val Bg = Color(0xFF0D0A14)
+internal val Surface = Color(0xFF1B1426)
+internal val Mint = Color(0xFFEC4899)
+internal val Gold = Color(0xFFF5C518)
+internal val Muted = Color(0xFFB8AEC9)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -106,12 +113,12 @@ fun StudioApp(activity: MainActivity) {
     MaterialTheme(colorScheme = darkColorScheme(primary = Mint, background = Bg, surface = Surface)) {
         Scaffold(containerColor = Bg, bottomBar = {
             NavigationBar(containerColor = Surface) {
-                listOf("Inicio", "Crear", "3D Studio", "Videos", "Ajustes").forEachIndexed { i, label ->
+                listOf("Inicio", "Crear", "Elenco", "Videos", "Ajustes").forEachIndexed { i, label ->
                     NavigationBarItem(
                         selected = tab == i, onClick = { tab = i },
-                        icon = { Icon(listOf(Icons.Default.Dashboard, Icons.Default.Whatshot, Icons.Default.AutoAwesome, Icons.Default.Movie, Icons.Default.Settings)[i], null) },
+                        icon = { Icon(listOf(Icons.Default.Home, Icons.Default.AddCircle, Icons.Default.Groups, Icons.Default.Movie, Icons.Default.Settings)[i], null) },
                         label = { Text(label) },
-                        colors = NavigationBarItemDefaults.colors(selectedIconColor = Mint, indicatorColor = Color(0xFF293B3B), selectedTextColor = Mint)
+                        colors = NavigationBarItemDefaults.colors(selectedIconColor = Mint, indicatorColor = Color(0xFF3B1530), selectedTextColor = Mint)
                     )
                 }
             }
@@ -122,10 +129,10 @@ fun StudioApp(activity: MainActivity) {
             ) {
                 item {
                     Spacer(Modifier.height(14.dp))
-                    Text("LIZH4CK  /  VIDEO STUDIO", color = Mint, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                    Text(listOf("Panel para creadores", "Estudio Viral", "Estudio de escenas 3D", "Videos guardados en el teléfono", "Configuración y cuentas")[tab],
+                    Text("👑 Liz Videos", color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text(listOf("¡Hola! ¿Qué video viral creamos hoy?", "Estudio Viral", "Tu elenco", "Videos guardados en el teléfono", "Configuración y cuentas")[tab],
                         color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                    Text(when (tab) { 1 -> "Idea, gancho, escenas y publicación en 4 pasos"; 2 -> "Motor Three.js · plantillas del taller 3D"; else -> "Tu estudio automático de videos" }, color = Muted, fontSize = 13.sp)
+                    Text(when (tab) { 1 -> "Idea, gancho, escenas y publicación en 4 pasos"; 2 -> "Toca un personaje y crea su próximo capítulo"; else -> "Crea · Edita · Haz viral" }, color = Muted, fontSize = 13.sp)
                 }
                 when (tab) {
                     0 -> {
@@ -135,6 +142,81 @@ fun StudioApp(activity: MainActivity) {
                                 Metric("Motor de render", "3D", "procesamiento remoto", Modifier.weight(1f))
                             }
                         }
+
+                        item {
+                            Button(
+                                onClick = { tab = 1 },
+                                modifier = Modifier.fillMaxWidth().height(72.dp),
+                                shape = RoundedCornerShape(20.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Mint)
+                            ) {
+                                Icon(Icons.Default.PlayCircle, null, Modifier.size(34.dp))
+                                Spacer(Modifier.width(10.dp))
+                                Column {
+                                    Text("Crear video viral", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                    Text("IA · Guion + video en minutos", fontSize = 12.sp, color = Color.White)
+                                }
+                            }
+                        }
+                        item { Text("Formatos virales", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                        item {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                items(viralTemplates) { formato ->
+                                    Card(
+                                        modifier = Modifier.width(118.dp).clickable {
+                                            ideaParaCrear = formato.title; tab = 1
+                                        },
+                                        shape = RoundedCornerShape(18.dp),
+                                        colors = CardDefaults.cardColors(containerColor = Surface)
+                                    ) {
+                                        Column(
+                                            Modifier.background(Brush.verticalGradient(formato.colors)).padding(12.dp),
+                                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Text(formato.symbol, fontSize = 34.sp)
+                                            Text(formato.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, minLines = 2)
+                                            Text("${formato.seconds} s", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        item { Text("Tu elenco 👑", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                        item {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                items(elencoLiz) { personaje ->
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        modifier = Modifier.clickable {
+                                            idea = "${personaje.nombre} descubre un secreto que cambia todo"
+                                            ideaParaCrear = idea; tab = 1
+                                        }
+                                    ) {
+                                        Box(
+                                            Modifier.size(68.dp).clip(CircleShape)
+                                                .background(Brush.verticalGradient(listOf(Mint, Gold))),
+                                            contentAlignment = Alignment.Center
+                                        ) { Text(personaje.emoji, fontSize = 34.sp) }
+                                        Text(personaje.nombre, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        Text(personaje.rol, color = Muted, fontSize = 10.sp)
+                                    }
+                                }
+                            }
+                        }
+                        item { Block("Episodio de hoy 🔥") {
+                            Text("La producción automática genera capítulos diarios con tu elenco 3D en la mansión, subtítulos karaoke y paquete de publicación.", color = Muted)
+                            Text("Videos en este teléfono: ${localVideos.size} · Objetivo: 2 capítulos diarios", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Button(onClick = { tab = 3 }, modifier = Modifier.fillMaxWidth()) {
+                                Icon(Icons.Default.PlayArrow, null); Spacer(Modifier.width(8.dp)); Text("Ver mis videos")
+                            }
+                        } }
+                        item { Block("Idea viral del día 💡") {
+                            val ideaHoy = ideasDelDia[(java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)) % ideasDelDia.size]
+                            Text(ideaHoy, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Button(onClick = { idea = ideaHoy; ideaParaCrear = ideaHoy; tab = 1 }, modifier = Modifier.fillMaxWidth()) {
+                                Icon(Icons.Default.AutoAwesome, null); Spacer(Modifier.width(8.dp)); Text("Crear con esta idea")
+                            }
+                        } }
                         item { Block("Crear desde una idea") {
                             Text("Escribe un tema o una idea y la app elige el formato, arma el gancho y el guion por escenas, listo para exportar tu video.", color = Muted)
                             OutlinedTextField(
@@ -176,9 +258,24 @@ fun StudioApp(activity: MainActivity) {
                     }
                     1 -> {
                         item { ViralStudio(activity, Modifier.fillMaxWidth(), ideaParaCrear) }
+                        item { Block("Escenas 3D") {
+                            Text("Motor Three.js con plantillas del taller 3D para escenas especiales.", color = Muted)
+                        } }
+                        item { Motion3DStudio(activity, Modifier.fillMaxWidth()) }
                     }
                     2 -> {
-                        item { Motion3DStudio(activity, Modifier.fillMaxWidth()) }
+                        items(elencoLiz) { personaje ->
+                            Block("${personaje.emoji} ${personaje.nombre} · ${personaje.rol}") {
+                                Text(personaje.descripcion, color = Muted)
+                                Button(onClick = {
+                                    idea = "${personaje.nombre} descubre un secreto que cambia todo"
+                                    ideaParaCrear = idea; tab = 1
+                                }, modifier = Modifier.fillMaxWidth()) {
+                                    Icon(Icons.Default.PlayArrow, null); Spacer(Modifier.width(8.dp))
+                                    Text("Crear capítulo con ${personaje.nombre}")
+                                }
+                            }
+                        }
                     }
                     3 -> {
                         item { FrutinovelaCloudLibrary(activity, Modifier.fillMaxWidth(), cloudSession) { cloudSession = it } }
@@ -235,7 +332,7 @@ fun StudioApp(activity: MainActivity) {
                         } }
                     }
                 }
-                item { Spacer(Modifier.height(18.dp)); Text("Lizh4ck Videos · versión 0.8.0", color = Muted, fontSize = 11.sp) }
+                item { Spacer(Modifier.height(18.dp)); Text("Lizh4ck Videos · versión 0.9.0", color = Muted, fontSize = 11.sp) }
             }
         }
     }
@@ -417,3 +514,40 @@ private fun FrutinovelaCloudLibrary(
         }
     }
 }
+
+
+internal data class PersonajeLiz(val nombre: String, val emoji: String, val rol: String, val descripcion: String)
+
+internal val elencoLiz = listOf(
+    PersonajeLiz("Fresa", "🍓", "Protagonista", "La heredera de la mansión: dulce, valiente y con un secreto familiar."),
+    PersonajeLiz("Aguacate", "🥑", "Galán", "Elegante y culpable: siempre esconde algo detrás de su traje."),
+    PersonajeLiz("Pitaya", "🐉", "Villana", "Altiva y calculadora: quiere la herencia cueste lo que cueste."),
+    PersonajeLiz("Uva", "🍇", "Villana elegante", "Sofisticada y peligrosa: su sonrisa nunca dice toda la verdad."),
+    PersonajeLiz("Mango", "🥭", "Coqueto", "Encantador y oportunista: aparece cuando hay dinero o amor."),
+    PersonajeLiz("Piña", "🍍", "Millonaria", "Empresaria poderosa que quiere comprar la juguería."),
+    PersonajeLiz("Zanahoria", "🥕", "La sensible", "Llora fácil, pero es la única que dice la verdad."),
+    PersonajeLiz("Manzana", "🍎", "La dulce", "Buena amiga, mala para guardar secretos."),
+    PersonajeLiz("Calabaza", "🎃", "La matriarca", "La abuela sabia que conoce todos los secretos de la mansión."),
+    PersonajeLiz("Naranja", "🍊", "El enojón", "Explota rápido y se arrepiente en el siguiente capítulo."),
+    PersonajeLiz("Pepino", "🥒", "El sorprendido", "Siempre llega justo cuando pasa lo peor."),
+    PersonajeLiz("Tomate", "🍅", "El preocupado", "Nervioso crónico: su cara lo delata todo."),
+    PersonajeLiz("Limón", "🍋", "El serio", "Abogado de la familia: trae los papeles y las malas noticias."),
+    PersonajeLiz("Elote", "🌽", "El alegre", "El alivio cómico que sin querer revela la pista clave.")
+)
+
+internal val ideasDelDia = listOf(
+    "Fresa encuentra una carta escondida en la mansión",
+    "Mi planta me regaña por regarla de más",
+    "Truco con cáscaras de huevo que parece magia",
+    "Propuesta de matrimonio interrumpida por un secreto",
+    "Un cuento donde el lobo pide perdón",
+    "Stickman que pierde todo por un botón",
+    "Pitaya finge ser la heredera verdadera",
+    "El arroz me explica por qué queda pegajoso",
+    "Dato curioso: tu cocina esconde un laboratorio",
+    "Uva y Mango planean quedarse con la juguería",
+    "Historia en bucle: el mensaje que llega dos veces",
+    "Top 3 errores que arruinan tus plantas",
+    "La abuela Calabaza revela quién es el verdadero heredero",
+    "Novela romántica: acepta casarte conmigo… o no"
+)
