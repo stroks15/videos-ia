@@ -218,3 +218,13 @@ objeto en sí. Registro en `data/catalogo_v2.json`.
 Primer lote completado: Novela romántica, 10 personajes × 5 estilos = 50
 activos. Los PNG binarios no suben por la GitHub App: van en ZIP por
 navegador de Edgar, como los assets 3D anteriores.
+
+## Actualización estética femenina v2.1
+
+Primer lote regenerado con la directriz de Director de Arte: mujeres
+adultas con silueta reloj de arena marcada, vestuario entallado glamoroso,
+tacones y maquillaje, moda comercial sin desnudez; infantil intacto.
+Lote: 14 frutinovelas, barrio/escuela/música/terror femeninas, stickwomen,
+Roblox femeninas, cuento femenino, Señorita Ladra y Gata Influencer reales
+con alta costura, y novela romántica real. Activos en
+`assets/personajes/v2/femeninas-v21/` vía ZIP por navegador.
