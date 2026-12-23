@@ -220,9 +220,9 @@ fun StudioApp(activity: MainActivity) {
                                 }
                             }
                         }
-                        item { Block("Episodio de hoy 🔥") {
-                            Text("La producción automática genera capítulos diarios con tu elenco 3D en la mansión, subtítulos karaoke y paquete de publicación.", color = Muted)
-                            Text("Videos en este teléfono: ${localVideos.size} · Objetivo: 2 capítulos diarios", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        item { Block("Tu próximo video 🎬") {
+                            Text("Modo manual: ningún video se crea solo. Tú escribes la idea, revisas el guion y confirmas «Crear este video ahora».", color = Muted)
+                            Text("Videos en este teléfono: ${localVideos.size}", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Button(onClick = { tab = 3 }, modifier = Modifier.fillMaxWidth()) {
                                 Icon(Icons.Default.PlayArrow, null); Spacer(Modifier.width(8.dp)); Text("Ver mis videos")
                             }
@@ -387,7 +387,7 @@ fun StudioApp(activity: MainActivity) {
                         } }
                     }
                 }
-                item { Spacer(Modifier.height(18.dp)); Text("Lizh4ck Videos · versión 1.1.0", color = Muted, fontSize = 11.sp) }
+                item { Spacer(Modifier.height(18.dp)); Text("Lizh4ck Videos · versión 1.2.0", color = Muted, fontSize = 11.sp) }
             }
         }
     }
