@@ -1,0 +1,141 @@
+{
+  "version": "2.0.0",
+  "reglas": {
+    "estilos_narrativos": [
+      "reales",
+      "animado-3d",
+      "roblox",
+      "stickman",
+      "frutinovela"
+    ],
+    "categorias_narrativas": [
+      "novela-romantica",
+      "barrio-peligroso",
+      "terror-y-misterio",
+      "escuela-y-oficina",
+      "musica-y-escenario"
+    ],
+    "excepciones": {
+      "frutinovela": "solo frutas hiperrealistas",
+      "senorita-ladra": "solo animales reales",
+      "objetos": "animacion casi real del objeto en si, sin cuerpo de persona"
+    },
+    "fondo": "#E91E63",
+    "formato": "9:16 cuerpo completo"
+  },
+  "lotes_completados": [
+    "novela-romantica x5 estilos"
+  ],
+  "personajes": [
+    {
+      "nombre": "Valentina",
+      "categoria": "novela-romantica",
+      "variantes": {
+        "reales": "assets/personajes/v2/novela-romantica/reales/valentina.png",
+        "animado-3d": "assets/personajes/v2/novela-romantica/animado-3d/valentina.png",
+        "roblox": "assets/personajes/v2/novela-romantica/roblox/valentina.png",
+        "stickman": "assets/personajes/v2/novela-romantica/stickman/valentina.png",
+        "frutinovela": "assets/personajes/v2/novela-romantica/frutinovela/valentina.png"
+      }
+    },
+    {
+      "nombre": "Mauricio",
+      "categoria": "novela-romantica",
+      "variantes": {
+        "reales": "assets/personajes/v2/novela-romantica/reales/mauricio.png",
+        "animado-3d": "assets/personajes/v2/novela-romantica/animado-3d/mauricio.png",
+        "roblox": "assets/personajes/v2/novela-romantica/roblox/mauricio.png",
+        "stickman": "assets/personajes/v2/novela-romantica/stickman/mauricio.png",
+        "frutinovela": "assets/personajes/v2/novela-romantica/frutinovela/mauricio.png"
+      }
+    },
+    {
+      "nombre": "Rival",
+      "categoria": "novela-romantica",
+      "variantes": {
+        "reales": "assets/personajes/v2/novela-romantica/reales/rival.png",
+        "animado-3d": "assets/personajes/v2/novela-romantica/animado-3d/rival.png",
+        "roblox": "assets/personajes/v2/novela-romantica/roblox/rival.png",
+        "stickman": "assets/personajes/v2/novela-romantica/stickman/rival.png",
+        "frutinovela": "assets/personajes/v2/novela-romantica/frutinovela/rival.png"
+      }
+    },
+    {
+      "nombre": "Suegra",
+      "categoria": "novela-romantica",
+      "variantes": {
+        "reales": "assets/personajes/v2/novela-romantica/reales/suegra.png",
+        "animado-3d": "assets/personajes/v2/novela-romantica/animado-3d/suegra.png",
+        "roblox": "assets/personajes/v2/novela-romantica/roblox/suegra.png",
+        "stickman": "assets/personajes/v2/novela-romantica/stickman/suegra.png",
+        "frutinovela": "assets/personajes/v2/novela-romantica/frutinovela/suegra.png"
+      }
+    },
+    {
+      "nombre": "Ex",
+      "categoria": "novela-romantica",
+      "variantes": {
+        "reales": "assets/personajes/v2/novela-romantica/reales/ex.png",
+        "animado-3d": "assets/personajes/v2/novela-romantica/animado-3d/ex.png",
+        "roblox": "assets/personajes/v2/novela-romantica/roblox/ex.png",
+        "stickman": "assets/personajes/v2/novela-romantica/stickman/ex.png",
+        "frutinovela": "assets/personajes/v2/novela-romantica/frutinovela/ex.png"
+      }
+    },
+    {
+      "nombre": "Galán Rico",
+      "categoria": "novela-romantica",
+      "variantes": {
+        "reales": "assets/personajes/v2/novela-romantica/reales/galan-rico.png",
+        "animado-3d": "assets/personajes/v2/novela-romantica/animado-3d/galan-rico.png",
+        "roblox": "assets/personajes/v2/novela-romantica/roblox/galan-rico.png",
+        "stickman": "assets/personajes/v2/novela-romantica/stickman/galan-rico.png",
+        "frutinovela": "assets/personajes/v2/novela-romantica/frutinovela/galan-rico.png"
+      }
+    },
+    {
+      "nombre": "Secretaria",
+      "categoria": "novela-romantica",
+      "variantes": {
+        "reales": "assets/personajes/v2/novela-romantica/reales/secretaria.png",
+        "animado-3d": "assets/personajes/v2/novela-romantica/animado-3d/secretaria.png",
+        "roblox": "assets/personajes/v2/novela-romantica/roblox/secretaria.png",
+        "stickman": "assets/personajes/v2/novela-romantica/stickman/secretaria.png",
+        "frutinovela": "assets/personajes/v2/novela-romantica/frutinovela/secretaria.png"
+      }
+    },
+    {
+      "nombre": "Mejor Amiga",
+      "categoria": "novela-romantica",
+      "variantes": {
+        "reales": "assets/personajes/v2/novela-romantica/reales/mejor-amiga.png",
+        "animado-3d": "assets/personajes/v2/novela-romantica/animado-3d/mejor-amiga.png",
+        "roblox": "assets/personajes/v2/novela-romantica/roblox/mejor-amiga.png",
+        "stickman": "assets/personajes/v2/novela-romantica/stickman/mejor-amiga.png",
+        "frutinovela": "assets/personajes/v2/novela-romantica/frutinovela/mejor-amiga.png"
+      }
+    },
+    {
+      "nombre": "Vecino Guapo",
+      "categoria": "novela-romantica",
+      "variantes": {
+        "reales": "assets/personajes/v2/novela-romantica/reales/vecino-guapo.png",
+        "animado-3d": "assets/personajes/v2/novela-romantica/animado-3d/vecino-guapo.png",
+        "roblox": "assets/personajes/v2/novela-romantica/roblox/vecino-guapo.png",
+        "stickman": "assets/personajes/v2/novela-romantica/stickman/vecino-guapo.png",
+        "frutinovela": "assets/personajes/v2/novela-romantica/frutinovela/vecino-guapo.png"
+      }
+    },
+    {
+      "nombre": "Novia Fugitiva",
+      "categoria": "novela-romantica",
+      "variantes": {
+        "reales": "assets/personajes/v2/novela-romantica/reales/novia-fugitiva.png",
+        "animado-3d": "assets/personajes/v2/novela-romantica/animado-3d/novia-fugitiva.png",
+        "roblox": "assets/personajes/v2/novela-romantica/roblox/novia-fugitiva.png",
+        "stickman": "assets/personajes/v2/novela-romantica/stickman/novia-fugitiva.png",
+        "frutinovela": "assets/personajes/v2/novela-romantica/frutinovela/novia-fugitiva.png"
+      }
+    }
+  ]
+}
