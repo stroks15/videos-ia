@@ -30,9 +30,13 @@ Fecha: 2026-12-22. Todo el contenido visible y hablado va en español.
    el elenco 3D propio, las escenas las compone el productor y las tomas
    hero se generan con Muse Image/Video cuando Edgar las pide.
 
-4. El cuarto enlace compartido quedó pendiente de lectura al integrar esto;
-   si aporta una técnica nueva se añade en otra ronda, sin inventar su
-   contenido.
+4. **Monetiza Muse AI gratis en 25 días** (Nova Studio)
+   https://youtu.be/Pq85Ff4NBCs
+   Tutorial de flujo de trabajo con Muse: crear videos promocionales,
+   mantener consistencia, automatizar producción y monetizar. Lo
+   aprovechable ya está aplicado: consistencia de personajes por keyframes,
+   producción automatizada diaria y paquete de publicación por episodio.
+   Las promesas de ingresos y códigos del video no se toman como garantía.
 
 ## Resultado integrado
 
