@@ -76,6 +76,13 @@
           "vestimenta": "Camisa tropical",
           "voz": "m",
           "prompt": "El Mango, Coqueto, Camisa tropical, estilo 3D estilizado Pixar dramático, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Vanessa",
+          "rol": "Plátano",
+          "vestimenta": "Vestido halter amarillo, pulsera negra",
+          "voz": "f",
+          "prompt": "Vanessa plátano amarillo cremoso pelo rubio lacio seductora"
         }
       ]
     },
@@ -605,6 +612,240 @@
           "vestimenta": "Polo blanco corbata floja",
           "voz": "m",
           "prompt": "Compa Escuela, Amigo, Polo blanco corbata floja, estilo Uniforme escuela para todo el elenco, Frutinovela 3D, vertical 9:16"
+        }
+      ]
+    },
+    {
+      "id": "sin-semillas-animado",
+      "nombre": "Sin semillas: Animado 3D",
+      "estilo": "Animado 3D estilizado",
+      "imagen": "elencos/sin-semillas-animado.jpg",
+      "personajes": [
+        {
+          "nombre": "Catalina Santana",
+          "rol": "Protagonista",
+          "vestimenta": "Top cuadros rosa, short blanco cinturón rosa",
+          "voz": "f",
+          "prompt": "Catalina Santana, Protagonista, Top cuadros rosa, short blanco cinturón rosa"
+        },
+        {
+          "nombre": "Jessica Beltrán La Diabla",
+          "rol": "Antagonista",
+          "vestimenta": "Top blanco, pantalón naranja cinturón plateado",
+          "voz": "f",
+          "prompt": "Jessica Beltrán La Diabla, Antagonista, Top blanco, pantalón naranja cinturón plateado"
+        },
+        {
+          "nombre": "Doña Hilda Santana",
+          "rol": "Mamá joven glamurosa",
+          "vestimenta": "Vestido rojo hombros descubiertos",
+          "voz": "f",
+          "prompt": "Doña Hilda Santana, Mamá joven glamurosa, Vestido rojo hombros descubiertos"
+        },
+        {
+          "nombre": "Albeiro Manrique",
+          "rol": "El novio",
+          "vestimenta": "Playera blanca gráfica",
+          "voz": "m",
+          "prompt": "Albeiro Manrique, El novio, Playera blanca gráfica"
+        },
+        {
+          "nombre": "Bayron Santana",
+          "rol": "Hermano",
+          "vestimenta": "Camiseta morada sin mangas",
+          "voz": "m",
+          "prompt": "Bayron Santana, Hermano, Camiseta morada sin mangas"
+        },
+        {
+          "nombre": "Amiga de Catalina",
+          "rol": "Amiga",
+          "vestimenta": "Vestido amarillo ajustado",
+          "voz": "f",
+          "prompt": "Amiga de Catalina, Amiga, Vestido amarillo ajustado"
+        },
+        {
+          "nombre": "Morón",
+          "rol": "Socio mayor",
+          "vestimenta": "Guayabera rosa pastel, lentes y vaso",
+          "voz": "m",
+          "prompt": "Morón higo morado oscuro gordo bigote grueso papada expresión severa"
+        },
+        {
+          "nombre": "Cardona",
+          "rol": "Mano derecha",
+          "vestimenta": "Camisa blanca, brazos cruzados",
+          "voz": "m",
+          "prompt": "Cardona coco café rugoso entradas cejas gruesas barba candado ceño intenso"
+        },
+        {
+          "nombre": "Aurelio Jaramillo El Titi",
+          "rol": "El capo",
+          "vestimenta": "Traje azul claro",
+          "voz": "m",
+          "prompt": "Aurelio Jaramillo El Titi, El capo, Traje azul claro"
+        },
+        {
+          "nombre": "Vanessa",
+          "rol": "Plátano",
+          "vestimenta": "Vestido halter amarillo, pulsera negra",
+          "voz": "f",
+          "prompt": "Vanessa plátano amarillo cremoso pelo rubio lacio seductora"
+        }
+      ]
+    },
+    {
+      "id": "sin-semillas-frutinovela",
+      "nombre": "Sin semillas: Frutinovela",
+      "estilo": "Frutinovela fruta antropomorfa 3D",
+      "imagen": "elencos/sin-semillas-frutinovela.jpg",
+      "personajes": [
+        {
+          "nombre": "Catalina Santana",
+          "rol": "Protagonista",
+          "vestimenta": "Top cuadros rosa, short blanco cinturón rosa",
+          "voz": "f",
+          "prompt": "Catalina Santana, Protagonista, Top cuadros rosa, short blanco cinturón rosa"
+        },
+        {
+          "nombre": "Jessica Beltrán La Diabla",
+          "rol": "Antagonista",
+          "vestimenta": "Top blanco, pantalón naranja cinturón plateado",
+          "voz": "f",
+          "prompt": "Jessica Beltrán La Diabla, Antagonista, Top blanco, pantalón naranja cinturón plateado"
+        },
+        {
+          "nombre": "Doña Hilda Santana",
+          "rol": "Mamá joven glamurosa",
+          "vestimenta": "Vestido rojo hombros descubiertos",
+          "voz": "f",
+          "prompt": "Doña Hilda Santana, Mamá joven glamurosa, Vestido rojo hombros descubiertos"
+        },
+        {
+          "nombre": "Albeiro Manrique",
+          "rol": "El novio",
+          "vestimenta": "Playera blanca gráfica",
+          "voz": "m",
+          "prompt": "Albeiro Manrique, El novio, Playera blanca gráfica"
+        },
+        {
+          "nombre": "Bayron Santana",
+          "rol": "Hermano",
+          "vestimenta": "Camiseta morada sin mangas",
+          "voz": "m",
+          "prompt": "Bayron Santana, Hermano, Camiseta morada sin mangas"
+        },
+        {
+          "nombre": "Amiga de Catalina",
+          "rol": "Amiga",
+          "vestimenta": "Vestido amarillo ajustado",
+          "voz": "f",
+          "prompt": "Amiga de Catalina, Amiga, Vestido amarillo ajustado"
+        },
+        {
+          "nombre": "Morón",
+          "rol": "Socio mayor",
+          "vestimenta": "Guayabera rosa pastel, lentes y vaso",
+          "voz": "m",
+          "prompt": "Morón higo morado oscuro gordo bigote grueso papada expresión severa"
+        },
+        {
+          "nombre": "Cardona",
+          "rol": "Mano derecha",
+          "vestimenta": "Camisa blanca, brazos cruzados",
+          "voz": "m",
+          "prompt": "Cardona coco café rugoso entradas cejas gruesas barba candado ceño intenso"
+        },
+        {
+          "nombre": "Aurelio Jaramillo El Titi",
+          "rol": "El capo",
+          "vestimenta": "Traje azul claro",
+          "voz": "m",
+          "prompt": "Aurelio Jaramillo El Titi, El capo, Traje azul claro"
+        },
+        {
+          "nombre": "Vanessa",
+          "rol": "Plátano",
+          "vestimenta": "Vestido halter amarillo, pulsera negra",
+          "voz": "f",
+          "prompt": "Vanessa plátano amarillo cremoso pelo rubio lacio seductora"
+        }
+      ]
+    },
+    {
+      "id": "sin-semillas-estilo-fresa",
+      "nombre": "Sin semillas: estilo Fresa brillante",
+      "estilo": "Frutinovela 3D brillante ojos grandes",
+      "imagen": "elencos/sin-semillas-estilo-fresa.jpg",
+      "personajes": [
+        {
+          "nombre": "Catalina Santana",
+          "rol": "Durazno",
+          "vestimenta": "Top cuadros rosa, short blanco cinturón rosa",
+          "voz": "f",
+          "prompt": "Catalina Santana Durazno, Top cuadros rosa, short blanco cinturón rosa, sin logos de fruta en ropa"
+        },
+        {
+          "nombre": "Yésica La Diabla Beltrán",
+          "rol": "Fresa",
+          "vestimenta": "Top blanco halter, pantalón naranja",
+          "voz": "f",
+          "prompt": "Yésica La Diabla Beltrán Fresa, Top blanco halter, pantalón naranja, sin logos de fruta en ropa"
+        },
+        {
+          "nombre": "Doña Hilda Santana",
+          "rol": "Pera dorada",
+          "vestimenta": "Vestido rojo hombros descubiertos",
+          "voz": "f",
+          "prompt": "Doña Hilda Santana Pera dorada, Vestido rojo hombros descubiertos, sin logos de fruta en ropa"
+        },
+        {
+          "nombre": "Albeiro Manrique",
+          "rol": "Mango",
+          "vestimenta": "Playera blanca león negro, jeans",
+          "voz": "m",
+          "prompt": "Albeiro Manrique Mango, Playera blanca león negro, jeans, sin logos de fruta en ropa"
+        },
+        {
+          "nombre": "Bayron Santana",
+          "rol": "Limón",
+          "vestimenta": "Camiseta vino sin mangas, cadena plata",
+          "voz": "m",
+          "prompt": "Bayron Santana Limón, Camiseta vino sin mangas, cadena plata, sin logos de fruta en ropa"
+        },
+        {
+          "nombre": "Aurelio El Titi Jaramillo",
+          "rol": "Piña",
+          "vestimenta": "Saco azul claro, camisa azul, cinturón blanco",
+          "voz": "m",
+          "prompt": "Aurelio El Titi Jaramillo Piña, Saco azul claro, camisa azul, cinturón blanco, sin logos de fruta en ropa"
+        },
+        {
+          "nombre": "Cardona",
+          "rol": "Coco claro",
+          "vestimenta": "Camisa blanca, brazos cruzados",
+          "voz": "m",
+          "prompt": "Cardona Coco claro, Camisa blanca, brazos cruzados, sin logos de fruta en ropa"
+        },
+        {
+          "nombre": "Morón",
+          "rol": "Higo morado",
+          "vestimenta": "Guayabera rosa pastel, lentes y vaso",
+          "voz": "m",
+          "prompt": "Morón Higo morado, Guayabera rosa pastel, lentes y vaso, sin logos de fruta en ropa"
+        },
+        {
+          "nombre": "Vanessa",
+          "rol": "Plátano",
+          "vestimenta": "Vestido halter amarillo, pulsera negra",
+          "voz": "f",
+          "prompt": "Vanessa Plátano, Vestido halter amarillo, pulsera negra, sin logos de fruta en ropa"
+        },
+        {
+          "nombre": "Lorena Magallanes",
+          "rol": "Pitahaya rosa",
+          "vestimenta": "Vestido satén rosa pálido, perlas, tacones plata",
+          "voz": "f",
+          "prompt": "Lorena Magallanes Pitahaya rosa, Vestido satén rosa pálido, perlas, tacones plata, sin logos de fruta en ropa"
         }
       ]
     }

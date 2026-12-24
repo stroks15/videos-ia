@@ -574,7 +574,7 @@ fun ViralStudio(activity: MainActivity, modifier: Modifier = Modifier, ideaInici
                     }
                 }
             }
-            else -> {
+            3 -> {
                 Block("4. Exporta tu video") {
                     Text("Render local por escenas: gancho grande, subtítulo con palabra activa y cierre. Sin servidor, sin créditos y sin marca de agua. Salida 480 × 854 · 15 FPS.", color = Muted, fontSize = 12.sp)
                     Button(onClick = { confirmarCreacion = true },
@@ -586,34 +586,33 @@ fun ViralStudio(activity: MainActivity, modifier: Modifier = Modifier, ideaInici
                     if (confirmarCreacion) {
                         AlertDialog(
                             onDismissRequest = { confirmarCreacion = false },
-                            title = { Text("¿Crear este video ahora?") },
-                            text = { Text("Tema: ${topic.ifBlank { template.title }}\nFormato: ${template.title} · ${scenes.size} escenas · ${totalSeconds}s\nSe genera en tu teléfono, sin créditos. Nada se publica solo.") },
                             confirmButton = {
                                 Button(onClick = {
                                     confirmarCreacion = false
                                     scope.launch {
-                            rendering = true; progress = 0; message = "Renderizando escenas en tu teléfono…"
-                            try {
-                                val specs = scenes.map { LocalVideoRenderer.SceneSpec(it.visual, it.caption, it.seconds) }
-                                val file = withContext(Dispatchers.IO) {
-                                    val folder = File(activity.filesDir, "videos").apply { mkdirs() }
-                                    val output = File(folder, "viral-${System.currentTimeMillis()}.mp4")
-                                    LocalVideoRenderer.renderScenes(output, topic.ifBlank { template.title }, specs, caption.title) { value ->
-                                        scope.launch { progress = value }
-                                    }.file
-                                }
-                                rendered = file
-                                message = "Video listo y guardado en Videos: ${file.name}"
-                            } catch (error: Exception) {
-                                message = "No se pudo renderizar: ${error.localizedMessage ?: "error"}"
-                            } finally { rendering = false }
-                        }
+                                        rendering = true; progress = 0; message = "Renderizando escenas en tu teléfono…"
+                                        try {
+                                            val specs = scenes.map { LocalVideoRenderer.SceneSpec(it.visual, it.caption, it.seconds) }
+                                            val file = withContext(Dispatchers.IO) {
+                                                val folder = File(activity.filesDir, "videos").apply { mkdirs() }
+                                                val output = File(folder, "viral-${System.currentTimeMillis()}.mp4")
+                                                LocalVideoRenderer.renderScenes(output, topic.ifBlank { template.title }, specs, caption.title) { value ->
+                                                    scope.launch { progress = value }
+                                                }.file
+                                            }
+                                            rendered = file
+                                            message = "Video listo y guardado en Videos: ${file.name}"
+                                        } catch (error: Exception) {
+                                            message = "No se pudo renderizar: ${error.localizedMessage ?: "error"}"
+                                        } finally { rendering = false }
                                     }
                                 }) { Text("Sí, créalo") }
                             },
                             dismissButton = {
                                 OutlinedButton(onClick = { confirmarCreacion = false }) { Text("Todavía no") }
-                            }
+                            },
+                            title = { Text("¿Crear este video ahora?") },
+                            text = { Text("Se genera en tu teléfono, sin créditos. Nada se publica solo.") }
                         )
                     }
                     if (rendering) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())

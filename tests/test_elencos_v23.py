@@ -15,7 +15,7 @@ class TestElencosV23(unittest.TestCase):
         cls.catalogo = elencos_v23.cargar_catalogo()
 
     def test_doce_elencos_con_personajes_e_imagen(self):
-        self.assertEqual(len(self.catalogo["elencos"]), 12)
+        self.assertEqual(len(self.catalogo["elencos"]), 15)
         for elenco in self.catalogo["elencos"]:
             self.assertGreaterEqual(len(elenco["personajes"]), 3, elenco["id"])
             b64 = RAIZ / "app/src/main/assets" / (elenco["imagen"] + ".b64")
