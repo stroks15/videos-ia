@@ -22,7 +22,7 @@ import kotlin.math.min
  */
 object LocalVideoRenderer {
     data class Result(val file: File, val width: Int, val height: Int, val fps: Int, val frames: Int)
-    data class SceneSpec(val visual: String, val caption: String, val seconds: Int)
+    data class SceneSpec(val visual: String, val caption: String, val seconds: Int, val imagen: Bitmap? = null)
 
     fun render(
         output: File,
@@ -248,6 +248,17 @@ object LocalVideoRenderer {
             Color.rgb(a[0], a[1], a[2]), Color.rgb(b[0], b[1], b[2]), android.graphics.Shader.TileMode.CLAMP)
         canvas.drawRect(0f, 0f, bitmap.width.toFloat(), bitmap.height.toFloat(), paint)
         paint.shader = null
+        // Imagen real del elenco con paneo y zoom (Ken Burns) sobre el fondo.
+        scene.imagen?.let { foto ->
+            val escala = max(bitmap.width.toFloat() / foto.width, bitmap.height.toFloat() / foto.height) * (1.05f + 0.10f * sceneProgress)
+            val ancho = foto.width * escala
+            val alto = foto.height * escala
+            val izquierda = (bitmap.width - ancho) / 2f + (sceneProgress - 0.5f) * 24f
+            val arriba = (bitmap.height - alto) / 2f
+            canvas.drawBitmap(foto, null, android.graphics.RectF(izquierda, arriba, izquierda + ancho, arriba + alto), paint)
+            paint.color = Color.argb(105, 0, 0, 0)
+            canvas.drawRect(0f, 0f, bitmap.width.toFloat(), bitmap.height.toFloat(), paint)
+        }
         // Zoom suave de entrada por escena (patrón de retención de CapCut/Captions).
         val zoom = 1f + 0.06f * sceneProgress
         canvas.save()
