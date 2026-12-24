@@ -109,7 +109,7 @@ fun CrearConElencoV23(activity: MainActivity) {
         modifier = Modifier.fillMaxWidth(), minLines = 3
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf("Teléfono", "GitHub").forEach { opcion ->
+        listOf("Teléfono", "GitHub", "IA real").forEach { opcion ->
             FilterChip(selected = motor == opcion, onClick = { motor = opcion }, label = { Text("Motor: $opcion") })
         }
     }
@@ -140,6 +140,19 @@ fun CrearConElencoV23(activity: MainActivity) {
                         }
                         video = archivo
                         mensaje = "Video listo y guardado en Videos: ${archivo.name}"
+                    } else if (motor == "IA real") {
+                        val prompt = buildString {
+                            appendLine("Video vertical 9:16, movimiento real de personajes, elenco ${elenco.nombre}, estilo ${elenco.estilo}.")
+                            turnos.forEach { (personaje, linea) ->
+                                appendLine("${personaje.nombre} (${personaje.vestimenta}) dice cantando/actuando en español: \"$linea\"")
+                            }
+                            appendLine("Que canten, se muevan, gesticulen y actúen como en el piloto Frutinovela, sin texto en pantalla.")
+                        }
+                        activity.startActivity(Intent.createChooser(
+                            Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, prompt),
+                            "Compartir prompt para video IA real"
+                        ))
+                        mensaje = "Prompt IA real listo para compartir. El teléfono y GitHub animan la imagen; el movimiento real de actuación se genera con el motor IA del piloto."
                     } else {
                         val proyecto = JSONObject()
                             .put("elenco", elenco.id)
