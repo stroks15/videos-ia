@@ -617,51 +617,65 @@
         {
           "nombre": "Catalina Santana",
           "rol": "Protagonista",
-          "vestimenta": "Crop top rosa, jeans azules, tenis",
+          "vestimenta": "Top cuadros rosa, short blanco cinturón rosa",
           "voz": "f",
-          "prompt": "Durazno rosado aterciopelado, joven delgada, cabello largo castaño, inocente decidida"
+          "prompt": "Catalina Santana, Protagonista, Top cuadros rosa, short blanco cinturón rosa"
         },
         {
           "nombre": "Jessica Beltrán La Diabla",
           "rol": "Antagonista",
-          "vestimenta": "Minivestido rojo brillante, oro, tacones",
+          "vestimenta": "Top blanco, pantalón naranja cinturón plateado",
           "voz": "f",
-          "prompt": "Fresa roja brillante, reloj de arena exagerado, labios rojos, seductora dominante"
+          "prompt": "Jessica Beltrán La Diabla, Antagonista, Top blanco, pantalón naranja cinturón plateado"
+        },
+        {
+          "nombre": "Doña Hilda Santana",
+          "rol": "Mamá joven glamurosa",
+          "vestimenta": "Vestido rojo hombros descubiertos",
+          "voz": "f",
+          "prompt": "Doña Hilda Santana, Mamá joven glamurosa, Vestido rojo hombros descubiertos"
         },
         {
           "nombre": "Albeiro Manrique",
           "rol": "El novio",
-          "vestimenta": "Henley oscura, jeans, reloj cuero",
+          "vestimenta": "Playera blanca gráfica",
           "voz": "m",
-          "prompt": "Mango naranja-amarillo atlético, barba incipiente, serio protector"
+          "prompt": "Albeiro Manrique, El novio, Playera blanca gráfica"
         },
         {
           "nombre": "Bayron Santana",
           "rol": "Hermano",
-          "vestimenta": "Playera urbana, cargo, gorra atrás",
+          "vestimenta": "Camiseta morada sin mangas",
           "voz": "m",
-          "prompt": "Limón verde delgado, fade, rebelde callejero"
+          "prompt": "Bayron Santana, Hermano, Camiseta morada sin mangas"
         },
         {
-          "nombre": "Doña Hilda Santana",
-          "rol": "Mamá",
-          "vestimenta": "Blusa floral, falda oscura, cárdigan, cruz",
+          "nombre": "Amiga de Catalina",
+          "rol": "Amiga",
+          "vestimenta": "Vestido amarillo ajustado",
           "voz": "f",
-          "prompt": "Pera verde-amarillo maternal, chongo con canas, humilde trabajadora"
+          "prompt": "Amiga de Catalina, Amiga, Vestido amarillo ajustado"
         },
         {
-          "nombre": "Aurelio Jaramillo El Titi",
-          "rol": "El capo",
-          "vestimenta": "Camisa seda estampada, cadenas oro, pantalón blanco",
+          "nombre": "Morón",
+          "rol": "Socio mayor",
+          "vestimenta": "Camisa rosa, bigote",
           "voz": "m",
-          "prompt": "Piña robusta corona atrás, lentes oscuros, arrogante poderoso"
+          "prompt": "Morón, Socio mayor, Camisa rosa, bigote"
         },
         {
           "nombre": "Cardona",
           "rol": "Mano derecha",
-          "vestimenta": "Saco negro, cuello tortuga, pantalón negro",
+          "vestimenta": "Camisa blanca, barba candado",
           "voz": "m",
-          "prompt": "Coco café rugoso, guardaespaldas rapado cicatriz, frío intimidante"
+          "prompt": "Cardona, Mano derecha, Camisa blanca, barba candado"
+        },
+        {
+          "nombre": "Aurelio Jaramillo El Titi",
+          "rol": "El capo",
+          "vestimenta": "Traje azul claro",
+          "voz": "m",
+          "prompt": "Aurelio Jaramillo El Titi, El capo, Traje azul claro"
         }
       ]
     },
@@ -674,51 +688,65 @@
         {
           "nombre": "Catalina Santana",
           "rol": "Protagonista",
-          "vestimenta": "Crop top rosa, jeans azules, tenis",
+          "vestimenta": "Top cuadros rosa, short blanco cinturón rosa",
           "voz": "f",
-          "prompt": "Durazno rosado aterciopelado, joven delgada, cabello largo castaño, inocente decidida"
+          "prompt": "Catalina Santana, Protagonista, Top cuadros rosa, short blanco cinturón rosa"
         },
         {
           "nombre": "Jessica Beltrán La Diabla",
           "rol": "Antagonista",
-          "vestimenta": "Minivestido rojo brillante, oro, tacones",
+          "vestimenta": "Top blanco, pantalón naranja cinturón plateado",
           "voz": "f",
-          "prompt": "Fresa roja brillante, reloj de arena exagerado, labios rojos, seductora dominante"
+          "prompt": "Jessica Beltrán La Diabla, Antagonista, Top blanco, pantalón naranja cinturón plateado"
+        },
+        {
+          "nombre": "Doña Hilda Santana",
+          "rol": "Mamá joven glamurosa",
+          "vestimenta": "Vestido rojo hombros descubiertos",
+          "voz": "f",
+          "prompt": "Doña Hilda Santana, Mamá joven glamurosa, Vestido rojo hombros descubiertos"
         },
         {
           "nombre": "Albeiro Manrique",
           "rol": "El novio",
-          "vestimenta": "Henley oscura, jeans, reloj cuero",
+          "vestimenta": "Playera blanca gráfica",
           "voz": "m",
-          "prompt": "Mango naranja-amarillo atlético, barba incipiente, serio protector"
+          "prompt": "Albeiro Manrique, El novio, Playera blanca gráfica"
         },
         {
           "nombre": "Bayron Santana",
           "rol": "Hermano",
-          "vestimenta": "Playera urbana, cargo, gorra atrás",
+          "vestimenta": "Camiseta morada sin mangas",
           "voz": "m",
-          "prompt": "Limón verde delgado, fade, rebelde callejero"
+          "prompt": "Bayron Santana, Hermano, Camiseta morada sin mangas"
         },
         {
-          "nombre": "Doña Hilda Santana",
-          "rol": "Mamá",
-          "vestimenta": "Blusa floral, falda oscura, cárdigan, cruz",
+          "nombre": "Amiga de Catalina",
+          "rol": "Amiga",
+          "vestimenta": "Vestido amarillo ajustado",
           "voz": "f",
-          "prompt": "Pera verde-amarillo maternal, chongo con canas, humilde trabajadora"
+          "prompt": "Amiga de Catalina, Amiga, Vestido amarillo ajustado"
         },
         {
-          "nombre": "Aurelio Jaramillo El Titi",
-          "rol": "El capo",
-          "vestimenta": "Camisa seda estampada, cadenas oro, pantalón blanco",
+          "nombre": "Morón",
+          "rol": "Socio mayor",
+          "vestimenta": "Camisa rosa, bigote",
           "voz": "m",
-          "prompt": "Piña robusta corona atrás, lentes oscuros, arrogante poderoso"
+          "prompt": "Morón, Socio mayor, Camisa rosa, bigote"
         },
         {
           "nombre": "Cardona",
           "rol": "Mano derecha",
-          "vestimenta": "Saco negro, cuello tortuga, pantalón negro",
+          "vestimenta": "Camisa blanca, barba candado",
           "voz": "m",
-          "prompt": "Coco café rugoso, guardaespaldas rapado cicatriz, frío intimidante"
+          "prompt": "Cardona, Mano derecha, Camisa blanca, barba candado"
+        },
+        {
+          "nombre": "Aurelio Jaramillo El Titi",
+          "rol": "El capo",
+          "vestimenta": "Traje azul claro",
+          "voz": "m",
+          "prompt": "Aurelio Jaramillo El Titi, El capo, Traje azul claro"
         }
       ]
     }
