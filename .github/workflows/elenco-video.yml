@@ -1,0 +1,36 @@
+name: Video con elenco
+on:
+  workflow_dispatch:
+    inputs:
+      elenco:
+        description: "ID del elenco"
+        required: true
+        default: "fruti-kpop"
+      dialogo:
+        description: "Dialogo con turnos separados por |"
+        required: true
+        default: "Fresa K-pop: A bailar|Uva K-pop: Vamos"
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Instalar FFmpeg y voces
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
+      - name: Generar video con elenco
+        run: python producer/elencos_v23.py --elenco "${{ inputs.elenco }}" --dialogo "${{ inputs.dialogo }}" --salida output/video-elenco.mp4
+      - name: Validar MP4
+        run: |
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 output/video-elenco.mp4 | grep -qx '1080x1920'
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 output/video-elenco.mp4 | grep -qx 'aac'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-elenco-${{ github.run_number }}
+          path: output/video-elenco.mp4
+          retention-days: 14
