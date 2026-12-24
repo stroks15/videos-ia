@@ -76,6 +76,13 @@
           "vestimenta": "Camisa tropical",
           "voz": "m",
           "prompt": "El Mango, Coqueto, Camisa tropical, estilo 3D estilizado Pixar dramático, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Vanessa",
+          "rol": "Plátano",
+          "vestimenta": "Vestido halter amarillo, pulsera negra",
+          "voz": "f",
+          "prompt": "Vanessa plátano amarillo cremoso pelo rubio lacio seductora"
         }
       ]
     },
@@ -659,16 +666,16 @@
         {
           "nombre": "Morón",
           "rol": "Socio mayor",
-          "vestimenta": "Camisa rosa, bigote",
+          "vestimenta": "Guayabera rosa pastel, lentes y vaso",
           "voz": "m",
-          "prompt": "Morón, Socio mayor, Camisa rosa, bigote"
+          "prompt": "Morón higo morado oscuro gordo bigote grueso papada expresión severa"
         },
         {
           "nombre": "Cardona",
           "rol": "Mano derecha",
-          "vestimenta": "Camisa blanca, barba candado",
+          "vestimenta": "Camisa blanca, brazos cruzados",
           "voz": "m",
-          "prompt": "Cardona, Mano derecha, Camisa blanca, barba candado"
+          "prompt": "Cardona coco café rugoso entradas cejas gruesas barba candado ceño intenso"
         },
         {
           "nombre": "Aurelio Jaramillo El Titi",
@@ -676,6 +683,13 @@
           "vestimenta": "Traje azul claro",
           "voz": "m",
           "prompt": "Aurelio Jaramillo El Titi, El capo, Traje azul claro"
+        },
+        {
+          "nombre": "Vanessa",
+          "rol": "Plátano",
+          "vestimenta": "Vestido halter amarillo, pulsera negra",
+          "voz": "f",
+          "prompt": "Vanessa plátano amarillo cremoso pelo rubio lacio seductora"
         }
       ]
     },
@@ -730,16 +744,16 @@
         {
           "nombre": "Morón",
           "rol": "Socio mayor",
-          "vestimenta": "Camisa rosa, bigote",
+          "vestimenta": "Guayabera rosa pastel, lentes y vaso",
           "voz": "m",
-          "prompt": "Morón, Socio mayor, Camisa rosa, bigote"
+          "prompt": "Morón higo morado oscuro gordo bigote grueso papada expresión severa"
         },
         {
           "nombre": "Cardona",
           "rol": "Mano derecha",
-          "vestimenta": "Camisa blanca, barba candado",
+          "vestimenta": "Camisa blanca, brazos cruzados",
           "voz": "m",
-          "prompt": "Cardona, Mano derecha, Camisa blanca, barba candado"
+          "prompt": "Cardona coco café rugoso entradas cejas gruesas barba candado ceño intenso"
         },
         {
           "nombre": "Aurelio Jaramillo El Titi",
@@ -747,6 +761,13 @@
           "vestimenta": "Traje azul claro",
           "voz": "m",
           "prompt": "Aurelio Jaramillo El Titi, El capo, Traje azul claro"
+        },
+        {
+          "nombre": "Vanessa",
+          "rol": "Plátano",
+          "vestimenta": "Vestido halter amarillo, pulsera negra",
+          "voz": "f",
+          "prompt": "Vanessa plátano amarillo cremoso pelo rubio lacio seductora"
         }
       ]
     },
@@ -801,16 +822,16 @@
         {
           "nombre": "Morón",
           "rol": "Socio mayor",
-          "vestimenta": "Camisa rosa, bigote",
+          "vestimenta": "Guayabera rosa pastel, lentes y vaso",
           "voz": "m",
-          "prompt": "Morón, Socio mayor, Camisa rosa, bigote"
+          "prompt": "Morón higo morado oscuro gordo bigote grueso papada expresión severa"
         },
         {
           "nombre": "Cardona",
           "rol": "Mano derecha",
-          "vestimenta": "Camisa blanca, barba candado",
+          "vestimenta": "Camisa blanca, brazos cruzados",
           "voz": "m",
-          "prompt": "Cardona, Mano derecha, Camisa blanca, barba candado"
+          "prompt": "Cardona coco café rugoso entradas cejas gruesas barba candado ceño intenso"
         },
         {
           "nombre": "Aurelio Jaramillo El Titi",
@@ -818,6 +839,13 @@
           "vestimenta": "Traje azul claro",
           "voz": "m",
           "prompt": "Aurelio Jaramillo El Titi, El capo, Traje azul claro"
+        },
+        {
+          "nombre": "Vanessa",
+          "rol": "Plátano",
+          "vestimenta": "Vestido halter amarillo, pulsera negra",
+          "voz": "f",
+          "prompt": "Vanessa plátano amarillo cremoso pelo rubio lacio seductora"
         }
       ]
     }
