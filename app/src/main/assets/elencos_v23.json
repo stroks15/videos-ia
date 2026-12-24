@@ -607,6 +607,120 @@
           "prompt": "Compa Escuela, Amigo, Polo blanco corbata floja, estilo Uniforme escuela para todo el elenco, Frutinovela 3D, vertical 9:16"
         }
       ]
+    },
+    {
+      "id": "sin-semillas-animado",
+      "nombre": "Sin semillas: Animado 3D",
+      "estilo": "Animado 3D estilizado",
+      "imagen": "elencos/sin-semillas-animado.jpg",
+      "personajes": [
+        {
+          "nombre": "Catalina Santana",
+          "rol": "Protagonista",
+          "vestimenta": "Crop top rosa, jeans azules, tenis",
+          "voz": "f",
+          "prompt": "Durazno rosado aterciopelado, joven delgada, cabello largo castaño, inocente decidida"
+        },
+        {
+          "nombre": "Jessica Beltrán La Diabla",
+          "rol": "Antagonista",
+          "vestimenta": "Minivestido rojo brillante, oro, tacones",
+          "voz": "f",
+          "prompt": "Fresa roja brillante, reloj de arena exagerado, labios rojos, seductora dominante"
+        },
+        {
+          "nombre": "Albeiro Manrique",
+          "rol": "El novio",
+          "vestimenta": "Henley oscura, jeans, reloj cuero",
+          "voz": "m",
+          "prompt": "Mango naranja-amarillo atlético, barba incipiente, serio protector"
+        },
+        {
+          "nombre": "Bayron Santana",
+          "rol": "Hermano",
+          "vestimenta": "Playera urbana, cargo, gorra atrás",
+          "voz": "m",
+          "prompt": "Limón verde delgado, fade, rebelde callejero"
+        },
+        {
+          "nombre": "Doña Hilda Santana",
+          "rol": "Mamá",
+          "vestimenta": "Blusa floral, falda oscura, cárdigan, cruz",
+          "voz": "f",
+          "prompt": "Pera verde-amarillo maternal, chongo con canas, humilde trabajadora"
+        },
+        {
+          "nombre": "Aurelio Jaramillo El Titi",
+          "rol": "El capo",
+          "vestimenta": "Camisa seda estampada, cadenas oro, pantalón blanco",
+          "voz": "m",
+          "prompt": "Piña robusta corona atrás, lentes oscuros, arrogante poderoso"
+        },
+        {
+          "nombre": "Cardona",
+          "rol": "Mano derecha",
+          "vestimenta": "Saco negro, cuello tortuga, pantalón negro",
+          "voz": "m",
+          "prompt": "Coco café rugoso, guardaespaldas rapado cicatriz, frío intimidante"
+        }
+      ]
+    },
+    {
+      "id": "sin-semillas-frutinovela",
+      "nombre": "Sin semillas: Frutinovela",
+      "estilo": "Frutinovela fruta antropomorfa 3D",
+      "imagen": "elencos/sin-semillas-frutinovela.jpg",
+      "personajes": [
+        {
+          "nombre": "Catalina Santana",
+          "rol": "Protagonista",
+          "vestimenta": "Crop top rosa, jeans azules, tenis",
+          "voz": "f",
+          "prompt": "Durazno rosado aterciopelado, joven delgada, cabello largo castaño, inocente decidida"
+        },
+        {
+          "nombre": "Jessica Beltrán La Diabla",
+          "rol": "Antagonista",
+          "vestimenta": "Minivestido rojo brillante, oro, tacones",
+          "voz": "f",
+          "prompt": "Fresa roja brillante, reloj de arena exagerado, labios rojos, seductora dominante"
+        },
+        {
+          "nombre": "Albeiro Manrique",
+          "rol": "El novio",
+          "vestimenta": "Henley oscura, jeans, reloj cuero",
+          "voz": "m",
+          "prompt": "Mango naranja-amarillo atlético, barba incipiente, serio protector"
+        },
+        {
+          "nombre": "Bayron Santana",
+          "rol": "Hermano",
+          "vestimenta": "Playera urbana, cargo, gorra atrás",
+          "voz": "m",
+          "prompt": "Limón verde delgado, fade, rebelde callejero"
+        },
+        {
+          "nombre": "Doña Hilda Santana",
+          "rol": "Mamá",
+          "vestimenta": "Blusa floral, falda oscura, cárdigan, cruz",
+          "voz": "f",
+          "prompt": "Pera verde-amarillo maternal, chongo con canas, humilde trabajadora"
+        },
+        {
+          "nombre": "Aurelio Jaramillo El Titi",
+          "rol": "El capo",
+          "vestimenta": "Camisa seda estampada, cadenas oro, pantalón blanco",
+          "voz": "m",
+          "prompt": "Piña robusta corona atrás, lentes oscuros, arrogante poderoso"
+        },
+        {
+          "nombre": "Cardona",
+          "rol": "Mano derecha",
+          "vestimenta": "Saco negro, cuello tortuga, pantalón negro",
+          "voz": "m",
+          "prompt": "Coco café rugoso, guardaespaldas rapado cicatriz, frío intimidante"
+        }
+      ]
     }
   ]
 }
