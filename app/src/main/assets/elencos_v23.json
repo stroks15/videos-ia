@@ -749,6 +749,77 @@
           "prompt": "Aurelio Jaramillo El Titi, El capo, Traje azul claro"
         }
       ]
+    },
+    {
+      "id": "sin-semillas-estilo-fresa",
+      "nombre": "Sin semillas: estilo Fresa brillante",
+      "estilo": "Frutinovela 3D brillante ojos grandes",
+      "imagen": "elencos/sin-semillas-estilo-fresa.jpg",
+      "personajes": [
+        {
+          "nombre": "Catalina Santana",
+          "rol": "Protagonista",
+          "vestimenta": "Top cuadros rosa, short blanco cinturón rosa",
+          "voz": "f",
+          "prompt": "Catalina Santana, Protagonista, Top cuadros rosa, short blanco cinturón rosa"
+        },
+        {
+          "nombre": "Jessica Beltrán La Diabla",
+          "rol": "Antagonista",
+          "vestimenta": "Top blanco, pantalón naranja cinturón plateado",
+          "voz": "f",
+          "prompt": "Jessica Beltrán La Diabla, Antagonista, Top blanco, pantalón naranja cinturón plateado"
+        },
+        {
+          "nombre": "Doña Hilda Santana",
+          "rol": "Mamá joven glamurosa",
+          "vestimenta": "Vestido rojo hombros descubiertos",
+          "voz": "f",
+          "prompt": "Doña Hilda Santana, Mamá joven glamurosa, Vestido rojo hombros descubiertos"
+        },
+        {
+          "nombre": "Albeiro Manrique",
+          "rol": "El novio",
+          "vestimenta": "Playera blanca gráfica",
+          "voz": "m",
+          "prompt": "Albeiro Manrique, El novio, Playera blanca gráfica"
+        },
+        {
+          "nombre": "Bayron Santana",
+          "rol": "Hermano",
+          "vestimenta": "Camiseta morada sin mangas",
+          "voz": "m",
+          "prompt": "Bayron Santana, Hermano, Camiseta morada sin mangas"
+        },
+        {
+          "nombre": "Amiga de Catalina",
+          "rol": "Amiga",
+          "vestimenta": "Vestido amarillo ajustado",
+          "voz": "f",
+          "prompt": "Amiga de Catalina, Amiga, Vestido amarillo ajustado"
+        },
+        {
+          "nombre": "Morón",
+          "rol": "Socio mayor",
+          "vestimenta": "Camisa rosa, bigote",
+          "voz": "m",
+          "prompt": "Morón, Socio mayor, Camisa rosa, bigote"
+        },
+        {
+          "nombre": "Cardona",
+          "rol": "Mano derecha",
+          "vestimenta": "Camisa blanca, barba candado",
+          "voz": "m",
+          "prompt": "Cardona, Mano derecha, Camisa blanca, barba candado"
+        },
+        {
+          "nombre": "Aurelio Jaramillo El Titi",
+          "rol": "El capo",
+          "vestimenta": "Traje azul claro",
+          "voz": "m",
+          "prompt": "Aurelio Jaramillo El Titi, El capo, Traje azul claro"
+        }
+      ]
     }
   ]
 }
