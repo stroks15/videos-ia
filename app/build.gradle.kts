@@ -1,3 +1,4 @@
+import java.util.Base64
 plugins {
  id("com.android.application")
  id("org.jetbrains.kotlin.android")
@@ -12,7 +13,7 @@ val decodificarElencos by tasks.registering {
     doLast {
         val destino = elencosGenerados.get().asFile.resolve("elencos").apply { mkdirs() }
         origen.asFile.listFiles { f -> f.name.endsWith(".jpg.b64") }?.forEach { archivo ->
-            val bytes = java.util.Base64.getDecoder().decode(archivo.readText().trim())
+            val bytes = Base64.getDecoder().decode(archivo.readText().trim())
             destino.resolve(archivo.name.removeSuffix(".b64")).writeBytes(bytes)
         }
     }
