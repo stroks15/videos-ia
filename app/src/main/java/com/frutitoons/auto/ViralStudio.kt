@@ -643,7 +643,6 @@ fun ViralStudio(activity: MainActivity, modifier: Modifier = Modifier, ideaInici
                     }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Default.Description, null); Spacer(Modifier.width(8.dp)); Text("Exportar proyecto JSON para el worker")
                     }
-                }
                 Block("Paquete de publicación") {
                     pack.forEach { (label, value) ->
                         Text(label, color = Mint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
