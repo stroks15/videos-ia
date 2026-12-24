@@ -574,7 +574,7 @@ fun ViralStudio(activity: MainActivity, modifier: Modifier = Modifier, ideaInici
                     }
                 }
             }
-            else -> {
+            3 -> {
                 Block("4. Exporta tu video") {
                     Text("Render local por escenas: gancho grande, subtítulo con palabra activa y cierre. Sin servidor, sin créditos y sin marca de agua. Salida 480 × 854 · 15 FPS.", color = Muted, fontSize = 12.sp)
                     Button(onClick = { confirmarCreacion = true },
