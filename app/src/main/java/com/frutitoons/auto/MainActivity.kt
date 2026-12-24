@@ -274,6 +274,7 @@ fun StudioApp(activity: MainActivity) {
                         } }
                     }
                     1 -> {
+                        item { Block("Elencos nuevos") { CrearConElencoV23(activity) } }
                         item { ViralStudio(activity, Modifier.fillMaxWidth(), ideaParaCrear) }
                         item { Block("Escenas 3D") {
                             Text("Motor Three.js con plantillas del taller 3D para escenas especiales.", color = Muted)

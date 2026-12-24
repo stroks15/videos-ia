@@ -1,0 +1,612 @@
+{
+  "version": "2.2.0",
+  "elencos": [
+    {
+      "id": "sin-semillas",
+      "nombre": "Frutinovelas: Sin semillas no hay paraíso",
+      "estilo": "3D estilizado Pixar dramático",
+      "imagen": "elencos/sin-semillas.jpg",
+      "personajes": [
+        {
+          "nombre": "Catalina Durazno",
+          "rol": "Protagonista",
+          "vestimenta": "Vestido de gala",
+          "voz": "f",
+          "prompt": "Catalina Durazno, Protagonista, Vestido de gala, estilo 3D estilizado Pixar dramático, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Yésica La Diabla",
+          "rol": "Villana zarzamora",
+          "vestimenta": "Vestido oscuro",
+          "voz": "f",
+          "prompt": "Yésica La Diabla, Villana zarzamora, Vestido oscuro, estilo 3D estilizado Pixar dramático, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Doña Hilda",
+          "rol": "Matriarca manzana",
+          "vestimenta": "Traje elegante",
+          "voz": "f",
+          "prompt": "Doña Hilda, Matriarca manzana, Traje elegante, estilo 3D estilizado Pixar dramático, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "El Titi",
+          "rol": "Galán coco",
+          "vestimenta": "Camisa abierta",
+          "voz": "m",
+          "prompt": "El Titi, Galán coco, Camisa abierta, estilo 3D estilizado Pixar dramático, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Albeiro",
+          "rol": "Aguacate",
+          "vestimenta": "Traje",
+          "voz": "m",
+          "prompt": "Albeiro, Aguacate, Traje, estilo 3D estilizado Pixar dramático, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Pelambre",
+          "rol": "Limón",
+          "vestimenta": "Ropa de barrio",
+          "voz": "m",
+          "prompt": "Pelambre, Limón, Ropa de barrio, estilo 3D estilizado Pixar dramático, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "La Rival",
+          "rol": "Pitaya",
+          "vestimenta": "Vestido fiesta",
+          "voz": "f",
+          "prompt": "La Rival, Pitaya, Vestido fiesta, estilo 3D estilizado Pixar dramático, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Don Piña",
+          "rol": "Patrón",
+          "vestimenta": "Traje dorado",
+          "voz": "m",
+          "prompt": "Don Piña, Patrón, Traje dorado, estilo 3D estilizado Pixar dramático, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Valeria",
+          "rol": "Fresa",
+          "vestimenta": "Vestido rojo",
+          "voz": "f",
+          "prompt": "Valeria, Fresa, Vestido rojo, estilo 3D estilizado Pixar dramático, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "El Mango",
+          "rol": "Coqueto",
+          "vestimenta": "Camisa tropical",
+          "voz": "m",
+          "prompt": "El Mango, Coqueto, Camisa tropical, estilo 3D estilizado Pixar dramático, Frutinovela 3D, vertical 9:16"
+        }
+      ]
+    },
+    {
+      "id": "babynovelas",
+      "nombre": "Babynovelas bebés",
+      "estilo": "Fotorrealista bebé 1-2 años, comedia inocente",
+      "imagen": "elencos/babynovelas.jpg",
+      "personajes": [
+        {
+          "nombre": "El Chacalito",
+          "rol": "Protagonista",
+          "vestimenta": "Gorra trucker y cadena de juguete",
+          "voz": "m",
+          "prompt": "El Chacalito, Protagonista, Gorra trucker y cadena de juguete, estilo Fotorrealista bebé 1-2 años, comedia inocente, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Abelito",
+          "rol": "Sorprendido",
+          "vestimenta": "Camisa negra y cadena",
+          "voz": "m",
+          "prompt": "Abelito, Sorprendido, Camisa negra y cadena, estilo Fotorrealista bebé 1-2 años, comedia inocente, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Sofi",
+          "rol": "Millonaria fresa",
+          "vestimenta": "Vestido esmeralda",
+          "voz": "f",
+          "prompt": "Sofi, Millonaria fresa, Vestido esmeralda, estilo Fotorrealista bebé 1-2 años, comedia inocente, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Amiga Chismosa",
+          "rol": "Chismosa",
+          "vestimenta": "Lentes de juguete",
+          "voz": "f",
+          "prompt": "Amiga Chismosa, Chismosa, Lentes de juguete, estilo Fotorrealista bebé 1-2 años, comedia inocente, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "El Compa",
+          "rol": "Amigo",
+          "vestimenta": "Cadena de juguete",
+          "voz": "m",
+          "prompt": "El Compa, Amigo, Cadena de juguete, estilo Fotorrealista bebé 1-2 años, comedia inocente, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "La Consejera",
+          "rol": "Consejera",
+          "vestimenta": "Moños",
+          "voz": "f",
+          "prompt": "La Consejera, Consejera, Moños, estilo Fotorrealista bebé 1-2 años, comedia inocente, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "El Rivalito",
+          "rol": "Rival",
+          "vestimenta": "Traje mini",
+          "voz": "m",
+          "prompt": "El Rivalito, Rival, Traje mini, estilo Fotorrealista bebé 1-2 años, comedia inocente, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "La Abuelita",
+          "rol": "Abuela",
+          "vestimenta": "Pañuelo y rebozo",
+          "voz": "f",
+          "prompt": "La Abuelita, Abuela, Pañuelo y rebozo, estilo Fotorrealista bebé 1-2 años, comedia inocente, Frutinovela 3D, vertical 9:16"
+        }
+      ]
+    },
+    {
+      "id": "babynovelas-alterno-1",
+      "nombre": "Babynovelas alterno 1: patronas",
+      "estilo": "Niñas patronas, niños fresas",
+      "imagen": "elencos/babynovelas-alterno-1.jpg",
+      "personajes": [
+        {
+          "nombre": "La Patrona",
+          "rol": "Líder",
+          "vestimenta": "Gorra y cadenas",
+          "voz": "f",
+          "prompt": "La Patrona, Líder, Gorra y cadenas, estilo Niñas patronas, niños fresas, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "La Sicaria",
+          "rol": "Sicaria",
+          "vestimenta": "Camisa negra",
+          "voz": "f",
+          "prompt": "La Sicaria, Sicaria, Camisa negra, estilo Niñas patronas, niños fresas, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Amiga Fresa",
+          "rol": "Amiga fresa",
+          "vestimenta": "Vestido esmeralda",
+          "voz": "f",
+          "prompt": "Amiga Fresa, Amiga fresa, Vestido esmeralda, estilo Niñas patronas, niños fresas, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Abelito Fresa",
+          "rol": "Fresa",
+          "vestimenta": "Traje claro",
+          "voz": "m",
+          "prompt": "Abelito Fresa, Fresa, Traje claro, estilo Niñas patronas, niños fresas, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Compa Millonario",
+          "rol": "Millonario",
+          "vestimenta": "Blazer mini",
+          "voz": "m",
+          "prompt": "Compa Millonario, Millonario, Blazer mini, estilo Niñas patronas, niños fresas, Frutinovela 3D, vertical 9:16"
+        }
+      ]
+    },
+    {
+      "id": "babynovelas-alterno-2",
+      "nombre": "Babynovelas alterno 2: chakas y fresas",
+      "estilo": "Niñas chakas, niños fresas",
+      "imagen": "elencos/babynovelas-alterno-2.jpg",
+      "personajes": [
+        {
+          "nombre": "Sofi Chaka",
+          "rol": "Chaka",
+          "vestimenta": "Gorra plana y cadenas",
+          "voz": "f",
+          "prompt": "Sofi Chaka, Chaka, Gorra plana y cadenas, estilo Niñas chakas, niños fresas, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Amiga Chaka",
+          "rol": "Chaka",
+          "vestimenta": "Bandolera",
+          "voz": "f",
+          "prompt": "Amiga Chaka, Chaka, Bandolera, estilo Niñas chakas, niños fresas, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Abelito Fresa",
+          "rol": "Enamorado inocente",
+          "vestimenta": "Traje pastel",
+          "voz": "m",
+          "prompt": "Abelito Fresa, Enamorado inocente, Traje pastel, estilo Niñas chakas, niños fresas, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Chacalito Fresa",
+          "rol": "Fresa",
+          "vestimenta": "Camisa de marca",
+          "voz": "m",
+          "prompt": "Chacalito Fresa, Fresa, Camisa de marca, estilo Niñas chakas, niños fresas, Frutinovela 3D, vertical 9:16"
+        }
+      ]
+    },
+    {
+      "id": "babynovelas-sicarias",
+      "nombre": "Babynovelas sicarias y matones",
+      "estilo": "Reina del Sur / Rosario Tijeras, sin armas",
+      "imagen": "elencos/babynovelas-sicarias.jpg",
+      "personajes": [
+        {
+          "nombre": "La Reina",
+          "rol": "Reina",
+          "vestimenta": "Sombrero vaquero",
+          "voz": "f",
+          "prompt": "La Reina, Reina, Sombrero vaquero, estilo Reina del Sur / Rosario Tijeras, sin armas, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Rosario",
+          "rol": "Sicaria",
+          "vestimenta": "Camisa blanca corbata floja",
+          "voz": "f",
+          "prompt": "Rosario, Sicaria, Camisa blanca corbata floja, estilo Reina del Sur / Rosario Tijeras, sin armas, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "La Patrona",
+          "rol": "Patrona",
+          "vestimenta": "Chaleco negro",
+          "voz": "f",
+          "prompt": "La Patrona, Patrona, Chaleco negro, estilo Reina del Sur / Rosario Tijeras, sin armas, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Matón Jefe",
+          "rol": "Matón que cuida",
+          "vestimenta": "Traje y lentes",
+          "voz": "m",
+          "prompt": "Matón Jefe, Matón que cuida, Traje y lentes, estilo Reina del Sur / Rosario Tijeras, sin armas, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Guardaespaldas",
+          "rol": "Matón que cuida",
+          "vestimenta": "Camisa negra cadena",
+          "voz": "m",
+          "prompt": "Guardaespaldas, Matón que cuida, Camisa negra cadena, estilo Reina del Sur / Rosario Tijeras, sin armas, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Bebé Gato Envidioso",
+          "rol": "Extra envidioso",
+          "vestimenta": "Disfraz gato",
+          "voz": "m",
+          "prompt": "Bebé Gato Envidioso, Extra envidioso, Disfraz gato, estilo Reina del Sur / Rosario Tijeras, sin armas, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Bebé Gata Envidiosa",
+          "rol": "Extra envidiosa",
+          "vestimenta": "Disfraz gata moño",
+          "voz": "f",
+          "prompt": "Bebé Gata Envidiosa, Extra envidiosa, Disfraz gata moño, estilo Reina del Sur / Rosario Tijeras, sin armas, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Bebé Chaka Puente",
+          "rol": "Une barrio y millonarios",
+          "vestimenta": "Gorra y blazer",
+          "voz": "m",
+          "prompt": "Bebé Chaka Puente, Une barrio y millonarios, Gorra y blazer, estilo Reina del Sur / Rosario Tijeras, sin armas, Frutinovela 3D, vertical 9:16"
+        }
+      ]
+    },
+    {
+      "id": "babynovelas-chakas",
+      "nombre": "Babynovelas chakas escuela y normal",
+      "estilo": "Chaka escuela y ropa normal",
+      "imagen": "elencos/babynovelas-chakas.jpg",
+      "personajes": [
+        {
+          "nombre": "Bellakath Bebé Escuela",
+          "rol": "Chaka escuela",
+          "vestimenta": "Uniforme y moños",
+          "voz": "f",
+          "prompt": "Bellakath Bebé Escuela, Chaka escuela, Uniforme y moños, estilo Chaka escuela y ropa normal, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Bellakath Bebé Normal",
+          "rol": "Chaka normal",
+          "vestimenta": "Top urbano y gorra",
+          "voz": "f",
+          "prompt": "Bellakath Bebé Normal, Chaka normal, Top urbano y gorra, estilo Chaka escuela y ropa normal, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Chakalito Escuela",
+          "rol": "Chaka escuela",
+          "vestimenta": "Uniforme y gorra",
+          "voz": "m",
+          "prompt": "Chakalito Escuela, Chaka escuela, Uniforme y gorra, estilo Chaka escuela y ropa normal, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Chakalito Normal",
+          "rol": "Chaka normal",
+          "vestimenta": "Playera oversize cadena",
+          "voz": "m",
+          "prompt": "Chakalito Normal, Chaka normal, Playera oversize cadena, estilo Chaka escuela y ropa normal, Frutinovela 3D, vertical 9:16"
+        }
+      ]
+    },
+    {
+      "id": "bellakath-categorias",
+      "nombre": "Bellakath todas las categorías",
+      "estilo": "Frutinovela, Babynovela, Roblox, Stickman, Real, Terror, Señorita Ladra",
+      "imagen": "elencos/bellakath-categorias.jpg",
+      "personajes": [
+        {
+          "nombre": "Bellakath Frutinovela",
+          "rol": "Frutinovela",
+          "vestimenta": "Ropa chaka",
+          "voz": "f",
+          "prompt": "Bellakath Frutinovela, Frutinovela, Ropa chaka, estilo Frutinovela, Babynovela, Roblox, Stickman, Real, Terror, Señorita Ladra, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Bellakath Babynovela",
+          "rol": "Bebé",
+          "vestimenta": "Gorra cadenas",
+          "voz": "f",
+          "prompt": "Bellakath Babynovela, Bebé, Gorra cadenas, estilo Frutinovela, Babynovela, Roblox, Stickman, Real, Terror, Señorita Ladra, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Bellakath Roblox",
+          "rol": "Bloque",
+          "vestimenta": "Avatar chaka",
+          "voz": "f",
+          "prompt": "Bellakath Roblox, Bloque, Avatar chaka, estilo Frutinovela, Babynovela, Roblox, Stickman, Real, Terror, Señorita Ladra, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Bellakath Stickman",
+          "rol": "Stickman",
+          "vestimenta": "Líneas gruesas",
+          "voz": "f",
+          "prompt": "Bellakath Stickman, Stickman, Líneas gruesas, estilo Frutinovela, Babynovela, Roblox, Stickman, Real, Terror, Señorita Ladra, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Bellakath Real",
+          "rol": "Real animada",
+          "vestimenta": "Ropa chaka",
+          "voz": "f",
+          "prompt": "Bellakath Real, Real animada, Ropa chaka, estilo Frutinovela, Babynovela, Roblox, Stickman, Real, Terror, Señorita Ladra, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Bellakath Terror",
+          "rol": "Terror",
+          "vestimenta": "Gótica glamurosa",
+          "voz": "f",
+          "prompt": "Bellakath Terror, Terror, Gótica glamurosa, estilo Frutinovela, Babynovela, Roblox, Stickman, Real, Terror, Señorita Ladra, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Bellakath Ladra",
+          "rol": "Poodle",
+          "vestimenta": "Gorra cadenas",
+          "voz": "f",
+          "prompt": "Bellakath Ladra, Poodle, Gorra cadenas, estilo Frutinovela, Babynovela, Roblox, Stickman, Real, Terror, Señorita Ladra, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Bellakath Escuela",
+          "rol": "Escuela",
+          "vestimenta": "Uniforme moños",
+          "voz": "f",
+          "prompt": "Bellakath Escuela, Escuela, Uniforme moños, estilo Frutinovela, Babynovela, Roblox, Stickman, Real, Terror, Señorita Ladra, Frutinovela 3D, vertical 9:16"
+        }
+      ]
+    },
+    {
+      "id": "fruti-kpop",
+      "nombre": "Fruti-Kpop",
+      "estilo": "Guerreras K-pop Frutinovela 3D brillante",
+      "imagen": "elencos/fruti-kpop.jpg",
+      "personajes": [
+        {
+          "nombre": "Fresa K-pop",
+          "rol": "Guerrera",
+          "vestimenta": "Ropa K-pop escenario",
+          "voz": "f",
+          "prompt": "Fresa K-pop, Guerrera, Ropa K-pop escenario, estilo Guerreras K-pop Frutinovela 3D brillante, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Uva K-pop",
+          "rol": "Guerrera",
+          "vestimenta": "Trenza de racimos",
+          "voz": "f",
+          "prompt": "Uva K-pop, Guerrera, Trenza de racimos, estilo Guerreras K-pop Frutinovela 3D brillante, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Naranja K-pop",
+          "rol": "Guerrera",
+          "vestimenta": "Ropa K-pop cítrica",
+          "voz": "f",
+          "prompt": "Naranja K-pop, Guerrera, Ropa K-pop cítrica, estilo Guerreras K-pop Frutinovela 3D brillante, Frutinovela 3D, vertical 9:16"
+        }
+      ]
+    },
+    {
+      "id": "fruti-mujeres",
+      "nombre": "Elenco mujeres Frutinovela",
+      "estilo": "3D brillante ojos grandes",
+      "imagen": "elencos/fruti-mujeres.jpg",
+      "personajes": [
+        {
+          "nombre": "Plátano",
+          "rol": "Protagonista",
+          "vestimenta": "Top amarillo",
+          "voz": "f",
+          "prompt": "Plátano, Protagonista, Top amarillo, estilo 3D brillante ojos grandes, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Manzana Verde",
+          "rol": "Amiga",
+          "vestimenta": "Top negro",
+          "voz": "f",
+          "prompt": "Manzana Verde, Amiga, Top negro, estilo 3D brillante ojos grandes, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Sandía",
+          "rol": "Amiga",
+          "vestimenta": "Top sandía",
+          "voz": "f",
+          "prompt": "Sandía, Amiga, Top sandía, estilo 3D brillante ojos grandes, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Uva",
+          "rol": "Villana",
+          "vestimenta": "Top morado",
+          "voz": "f",
+          "prompt": "Uva, Villana, Top morado, estilo 3D brillante ojos grandes, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Fresa",
+          "rol": "Protagonista",
+          "vestimenta": "Top blanco falda cuadros",
+          "voz": "f",
+          "prompt": "Fresa, Protagonista, Top blanco falda cuadros, estilo 3D brillante ojos grandes, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Fresa Escuela",
+          "rol": "Escuela",
+          "vestimenta": "Polo blanco falda gris",
+          "voz": "f",
+          "prompt": "Fresa Escuela, Escuela, Polo blanco falda gris, estilo 3D brillante ojos grandes, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Naranja",
+          "rol": "Amiga",
+          "vestimenta": "Top naranja",
+          "voz": "f",
+          "prompt": "Naranja, Amiga, Top naranja, estilo 3D brillante ojos grandes, Frutinovela 3D, vertical 9:16"
+        }
+      ]
+    },
+    {
+      "id": "fruti-bellakath",
+      "nombre": "Fruti-Bellakath",
+      "estilo": "Fresa pelo negro, amigas y amigos",
+      "imagen": "elencos/fruti-bellakath.jpg",
+      "personajes": [
+        {
+          "nombre": "Bellakath Fresa",
+          "rol": "Protagonista",
+          "vestimenta": "Polo blanco falda gris / top negro",
+          "voz": "f",
+          "prompt": "Bellakath Fresa, Protagonista, Polo blanco falda gris / top negro, estilo Fresa pelo negro, amigas y amigos, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Uva Amiga",
+          "rol": "Amiga",
+          "vestimenta": "Ropa morada",
+          "voz": "f",
+          "prompt": "Uva Amiga, Amiga, Ropa morada, estilo Fresa pelo negro, amigas y amigos, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Naranja Amiga",
+          "rol": "Amiga",
+          "vestimenta": "Ropa naranja",
+          "voz": "f",
+          "prompt": "Naranja Amiga, Amiga, Ropa naranja, estilo Fresa pelo negro, amigas y amigos, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Sandía Amiga",
+          "rol": "Amiga",
+          "vestimenta": "Pelo verde",
+          "voz": "f",
+          "prompt": "Sandía Amiga, Amiga, Pelo verde, estilo Fresa pelo negro, amigas y amigos, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Aguacate",
+          "rol": "Amigo",
+          "vestimenta": "Polo blanco",
+          "voz": "m",
+          "prompt": "Aguacate, Amigo, Polo blanco, estilo Fresa pelo negro, amigas y amigos, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Plátano",
+          "rol": "Amigo",
+          "vestimenta": "Gorra",
+          "voz": "m",
+          "prompt": "Plátano, Amigo, Gorra, estilo Fresa pelo negro, amigas y amigos, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Coco",
+          "rol": "Amigo",
+          "vestimenta": "Camisa",
+          "voz": "m",
+          "prompt": "Coco, Amigo, Camisa, estilo Fresa pelo negro, amigas y amigos, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Limón",
+          "rol": "Amigo",
+          "vestimenta": "Bandolera",
+          "voz": "m",
+          "prompt": "Limón, Amigo, Bandolera, estilo Fresa pelo negro, amigas y amigos, Frutinovela 3D, vertical 9:16"
+        }
+      ]
+    },
+    {
+      "id": "bellakath-animado",
+      "nombre": "Bellakath Animado",
+      "estilo": "Animado realista, normal y escuela",
+      "imagen": "elencos/bellakath-animado.jpg",
+      "personajes": [
+        {
+          "nombre": "Bellakath Normal",
+          "rol": "Protagonista",
+          "vestimenta": "Top negro short piel",
+          "voz": "f",
+          "prompt": "Bellakath Normal, Protagonista, Top negro short piel, estilo Animado realista, normal y escuela, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Bellakath Escuela",
+          "rol": "Escuela",
+          "vestimenta": "Polo blanco falda gris",
+          "voz": "f",
+          "prompt": "Bellakath Escuela, Escuela, Polo blanco falda gris, estilo Animado realista, normal y escuela, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Amiga Animada",
+          "rol": "Amiga",
+          "vestimenta": "Ropa urbana",
+          "voz": "f",
+          "prompt": "Amiga Animada, Amiga, Ropa urbana, estilo Animado realista, normal y escuela, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Amigo Animado",
+          "rol": "Amigo",
+          "vestimenta": "Ropa urbana cadena",
+          "voz": "m",
+          "prompt": "Amigo Animado, Amigo, Ropa urbana cadena, estilo Animado realista, normal y escuela, Frutinovela 3D, vertical 9:16"
+        }
+      ]
+    },
+    {
+      "id": "bellakath-escuela-ampliado",
+      "nombre": "Bellakath Animado escuela ampliado",
+      "estilo": "Uniforme escuela para todo el elenco",
+      "imagen": "elencos/bellakath-escuela-ampliado.jpg",
+      "personajes": [
+        {
+          "nombre": "Bellakath Escuela",
+          "rol": "Protagonista",
+          "vestimenta": "Polo blanco falda gris",
+          "voz": "f",
+          "prompt": "Bellakath Escuela, Protagonista, Polo blanco falda gris, estilo Uniforme escuela para todo el elenco, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Amiga Escuela",
+          "rol": "Amiga",
+          "vestimenta": "Polo blanco falda gris",
+          "voz": "f",
+          "prompt": "Amiga Escuela, Amiga, Polo blanco falda gris, estilo Uniforme escuela para todo el elenco, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Amigo Escuela",
+          "rol": "Amigo",
+          "vestimenta": "Polo blanco pantalón gris",
+          "voz": "m",
+          "prompt": "Amigo Escuela, Amigo, Polo blanco pantalón gris, estilo Uniforme escuela para todo el elenco, Frutinovela 3D, vertical 9:16"
+        },
+        {
+          "nombre": "Compa Escuela",
+          "rol": "Amigo",
+          "vestimenta": "Polo blanco corbata floja",
+          "voz": "m",
+          "prompt": "Compa Escuela, Amigo, Polo blanco corbata floja, estilo Uniforme escuela para todo el elenco, Frutinovela 3D, vertical 9:16"
+        }
+      ]
+    }
+  ]
+}
