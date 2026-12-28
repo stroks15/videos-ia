@@ -1,0 +1,63 @@
+name: temp-subir-binarios-godot
+on:
+  push:
+    branches: [herramientas-godot-blender]
+    paths:
+      - '.github/workflows/temp-subir-binarios-godot.yml'
+      - 'herramientas-godot-blender/prototipo-godot/Pou-Godot-Codespaces.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: herramientas-godot-blender
+      - name: Extraer solo binarios faltantes
+        run: |
+          python3 - <<'PY'
+          import sys, zipfile, pathlib
+          dest=pathlib.Path('herramientas-godot-blender/prototipo-godot')
+          zpath=dest/'Pou-Godot-Codespaces.zip'
+          if not zpath.exists():
+              print('ZIP aun no presente; nada que hacer'); sys.exit(0)
+          targets=[]
+          for imp in sorted(dest.rglob('*.import')):
+              t=pathlib.Path(str(imp)[:-7])
+              if t.suffix.lower() in ('.glb','.png') and not t.exists():
+                  targets.append(t)
+          print('Faltantes:', len(targets))
+          for t in targets: print(' -', t)
+          if len(targets)!=20: raise SystemExit('Esperaba 20 faltantes, hay %d' % len(targets))
+          with zipfile.ZipFile(zpath) as z:
+              names=[n for n in z.namelist() if not n.endswith('/')]
+              print('Entradas en ZIP:', len(names))
+              for t in targets:
+                  rel=str(t.relative_to(dest))
+                  cands=[n for n in names if n==rel or n.endswith('/'+rel)]
+                  if not cands:
+                      cands=[n for n in names if pathlib.PurePosixPath(n).name==t.name]
+                  cands.sort(key=len)
+                  if not cands: raise SystemExit('No encontrado en ZIP: '+rel)
+                  data=z.read(cands[0])
+                  if not data: raise SystemExit('Vacio: '+cands[0])
+                  t.parent.mkdir(parents=True, exist_ok=True)
+                  t.write_bytes(data)
+                  print('%s -> %s (%d bytes)' % (cands[0], t, len(data)))
+          zpath.unlink()
+          pathlib.Path('.github/workflows/temp-subir-binarios-godot.yml').unlink()
+          PY
+      - name: Commit de binarios
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -A -- herramientas-godot-blender/prototipo-godot .github/workflows/temp-subir-binarios-godot.yml
+            git status --short
+            git commit -m 'Subir binarios faltantes del prototipo Godot (20 archivos)'
+            git push origin HEAD:herramientas-godot-blender
+          else
+            echo 'Sin cambios para commit'
+          fi
