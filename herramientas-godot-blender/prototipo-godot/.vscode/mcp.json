@@ -1,0 +1,1 @@
+{"servers":{"blender":{"args":["mcp-for-blender"],"command":"uvx","env":{"DISABLE_TELEMETRY":"true"},"type":"stdio"},"godot":{"args":["-y","@coding-solo/godot-mcp"],"command":"npx","env":{"GODOT_PATH":"/usr/local/bin/godot"},"type":"stdio"}}}
